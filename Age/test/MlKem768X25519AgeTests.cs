@@ -48,6 +48,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Generate_And_Parse_Use_The_XWing_Seed_And_Canonical_Encodings()
         {
+            AgeTestCapabilities.RequireMlKem();
             var identity = MlKem768X25519AgeIdentity.Generate();
             var parsed = MlKem768X25519AgeIdentity.Parse(identity.PrivateKey);
             var (identityHrp, seed) = Bech32.Decode(identity.PrivateKey);
@@ -66,6 +67,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Encrypt_And_Decrypt_RoundTrip()
         {
+            AgeTestCapabilities.RequireMlKem();
             var identity = MlKem768X25519AgeIdentity.Generate();
             var plaintext = new byte[100_003];
             RandomNumberGenerator.Fill(plaintext);
@@ -87,6 +89,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Two_Hybrid_Recipients_Share_A_File_And_Either_Identity_Opens_It()
         {
+            AgeTestCapabilities.RequireMlKem();
             var first = MlKem768X25519AgeIdentity.Generate();
             var second = MlKem768X25519AgeIdentity.Generate();
             var plaintext = "two post-quantum recipients\n"u8.ToArray();
@@ -111,6 +114,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Encrypt_Rejects_Hybrid_Then_X25519_Recipients()
         {
+            AgeTestCapabilities.RequireMlKem();
             var hybrid = MlKem768X25519AgeIdentity.Generate();
             var classic = AgeKey.Create();
 
@@ -123,6 +127,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Encrypt_Rejects_X25519_Then_Hybrid_Recipients()
         {
+            AgeTestCapabilities.RequireMlKem();
             var classic = AgeKey.Create();
             var hybrid = MlKem768X25519AgeIdentity.Generate();
 
@@ -153,6 +158,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Formatting_does_not_include_the_private_key()
         {
+            AgeTestCapabilities.RequireMlKem();
             var identity = MlKem768X25519AgeIdentity.Generate();
 
             var formatted = identity.ToString();
@@ -164,6 +170,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Key_formatting_does_not_include_the_private_key()
         {
+            AgeTestCapabilities.RequireMlKem();
             var key = MlKem768X25519AgeKey.Create();
 
             var formatted = key.ToString();
@@ -176,6 +183,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Malformed_Matching_Stanza_Arguments_Are_Fatal()
         {
+            AgeTestCapabilities.RequireMlKem();
             var identity = MlKem768X25519AgeIdentity.Generate();
             var wrongCount = new Stanza("mlkem768x25519", [], new byte[32]);
             var badBase64 = new Stanza("mlkem768x25519", ["not base64!"], new byte[32]);
@@ -187,6 +195,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Wrong_Ciphertext_Or_Encapsulated_Key_Size_Is_Fatal()
         {
+            AgeTestCapabilities.RequireMlKem();
             var identity = MlKem768X25519AgeIdentity.Generate();
             var encapsulatedKey = new byte[HpkeXWing.EncapsulatedKeyLength];
             var shortBody = new Stanza(
@@ -221,6 +230,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Wrong_Key_Is_An_Incorrect_Identity()
         {
+            AgeTestCapabilities.RequireMlKem();
             var recipient = MlKem768X25519AgeIdentity.Generate();
             var stranger = MlKem768X25519AgeIdentity.Generate();
             using var encrypted = new MemoryStream();
@@ -239,6 +249,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Incorrect_Identity_Does_Not_Stop_A_Later_Matching_Stanza()
         {
+            AgeTestCapabilities.RequireMlKem();
             var recipient = MlKem768X25519AgeIdentity.Generate();
             var stranger = MlKem768X25519AgeIdentity.Generate();
             using var encrypted = new MemoryStream();
@@ -257,6 +268,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void All_Zero_X25519_Encapsulation_Is_Rejected()
         {
+            AgeTestCapabilities.RequireMlKem();
             var identity = MlKem768X25519AgeIdentity.Generate();
             var stanza = identity.Recipient().Wrap(new byte[16])[0];
             var encapsulatedKey = new byte[HpkeXWing.EncapsulatedKeyLength];

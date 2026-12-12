@@ -42,6 +42,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Disposing_an_ml_kem_identity_clears_the_seed_and_derived_key()
         {
+            AgeTestCapabilities.RequireMlKem();
             var identity = MlKem768X25519AgeIdentity.Generate();
             var seed = Field(identity, "seed");
             var x25519PrivateKey = Field(identity, "x25519PrivateKey");

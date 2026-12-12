@@ -48,6 +48,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void ParseIdentities_PreservesMixedNativeAndPqOrder()
         {
+            AgeTestCapabilities.RequireMlKem();
             var x25519 = AgeKey.Create();
             var pq = MlKem768X25519AgeIdentity.Generate();
             var content =
@@ -63,6 +64,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void ParseRecipients_PreservesMixedNativeAndPqOrder()
         {
+            AgeTestCapabilities.RequireMlKem();
             var x25519 = AgeKey.Create();
             var pq = MlKem768X25519AgeIdentity.Generate();
             var content =
@@ -201,6 +203,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void ParsedMixedKeys_AreRejectedByAgeFile()
         {
+            AgeTestCapabilities.RequireMlKem();
             var x25519 = AgeKey.Create();
             var pq = MlKem768X25519AgeIdentity.Generate();
             var recipients = AgeParser.ParseRecipients(

@@ -55,6 +55,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Hybrid_Recipient_Parses_Encodes_And_Carries_PostQuantum_Label()
         {
+            AgeTestCapabilities.RequireMlKem();
             var publicKey = CreateHybridPublicKey();
             var encoded = Bech32.Encode("age1tagpq", publicKey);
             var recipient = MlKem768P256TagAgeRecipient.Parse(encoded);
@@ -100,6 +101,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Hybrid_Tag_And_X25519_Recipients_Are_Rejected_In_Either_Order()
         {
+            AgeTestCapabilities.RequireMlKem();
             var hybrid = new MlKem768P256TagAgeRecipient(CreateHybridPublicKey());
             var x25519 = AgeKey.Create();
             var x25519Recipient = AgeRecipient.FromPublicKey(x25519.PublicKey);
@@ -117,6 +119,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Hybrid_Tag_And_Native_Hybrid_Recipients_Can_Be_Encrypted_Together()
         {
+            AgeTestCapabilities.RequireMlKem();
             var hybrid = new MlKem768P256TagAgeRecipient(CreateHybridPublicKey());
             var nativeHybrid = MlKem768X25519AgeIdentity.Generate().Recipient();
             using var encrypted = new MemoryStream();
@@ -153,6 +156,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Tag_Labels_Are_Visible_For_Recipient_Level_Mixing_Checks()
         {
+            AgeTestCapabilities.RequireMlKem();
             var classic = P256TagAgeRecipient.Parse(PinnedClassicRecipient);
             var hybrid = new MlKem768P256TagAgeRecipient(CreateHybridPublicKey());
             var nativeHybrid = MlKem768X25519AgeIdentity.Generate().Recipient();
@@ -198,6 +202,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Malformed_Hybrid_Keys_Are_Rejected()
         {
+            AgeTestCapabilities.RequireMlKem();
             var shortKey = Bech32.Encode("age1tagpq", new byte[1248]);
             var wrongPrefix = Bech32.Encode("age1pq", new byte[1249]);
             var publicKey = CreateHybridPublicKey();

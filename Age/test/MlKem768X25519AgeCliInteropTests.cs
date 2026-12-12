@@ -27,6 +27,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Cli_Interop_Works_In_Both_Directions_And_With_Keygen_Y()
         {
+            AgeTestCapabilities.RequireMlKem();
             if (!File.Exists(AgeBinary) || !File.Exists(AgeKeygenBinary))
             {
                 Assert.Skip(

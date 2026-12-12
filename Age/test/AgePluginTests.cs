@@ -411,10 +411,22 @@ namespace Neotales.Age.Tests
             if (OperatingSystem.IsWindows())
                 source += ".exe";
 
+            if (OperatingSystem.IsWindows())
+                CopyPeerOutput(directory);
+
             foreach (var name in names)
             {
                 var suffix = OperatingSystem.IsWindows() ? ".exe" : string.Empty;
                 var target = Path.Combine(directory, "age-plugin-" + name + suffix);
+                if (OperatingSystem.IsWindows())
+                {
+                    File.Copy(source, target, overwrite: true);
+                    Assert.True(File.Exists(target));
+                    Assert.True(File.Exists(Path.Combine(directory, "Neotales.Age.Tests.dll")));
+                    Assert.True(File.Exists(Path.Combine(directory, "Neotales.Age.Tests.runtimeconfig.json")));
+                    continue;
+                }
+
                 try
                 {
                     Directory.CreateSymbolicLink(target, source);

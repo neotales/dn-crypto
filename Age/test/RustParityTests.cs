@@ -32,6 +32,8 @@ namespace Neotales.Age.Tests
         [MemberData(nameof(Cases))]
         public void Rust_Fixtures_Decrypt_Buffered_And_Streaming(string kind, int size, bool armored)
         {
+            if (kind == "hybrid")
+                AgeTestCapabilities.RequireMlKem();
             var directory = Path.Combine(AppContext.BaseDirectory, "Fixtures", "age-parity");
             var name = $"{kind}-{size}.{(armored ? "asc" : "age")}";
             using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory, "manifest.json")));
