@@ -14,9 +14,8 @@ encryption and decryption.
   `authorized_keys` line or from an OpenSSH private key.
 - **Passphrase**, through the `scrypt` stanza, with the work factor bounded on
   the way in and on the way out.
-- **Post-quantum recipients** — the X-Wing hybrid of ML-KEM-768 and X25519,
-  and the tagged hybrids of P-256 and of ML-KEM-768 with P-256. These are age
-  roadmap extensions, not part of v1, and the compatibility table says so.
+- **Post-quantum recipients** — the native X-Wing hybrid of ML-KEM-768 and
+  X25519, and tagged recipients using P-256 or its ML-KEM-768 hybrid.
 - **The age plugin protocol**, as a client and as a server, for a recipient or
   an identity that lives in another process.
 - **Both containers**: the binary form, and `-----BEGIN AGE ENCRYPTED FILE-----`
@@ -26,8 +25,8 @@ encryption and decryption.
 
 ## What it does not do
 
-- It does not manage key storage, rotation or revocation. `AgeKey.Create`
-  generates an X25519 key pair; callers are responsible for keeping it safe.
+- It does not manage key storage, rotation or revocation. Callers are
+  responsible for keeping generated keys safe.
 - It does not prompt. A caller that needs a passphrase or a PIN supplies a
   callback, and a plugin asks the age client through the protocol.
 - It does not write the plugin socket. A host that wants one wraps
@@ -64,6 +63,21 @@ AgeFile.Decrypt(cipher, output, [identity]);
 
 Dispose recipients and identities when finished. `AgeKey` holds its keys as
 strings, which cannot be wiped by disposal.
+
+## Post-quantum keys
+
+`AgeKey.Create()` generates an ML-KEM-768 + X25519 hybrid key, matching
+the default of age v1.3 and later. The platform must support ML-KEM-768,
+SHA3-256 and SHAKE-256; otherwise creation throws
+`PlatformNotSupportedException`. `AgeKey.CreateX25519()` remains available
+for compatibility with legacy X25519-only recipients.
+
+Upstream age v1.4 warns about legacy non-post-quantum keys and plans to block
+encryption to them in a future version. An adversary can collect ciphertext
+today and potentially decrypt it later using a quantum computer. Generate
+hybrid keys and re-encrypt files protected by legacy keys; re-encryption cannot
+protect copies an adversary already collected. See the
+[upstream post-quantum warning](https://age-encryption.org/pq-warning).
 
 A passphrase, and armor:
 
