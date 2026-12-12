@@ -282,7 +282,16 @@ namespace Neotales.Crypto.X509
 
             if (this.signer is null)
             {
-                return this.request.CreateSelfSigned(nb, na);
+                if (this.serialNumber is null)
+                    return this.request.CreateSelfSigned(nb, na);
+
+                var generator = this.rsa is not null
+                    ? X509SignatureGenerator.CreateForRSA(this.rsa, this.rsaSignaturePadding)
+                    : X509SignatureGenerator.CreateForECDsa(this.ecdsa!);
+                using var selfSigned = this.request.Create(this.request.SubjectName, generator, nb, na, this.serialNumber);
+                if (this.rsa is not null)
+                    return selfSigned.CopyWithPrivateKey(this.rsa);
+                return selfSigned.CopyWithPrivateKey(this.ecdsa!);
             }
 
             byte[] serial;

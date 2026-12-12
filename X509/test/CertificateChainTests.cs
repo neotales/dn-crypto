@@ -253,6 +253,54 @@ namespace Neotales.Crypto.X509.Tests
             Assert.StartsWith("0102030405060708", cert.SerialNumber, StringComparison.OrdinalIgnoreCase);
         }
 
+        [Fact]
+        public void Self_signed_certificate_honors_explicit_serial()
+        {
+            byte[] serial = [0x12, 0x34, 0x56];
+            using var certificate = new CertificateRequestBuilder()
+                .WithSubject("CN=serial")
+                .WithSerialNumber(serial)
+                .WithRsa(2048)
+                .BuildCertificate();
+            Assert.Equal(serial, certificate.SerialNumberBytes.ToArray());
+        }
+
+        [Fact]
+        public void Self_signed_ecdsa_certificate_honors_explicit_serial()
+        {
+            byte[] serial = [0x12, 0x34, 0x56];
+            using var certificate = new CertificateRequestBuilder()
+                .WithSubject("CN=serial")
+                .WithSerialNumber(serial)
+                .WithECDsa(256)
+                .BuildCertificate();
+            Assert.Equal(serial, certificate.SerialNumberBytes.ToArray());
+            Assert.True(certificate.HasPrivateKey);
+        }
+
+        [Fact]
+        public void Self_signed_rsa_pss_certificate_honors_explicit_serial()
+        {
+            byte[] serial = [0x7f, 0x12];
+            using var certificate = new CertificateRequestBuilder()
+                .WithSubject("CN=serial")
+                .WithSerialNumber(serial)
+                .WithRsa(2048, RSASignaturePadding.Pss)
+                .BuildCertificate();
+            Assert.Equal(serial, certificate.SerialNumberBytes.ToArray());
+            Assert.Equal("1.2.840.113549.1.1.10", certificate.SignatureAlgorithm.Value);
+        }
+
+        [Fact]
+        public void Self_signed_certificates_without_serial_use_random_serials()
+        {
+            using var builder = new CertificateRequestBuilder();
+            builder.WithSubject("CN=random").WithRsa(2048);
+            using var first = builder.BuildCertificate();
+            using var second = builder.BuildCertificate();
+            Assert.NotEqual(first.SerialNumber, second.SerialNumber);
+        }
+
         [Theory]
         [InlineData(new byte[] { })]
         [InlineData(new byte[] { 0x80 })]
