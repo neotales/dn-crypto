@@ -60,9 +60,10 @@ namespace Neotales.Crypto.X509
         /// certificate depending on whether <see cref="WithIssuer"/> was called.
         /// </returns>
         /// <remarks>
-        /// The private key stays with the builder rather than travelling on the
-        /// returned certificate, so a caller that only needs to publish the
-        /// certificate cannot leak the key by exporting the object.
+        /// The returned certificate has the subject private key. The caller owns
+        /// and must dispose it, and must protect its private key material. Disposing
+        /// the builder releases its own key; the returned certificate remains the
+        /// caller's responsibility.
         /// </remarks>
         /// <exception cref="CryptographicException">
         /// No key has been set, the accumulated state is not a valid request, or
@@ -194,8 +195,9 @@ namespace Neotales.Crypto.X509
         /// builder's own key, which is what produces a chain.
         /// </summary>
         /// <param name="issuer">
-        /// The issuing certificate. It must carry a private key, or
-        /// <see cref="BuildCertificate"/> cannot sign.
+        /// The issuing certificate. It must carry a private key, or this method
+        /// rejects it. The caller retains ownership and must keep it usable until
+        /// <see cref="BuildCertificate"/> completes.
         /// </param>
         /// <returns>This builder.</returns>
         ICertificateRequestBuilder WithIssuer(X509Certificate2 issuer);

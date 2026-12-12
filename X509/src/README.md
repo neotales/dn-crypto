@@ -68,7 +68,8 @@ using X509Certificate2 leafCertificate = leaf.BuildCertificate();
 Every `With` member returns the interface, so a certificate is described in one
 expression. Dispose both the builder and the returned certificate. Certificates
 returned by `BuildCertificate` include a private key and must be handled as
-sensitive material.
+sensitive material. The caller retains ownership of a certificate passed to
+`WithIssuer` and must keep it usable until `BuildCertificate` completes.
 
 ## Compatibility
 
