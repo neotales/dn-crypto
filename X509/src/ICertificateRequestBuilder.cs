@@ -57,13 +57,13 @@ namespace Neotales.Crypto.X509
         /// </summary>
         /// <returns>
         /// A signed certificate the caller disposes. A self signed or chained
-        /// certificate depending on whether <see cref="WithIssuer"/> was called.
+        /// certificate depending on whether <see cref="WithIssuer(X509Certificate2)"/> was called.
         /// </returns>
         /// <remarks>
-        /// The returned certificate has the subject private key. The caller owns
-        /// and must dispose it, and must protect its private key material. Disposing
-        /// the builder releases its own key; the returned certificate remains the
-        /// caller's responsibility.
+        /// RSA, ECDSA, and ML-DSA signers attach their subject private key where
+        /// supported. Ed25519 and custom signers return public-only certificates.
+        /// The caller owns and must dispose the returned certificate. Disposing the
+        /// builder releases generated keys, not caller-supplied signers.
         /// </remarks>
         /// <exception cref="CryptographicException">
         /// No key has been set, the accumulated state is not a valid request, or
@@ -129,6 +129,25 @@ namespace Neotales.Crypto.X509
         /// <param name="keySize">The curve size in bits, 256 or 384.</param>
         /// <returns>This builder.</returns>
         ICertificateRequestBuilder WithECDsa(int keySize);
+
+        /// <summary>Uses a caller-owned subject signer; the builder never disposes it.</summary>
+        /// <param name="signer">The subject signer.</param>
+        /// <returns>This builder.</returns>
+        /// <remarks>Custom signers with algorithm parameters are unsupported; use <see cref="RsaCertificateSigner"/> for RSA-PSS. Custom and Ed25519 subject certificates are public-only.</remarks>
+        ICertificateRequestBuilder WithSigner(ICertificateSigner signer);
+
+        /// <summary>Uses a copied Ed25519 seed for the subject key.</summary>
+        /// <param name="privateKey">The caller-owned private seed.</param>
+        /// <returns>This builder.</returns>
+        ICertificateRequestBuilder WithEd25519(ReadOnlySpan<byte> privateKey);
+
+        /// <summary>Generates a builder-owned ML-DSA subject key.</summary>
+        /// <param name="algorithm">The ML-DSA variant.</param>
+        /// <returns>This builder.</returns>
+        /// <exception cref="PlatformNotSupportedException">ML-DSA is unavailable on the platform.</exception>
+#pragma warning disable SYSLIB5006 // .NET exposes ML-DSA as an experimental API.
+        ICertificateRequestBuilder WithMLDsa(MLDsaAlgorithm algorithm);
+#pragma warning restore SYSLIB5006
 
         /// <summary>
         /// Sets the extended key usage extension from raw object identifiers.
@@ -201,6 +220,13 @@ namespace Neotales.Crypto.X509
         /// </param>
         /// <returns>This builder.</returns>
         ICertificateRequestBuilder WithIssuer(X509Certificate2 issuer);
+
+        /// <summary>Uses a caller-owned issuer certificate and matching signer.</summary>
+        /// <param name="issuer">The issuer certificate.</param>
+        /// <param name="issuerSigner">The caller-owned matching signer.</param>
+        /// <returns>This builder.</returns>
+        /// <remarks>Parameterized custom signers are unsupported; use <see cref="RsaCertificateSigner"/> for RSA-PSS.</remarks>
+        ICertificateRequestBuilder WithIssuer(X509Certificate2 issuer, ICertificateSigner issuerSigner);
 
         /// <summary>
         /// Sets the authority information access OCSP responder locations.

@@ -51,6 +51,15 @@ namespace Neotales.Crypto.X509
         /// <inheritdoc/>
         public byte[]? SignatureAlgorithmParameters => this.parameters?.ToArray();
 
+        /// <summary>Gets the caller-owned key for the BCL generator.</summary>
+        internal RSA Key => this.key;
+
+        /// <summary>Gets the configured padding.</summary>
+        internal RSASignaturePadding Padding => this.padding;
+
+        /// <summary>Gets the configured hash.</summary>
+        internal HashAlgorithmName Hash => this.hash;
+
         /// <inheritdoc/>
         public byte[] SignData(ReadOnlySpan<byte> data)
         {

@@ -71,6 +71,40 @@ returned by `BuildCertificate` include a private key and must be handled as
 sensitive material. The caller retains ownership of a certificate passed to
 `WithIssuer` and must keep it usable until `BuildCertificate` completes.
 
+For mixed algorithms, pass a caller-owned `ICertificateSigner` to
+`WithSigner` for the subject and a matching certificate and signer to
+`WithIssuer(issuer, signer)`. The builder checks that the signer's public key
+matches the certificate and never disposes caller-supplied signers.
+`WithEd25519(seed)` copies the seed and clears its copy when the builder is
+disposed; Ed25519 and custom signer certificates do not carry a private key.
+`WithMLDsa(MLDsaAlgorithm.MLDsa65)` generates a builder-owned ML-DSA key and
+requires platform ML-DSA support. Custom signers with ASN.1 signature
+parameters are not supported by the adapter; use `RsaCertificateSigner` for
+RSA-PSS.
+
+```csharp
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using Neotales.Crypto.X509;
+
+using var issuerKey = RSA.Create(2048);
+using var issuerSigner = new RsaCertificateSigner(
+    issuerKey, RSASignaturePadding.Pkcs1, HashAlgorithmName.SHA256);
+using var issuerBuilder = new CertificateRequestBuilder();
+issuerBuilder.WithSubject("CN=Issuer").AsCertificateAuthority()
+    .WithKeyUsage(X509KeyUsageFlags.KeyCertSign).WithSigner(issuerSigner);
+using var issuer = issuerBuilder.BuildCertificate();
+
+using var leafBuilder = new CertificateRequestBuilder();
+leafBuilder.WithSubject("CN=Leaf").WithIssuer(issuer, issuerSigner).WithECDsa(256);
+using var leaf = leafBuilder.BuildCertificate();
+
+// The platform must support ML-DSA.
+using var pqBuilder = new CertificateRequestBuilder();
+pqBuilder.WithSubject("CN=PQ").WithMLDsa(MLDsaAlgorithm.MLDsa65);
+using var pqCertificate = pqBuilder.BuildCertificate();
+```
+
 ## Compatibility
 
 The [test project](../test/) covers certificate building and interoperability.

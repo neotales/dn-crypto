@@ -39,6 +39,9 @@ namespace Neotales.Crypto.X509
         /// <inheritdoc/>
         public byte[]? SignatureAlgorithmParameters => null;
 
+        /// <summary>Gets the caller-owned key for the BCL generator.</summary>
+        internal MLDsa Key => this.key;
+
         /// <inheritdoc/>
         public byte[] SignData(ReadOnlySpan<byte> data)
         {

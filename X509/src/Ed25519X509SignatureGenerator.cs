@@ -10,6 +10,7 @@ namespace Neotales.Crypto.X509
     /// <remarks>
     /// The generator owns a clone of the seed and clears it when disposed. Ed25519
     /// does not prehash certificate data; the requested hash algorithm is ignored.
+    /// For fluent certificate creation, prefer <see cref="CertificateRequestBuilder.WithEd25519"/>.
     /// </remarks>
     public sealed class Ed25519X509SignatureGenerator : X509SignatureGenerator, IDisposable
     {

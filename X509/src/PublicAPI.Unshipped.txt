@@ -1,4 +1,12 @@
 #nullable enable
+Neotales.Crypto.X509.ICertificateRequestBuilder.WithMLDsa(System.Security.Cryptography.MLDsaAlgorithm! algorithm) -> Neotales.Crypto.X509.ICertificateRequestBuilder!
+Neotales.Crypto.X509.ICertificateRequestBuilder.WithEd25519(System.ReadOnlySpan<byte> privateKey) -> Neotales.Crypto.X509.ICertificateRequestBuilder!
+Neotales.Crypto.X509.ICertificateRequestBuilder.WithSigner(Neotales.Crypto.X509.ICertificateSigner! signer) -> Neotales.Crypto.X509.ICertificateRequestBuilder!
+Neotales.Crypto.X509.ICertificateRequestBuilder.WithIssuer(System.Security.Cryptography.X509Certificates.X509Certificate2! issuer, Neotales.Crypto.X509.ICertificateSigner! issuerSigner) -> Neotales.Crypto.X509.ICertificateRequestBuilder!
+Neotales.Crypto.X509.CertificateRequestBuilder.WithMLDsa(System.Security.Cryptography.MLDsaAlgorithm! algorithm) -> Neotales.Crypto.X509.ICertificateRequestBuilder!
+Neotales.Crypto.X509.CertificateRequestBuilder.WithEd25519(System.ReadOnlySpan<byte> privateKey) -> Neotales.Crypto.X509.ICertificateRequestBuilder!
+Neotales.Crypto.X509.CertificateRequestBuilder.WithSigner(Neotales.Crypto.X509.ICertificateSigner! signer) -> Neotales.Crypto.X509.ICertificateRequestBuilder!
+Neotales.Crypto.X509.CertificateRequestBuilder.WithIssuer(System.Security.Cryptography.X509Certificates.X509Certificate2! issuer, Neotales.Crypto.X509.ICertificateSigner! issuerSigner) -> Neotales.Crypto.X509.ICertificateRequestBuilder!
 Neotales.Crypto.X509.ICertificateSigner
 Neotales.Crypto.X509.ICertificateSigner.PublicKey.get -> System.Security.Cryptography.X509Certificates.PublicKey!
 Neotales.Crypto.X509.ICertificateSigner.SignatureAlgorithmOid.get -> System.Security.Cryptography.Oid!

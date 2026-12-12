@@ -3,6 +3,8 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
+// .NET 11 exposes ML-DSA certificate APIs as experimental.
+#pragma warning disable SYSLIB5006
 // ReSharper disable ParameterHidesMember
 namespace Neotales.Crypto.X509
 {
@@ -25,6 +27,11 @@ namespace Neotales.Crypto.X509
         private SubjectAlternativeNameBuilder sanBuilder = new();
 
         private ECDsa? ecdsa;
+
+        private ICertificateSigner? subjectSigner;
+        private ICertificateSigner? ownedSigner;
+        private ICertificateSigner? issuerSigner;
+        private MLDsa? ownedMlDsa;
 
         private bool hasPathConstraint;
 
@@ -121,7 +128,13 @@ namespace Neotales.Crypto.X509
                     "A path length constraint requires a certificate authority.");
             }
 
-            if (this.ecdsa is not null)
+            if (this.subjectSigner is not null)
+            {
+                this.request = this.subjectSigner is RsaCertificateSigner rsaSigner
+                    ? new CertificateRequest(new X500DistinguishedName(this.subject), this.subjectSigner.PublicKey, this.signingAlgo, rsaSigner.Padding)
+                    : new CertificateRequest(new X500DistinguishedName(this.subject), this.subjectSigner.PublicKey, this.signingAlgo);
+            }
+            else if (this.ecdsa is not null)
             {
                 this.request = new CertificateRequest(this.subject, this.ecdsa, this.signingAlgo);
             }
@@ -221,13 +234,13 @@ namespace Neotales.Crypto.X509
         /// </summary>
         /// <returns>
         /// A signed certificate the caller disposes. A self signed or chained
-        /// certificate depending on whether <see cref="WithIssuer"/> was called.
+        /// certificate depending on whether <see cref="WithIssuer(X509Certificate2)"/> was called.
         /// </returns>
         /// <remarks>
-        /// The returned certificate has the subject private key. The caller owns
-        /// and must dispose it, and must protect its private key material. Disposing
-        /// the builder releases its own key; the returned certificate remains the
-        /// caller's responsibility.
+        /// RSA, ECDSA, and ML-DSA signers attach their subject private key where
+        /// supported. Ed25519 and custom signers return public-only certificates.
+        /// The caller owns and must dispose the returned certificate. Disposing the
+        /// builder releases its generated keys, not caller-supplied signers.
         /// </remarks>
         /// <exception cref="CryptographicException">
         /// No key has been set, the accumulated state is not a valid request, or the
@@ -283,6 +296,13 @@ namespace Neotales.Crypto.X509
 
             if (this.signer is null)
             {
+                if (this.subjectSigner is not null)
+                {
+                    var subjectGenerator = ResolveGenerator(this.subjectSigner);
+                    using var result = this.request.Create(this.request.SubjectName, subjectGenerator, nb, na, this.serialNumber ?? CreateSerialNumber());
+                    return AttachSubjectKey(result, this.subjectSigner);
+                }
+
                 if (this.serialNumber is null)
                     return this.request.CreateSelfSigned(nb, na);
 
@@ -305,10 +325,26 @@ namespace Neotales.Crypto.X509
                 serial = CreateSerialNumber();
             }
 
-            using var cert = this.request.Create(this.signer, nb, na, serial);
+            if (this.issuerSigner is not null)
+            {
+                if (!this.issuerSigner.PublicKey.ExportSubjectPublicKeyInfo().AsSpan().SequenceEqual(this.signer.PublicKey.ExportSubjectPublicKeyInfo()))
+                    throw new ArgumentException("The issuer signer public key does not match the issuer certificate.");
+                using var result = this.request.Create(this.signer.SubjectName, ResolveGenerator(this.issuerSigner), nb, na, serial);
+                if (this.subjectSigner is not null)
+                    return AttachSubjectKey(result, this.subjectSigner);
+                if (this.rsa is not null)
+                    return result.CopyWithPrivateKey(this.rsa);
+                if (this.ecdsa is not null)
+                    return result.CopyWithPrivateKey(this.ecdsa);
+                throw new InvalidOperationException("The certificate request has no private key.");
+            }
+
+            using var cert = this.CreateLegacyIssuedCertificate(nb, na, serial);
 
             // CertificateRequest.Create does not include the private key,
             // so we need to copy it to the generated certificate
+            if (this.subjectSigner is not null)
+                return AttachSubjectKey(cert, this.subjectSigner);
             if (this.rsa is not null)
             {
                 return cert.CopyWithPrivateKey(this.rsa);
@@ -348,6 +384,7 @@ namespace Neotales.Crypto.X509
             this.rsaSignaturePadding = RSASignaturePadding.Pkcs1;
             this.serialNumber = null;
             this.signer = null;
+            this.issuerSigner = null;
             this.signingAlgo = HashAlgorithmName.SHA256;
             this.subject = null;
             return this;
@@ -454,6 +491,8 @@ namespace Neotales.Crypto.X509
             this.ReleaseOwnedKeys();
             this.rsa = RSA.Create(keySize);
             this.rsaSignaturePadding = padding ?? RSASignaturePadding.Pkcs1;
+            this.ownedSigner = new RsaCertificateSigner(this.rsa, this.rsaSignaturePadding, this.signingAlgo);
+            this.subjectSigner = this.ownedSigner;
             return this;
         }
 
@@ -483,7 +522,49 @@ namespace Neotales.Crypto.X509
             }
 
             this.ecdsa.KeySize = keySize;
+            this.ownedSigner = new ECDsaCertificateSigner(this.ecdsa, this.signingAlgo);
+            this.subjectSigner = this.ownedSigner;
 
+            return this;
+        }
+
+        /// <summary>Sets a caller-owned subject signer; the builder does not dispose it.</summary>
+        /// <param name="signer">The subject signer.</param>
+        /// <returns>This builder.</returns>
+        /// <remarks>Custom signers with encoded algorithm parameters are unsupported; use <see cref="RsaCertificateSigner"/> for RSA-PSS. Custom and Ed25519 subject certificates are public-only.</remarks>
+        public ICertificateRequestBuilder WithSigner(ICertificateSigner signer)
+        {
+            ArgumentNullException.ThrowIfNull(signer);
+            this.ReleaseOwnedKeys();
+            this.subjectSigner = signer;
+            return this;
+        }
+
+        /// <summary>Sets an Ed25519 subject from a copied seed.</summary>
+        /// <param name="privateKey">The caller-owned private seed, not cleared by the builder.</param>
+        /// <returns>This builder.</returns>
+        public ICertificateRequestBuilder WithEd25519(ReadOnlySpan<byte> privateKey)
+        {
+            var value = new Ed25519CertificateSigner(privateKey);
+            this.ReleaseOwnedKeys();
+            this.ownedSigner = value;
+            this.subjectSigner = value;
+            return this;
+        }
+
+        /// <summary>Generates a builder-owned ML-DSA subject key.</summary>
+        /// <param name="algorithm">The ML-DSA variant.</param>
+        /// <returns>This builder.</returns>
+        /// <exception cref="PlatformNotSupportedException">ML-DSA is unavailable.</exception>
+        public ICertificateRequestBuilder WithMLDsa(MLDsaAlgorithm algorithm)
+        {
+            if (!MLDsa.IsSupported)
+                throw new PlatformNotSupportedException("ML-DSA is not supported on this platform.");
+            var key = MLDsa.GenerateKey(algorithm);
+            this.ReleaseOwnedKeys();
+            this.ownedMlDsa = key;
+            this.ownedSigner = new MLDsaCertificateSigner(key);
+            this.subjectSigner = this.ownedSigner;
             return this;
         }
 
@@ -601,6 +682,19 @@ namespace Neotales.Crypto.X509
             }
 
             this.signingAlgo = name;
+            if (this.rsa is not null)
+            {
+                this.ownedSigner?.Dispose();
+                this.ownedSigner = new RsaCertificateSigner(this.rsa, this.rsaSignaturePadding, name);
+                this.subjectSigner = this.ownedSigner;
+            }
+            else if (this.ecdsa is not null)
+            {
+                this.ownedSigner?.Dispose();
+                this.ownedSigner = new ECDsaCertificateSigner(this.ecdsa, name);
+                this.subjectSigner = this.ownedSigner;
+            }
+
             return this;
         }
 
@@ -695,6 +789,29 @@ namespace Neotales.Crypto.X509
             }
 
             this.signer = issuer;
+            this.issuerSigner = null;
+            return this;
+        }
+
+        /// <summary>Sets an issuer certificate and matching caller-owned signer.</summary>
+        /// <param name="issuer">The issuer certificate.</param>
+        /// <param name="issuerSigner">The issuer signer; remains caller-owned.</param>
+        /// <returns>This builder.</returns>
+        /// <remarks>The signer must match the issuer's public key. Parameterized custom signers are unsupported; use <see cref="RsaCertificateSigner"/> for RSA-PSS.</remarks>
+        public ICertificateRequestBuilder WithIssuer(X509Certificate2 issuer, ICertificateSigner issuerSigner)
+        {
+            ArgumentNullException.ThrowIfNull(issuer);
+            ArgumentNullException.ThrowIfNull(issuerSigner);
+            if (!issuerSigner.PublicKey.ExportSubjectPublicKeyInfo().AsSpan().SequenceEqual(issuer.PublicKey.ExportSubjectPublicKeyInfo()))
+                throw new ArgumentException("The issuer signer public key does not match the issuer certificate.", nameof(issuerSigner));
+            var constraints = issuer.Extensions.OfType<X509BasicConstraintsExtension>().FirstOrDefault();
+            if (constraints is null || !constraints.CertificateAuthority)
+                throw new ArgumentException("The issuer certificate is not a certificate authority.", nameof(issuer));
+            var usage = issuer.Extensions.OfType<X509KeyUsageExtension>().FirstOrDefault();
+            if (usage is not null && !usage.KeyUsages.HasFlag(X509KeyUsageFlags.KeyCertSign))
+                throw new ArgumentException("The issuer cannot sign certificates.", nameof(issuer));
+            this.signer = issuer;
+            this.issuerSigner = issuerSigner;
             return this;
         }
 
@@ -864,6 +981,32 @@ namespace Neotales.Crypto.X509
             return this;
         }
 
+        private static X509SignatureGenerator ResolveGenerator(ICertificateSigner value)
+        {
+            return value switch
+            {
+                RsaCertificateSigner rsaSigner => new FixedHashGenerator(
+                    X509SignatureGenerator.CreateForRSA(rsaSigner.Key, rsaSigner.Padding), rsaSigner.Hash),
+                ECDsaCertificateSigner ecdsaSigner => new FixedHashGenerator(
+                    X509SignatureGenerator.CreateForECDsa(ecdsaSigner.Key), ecdsaSigner.Hash),
+                MLDsaCertificateSigner mlSigner => X509SignatureGenerator.CreateForMLDsa(mlSigner.Key),
+                _ when value.SignatureAlgorithmParameters is not null =>
+                    throw new NotSupportedException("Parameterized custom signers are not supported; use RsaCertificateSigner for RSA-PSS."),
+                _ => new CertificateSignerGeneratorAdapter(value),
+            };
+        }
+
+        private static X509Certificate2 AttachSubjectKey(X509Certificate2 certificate, ICertificateSigner value)
+        {
+            return value switch
+            {
+                RsaCertificateSigner rsaSigner => certificate.CopyWithPrivateKey(rsaSigner.Key),
+                ECDsaCertificateSigner ecdsaSigner => certificate.CopyWithPrivateKey(ecdsaSigner.Key),
+                MLDsaCertificateSigner mlSigner => certificate.CopyWithPrivateKey(mlSigner.Key),
+                _ => X509CertificateLoader.LoadCertificate(certificate.RawData),
+            };
+        }
+
         private static X509Extension BuildAuthorityInformationAccess(IEnumerable<(string methodOid, Uri location)> descriptions)
         {
             return new X509Extension(
@@ -981,8 +1124,26 @@ namespace Neotales.Crypto.X509
             return parts;
         }
 
+        private X509Certificate2 CreateLegacyIssuedCertificate(DateTimeOffset notBefore, DateTimeOffset notAfter, byte[] serial)
+        {
+            if (this.request!.PublicKey.Oid.Value == this.signer!.PublicKey.Oid.Value)
+                return this.request.Create(this.signer, notBefore, notAfter, serial);
+            using var issuerRsa = this.signer.GetRSAPrivateKey();
+            if (issuerRsa is not null)
+                return this.request.Create(this.signer.SubjectName, X509SignatureGenerator.CreateForRSA(issuerRsa, RSASignaturePadding.Pkcs1), notBefore, notAfter, serial);
+            using var issuerEcdsa = this.signer.GetECDsaPrivateKey();
+            if (issuerEcdsa is not null)
+                return this.request.Create(this.signer.SubjectName, X509SignatureGenerator.CreateForECDsa(issuerEcdsa), notBefore, notAfter, serial);
+            throw new NotSupportedException("The issuer key algorithm is unsupported.");
+        }
+
         private void ReleaseOwnedKeys()
         {
+            this.ownedSigner?.Dispose();
+            this.ownedSigner = null;
+            this.subjectSigner = null;
+            this.ownedMlDsa?.Dispose();
+            this.ownedMlDsa = null;
             this.rsa?.Dispose();
             this.rsa = null;
             this.ecdsa?.Dispose();
@@ -990,3 +1151,4 @@ namespace Neotales.Crypto.X509
         }
     }
 }
+#pragma warning restore SYSLIB5006
