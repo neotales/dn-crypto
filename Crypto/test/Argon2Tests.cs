@@ -3,6 +3,31 @@ namespace Neotales.Crypto.Tests
 
     public class Argon2Tests
     {
+        // Independently computed with RustCrypto argon2 0.6.0, version 0x13:
+        // password "test-input", salt "test-salt-16byte", 3 passes, 1 lane,
+        // and a 32-byte output. The 508/516 KiB cases straddle the 128-block
+        // address boundary; 8192 KiB exercises the KeePass fixture settings.
+        [Theory]
+        [InlineData(Argon2Variant.Argon2i, 508, "2E94219F9B92CD4E7FB9403710889307DC914368DF5C6AE2DD6A231C71E03086")]
+        [InlineData(Argon2Variant.Argon2i, 516, "BC9BABA88B6E5DA71C5C03D740785B2B1E16AC3295F2FCD0AB54D750034A8C0D")]
+        [InlineData(Argon2Variant.Argon2i, 8192, "ED116B3505CE405F591C2583A44E7BFAFB4D11460BA903A14C66A1CC93408F3B")]
+        [InlineData(Argon2Variant.Argon2id, 508, "FC26916B7263E9EB4C7A57C8B9DEFF707BF48C6461BDF7318FCB039284A2BA3F")]
+        [InlineData(Argon2Variant.Argon2id, 516, "8CAA411545ACEEEEB7C66FCFA7592E16EE1C38928AAA90C7B71D60B87CE6D7D6")]
+        [InlineData(Argon2Variant.Argon2id, 8192, "55A361CB3036B25EEAE9E2475A5557681C0FECB750201BFF913663F3322B5246")]
+        [InlineData(Argon2Variant.Argon2d, 8192, "6FB145D1ED104C504E6C4775197EB460D01B6A79B8E4238431E871A111F5ECF9")]
+        public void Data_independent_addressing_matches_rustcrypto_across_address_block_boundary(Argon2Variant variant, int memory, string expected)
+        {
+            var parameters = new Argon2Parameters
+            {
+                Variant = variant,
+                Iterations = 3,
+                MemorySizeKiB = memory,
+                DegreeOfParallelism = 1,
+                TagLength = 32,
+            };
+            Assert.Equal(expected, Convert.ToHexString(Argon2.DeriveKey("test-input"u8, "test-salt-16byte"u8, parameters)));
+        }
+
         [Fact]
         public void Parameters_Dispose_Clears_Retained_Secret_Values()
         {

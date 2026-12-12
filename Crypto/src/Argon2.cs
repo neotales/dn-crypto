@@ -315,7 +315,9 @@ namespace Neotales.Crypto
                 ulong pseudoRandom;
                 if (useDataIndependentAddressing)
                 {
-                    if ((index - startIndex) % BlockWords == 0)
+                    // The first segment starts at block two, but address blocks
+                    // are indexed by the absolute position within the segment.
+                    if (index == startIndex || index % BlockWords == 0)
                     {
                         inputBlock[6]++;
                         Compress(zero, inputBlock, addressBlock);
