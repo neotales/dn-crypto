@@ -1,0 +1,11 @@
+{
+  "generator": "neotales-x509",
+  "version": "0.0.0-alpha.7",
+  "syntheticKeys": true,
+  "files": [
+    "rsa-pkcs1-sha256.der", "rsa-pkcs1-sha384.der", "rsa-pkcs1-sha512.der",
+    "rsa-pss-sha256.der", "rsa-pss-sha384.der", "rsa-pss-sha512.der",
+    "p256.der", "p384.der", "p521.der", "ed25519.der",
+    "root.der", "sub.der", "leaf.der", "validity-edge.der", "request.der"
+  ]
+}

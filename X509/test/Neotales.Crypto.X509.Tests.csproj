@@ -9,4 +9,7 @@
     <ProjectReference Include="../src/Neotales.Crypto.X509.csproj" />
     <ProjectReference Include="../../Crypto/src/Neotales.Crypto.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
