@@ -671,7 +671,7 @@ namespace Neotales.KeePass
 
                 if (reader.Name == "Meta")
                 {
-                    database.Meta = await KdbxXmlMetaCodec.ReadAsync(reader, cancellationToken);
+                    database.Meta = await KdbxXmlMetaCodec.ReadForDatabaseAsync(reader, database, innerStream, cancellationToken);
                 }
                 else if (reader.Name == "Root")
                 {
@@ -984,7 +984,7 @@ namespace Neotales.KeePass
 
                 if (reader.Name == "Meta")
                 {
-                    database.Meta = await KdbxXmlMetaCodec.ReadAsync(reader, cancellationToken);
+                    database.Meta = await KdbxXmlMetaCodec.ReadForDatabaseAsync(reader, database, innerStream, cancellationToken);
                 }
                 else if (reader.Name == "Root")
                 {

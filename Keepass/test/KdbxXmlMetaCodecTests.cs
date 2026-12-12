@@ -1,3 +1,4 @@
+using System.Text;
 using System.Xml;
 
 namespace Neotales.KeePass.Tests
@@ -5,6 +6,45 @@ namespace Neotales.KeePass.Tests
 
     public class KdbxXmlMetaCodecTests
     {
+        [Fact]
+        public async Task Unknown_meta_protected_values_advance_the_same_stream_as_following_entry()
+        {
+            byte[] key = [1, 2, 3];
+            var first = "hidden one"u8.ToArray();
+            var second = "hidden two"u8.ToArray();
+            var known = "known value"u8.ToArray();
+            using (var encryptor = new KdbxChaCha20(key))
+            {
+                encryptor.Transform(first);
+                encryptor.Transform(second);
+                encryptor.Transform(known);
+            }
+
+            var xml = "<KeePassFile><Meta><Plugin><Nested>" +
+                $"<Value Protected=\"True\">{Convert.ToBase64String(first)}</Value>" +
+                $"<Value Protected=\"True\">{Convert.ToBase64String(second)}</Value>" +
+                "</Nested></Plugin><DatabaseName>Vault</DatabaseName></Meta><Root><Group><Entry><String>" +
+                $"<Key>Secret</Key><Value Protected=\"True\">{Convert.ToBase64String(known)}</Value>" +
+                "</String></Entry></Group></Root></KeePassFile>";
+            await using var source = new MemoryStream(Encoding.UTF8.GetBytes(xml));
+            using var reader = KdbxXml.CreateReader(source);
+            using var database = new KeePassDatabase();
+            using var decryptor = new KdbxChaCha20(key);
+            await KdbxXml.MoveToRootAsync(reader, "KeePassFile", TestContext.Current.CancellationToken);
+            Assert.True(await reader.ReadAsync());
+            database.Meta = await KdbxXmlMetaCodec.ReadForDatabaseAsync(reader, database, decryptor, TestContext.Current.CancellationToken);
+            Assert.True(await reader.ReadAsync());
+            await KdbxXmlTreeCodec.ReadRootAsync(reader, database, decryptor, TestContext.Current.CancellationToken);
+
+            Assert.Equal("Vault", database.Meta.DatabaseName);
+            Assert.Equal("known value", Assert.Single(database.Root.Entries).Get("Secret"));
+            Assert.False(database.FormatState.CanSaveLosslessly);
+            await using var output = new MemoryStream();
+            await Assert.ThrowsAsync<KdbxFormatException>(() =>
+                KdbxFile.SaveAsync(database, output, "test password".AsMemory(), 10, TestContext.Current.CancellationToken));
+            Assert.Equal(0, output.Length);
+        }
+
         [Fact]
         public async Task Meta_round_trips_all_supported_state()
         {

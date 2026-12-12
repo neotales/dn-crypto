@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Xml;
 
 namespace Neotales.KeePass
@@ -11,10 +12,9 @@ namespace Neotales.KeePass
     /// legacy binaries and the custom data.
     /// </summary>
     /// <remarks>
-    /// The element is read strictly. A child this library does not recognise is
-    /// refused rather than skipped, because a <c>Meta</c> child is a setting rather
-    /// than a value, and silently dropping one would produce a database whose
-    /// settings differ from the file it came from without anything saying so.
+    /// The standalone reader refuses unrecognised children. Database reads consume
+    /// them in stream order and mark the database unsaveable, rather than silently
+    /// discarding settings on a later write.
     /// </remarks>
     public static class KdbxXmlMetaCodec
     {
@@ -84,6 +84,32 @@ namespace Neotales.KeePass
         /// or a child this library does not recognise is present.
         /// </exception>
         public static async ValueTask<KeePassMeta> ReadAsync(XmlReader reader, CancellationToken cancellationToken = default)
+            => await ReadCoreAsync(reader, null, null, cancellationToken);
+
+        /// <summary>Reads metadata and records extensions that cannot be saved.</summary>
+        /// <param name="reader">The metadata reader.</param>
+        /// <param name="database">The owning database.</param>
+        /// <param name="innerStream">The protected-value stream, if present.</param>
+        /// <param name="cancellationToken">Cancels the read.</param>
+        /// <returns>The parsed metadata.</returns>
+        internal static ValueTask<KeePassMeta> ReadForDatabaseAsync(
+            XmlReader reader,
+            KeePassDatabase database,
+            IKdbxInnerStream? innerStream,
+            CancellationToken cancellationToken)
+            => ReadCoreAsync(reader, database, innerStream, cancellationToken);
+
+        /// <summary>Reads metadata with optional unknown-element handling.</summary>
+        /// <param name="reader">The metadata reader.</param>
+        /// <param name="database">The owning database, if available.</param>
+        /// <param name="innerStream">The protected-value stream, if present.</param>
+        /// <param name="cancellationToken">Cancels the read.</param>
+        /// <returns>The parsed metadata.</returns>
+        internal static async ValueTask<KeePassMeta> ReadCoreAsync(
+            XmlReader reader,
+            KeePassDatabase? database,
+            IKdbxInnerStream? innerStream,
+            CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(reader);
             if (reader.NodeType != XmlNodeType.Element || reader.Name != "Meta")
@@ -115,6 +141,16 @@ namespace Neotales.KeePass
                 }
 
                 var name = reader.Name;
+                if (!IsKnownChild(name))
+                {
+                    if (database is null)
+                        throw new KdbxFormatException(KdbxFailureKind.Unsupported, "Unsupported Meta element.");
+                    database.FormatState.RequireLosslessPreservation("An unsupported Meta element cannot be saved losslessly.");
+                    await ConsumeUnknownElementAsync(reader, innerStream, cancellationToken);
+                    advance = false;
+                    continue;
+                }
+
                 var value = name switch
                 {
                     "MemoryProtection" => null,
@@ -305,6 +341,63 @@ namespace Neotales.KeePass
                 }
 
                 customData.Set(key ?? throw new KdbxFormatException(KdbxFailureKind.Malformed, "A custom data key is required."), value ?? throw new KdbxFormatException(KdbxFailureKind.Malformed, "A custom data value is required."), modified);
+            }
+        }
+
+        private static bool IsKnownChild(string name) => name is
+            "Generator" or "HeaderHash" or "SettingsChanged" or "DatabaseName" or
+            "DatabaseNameChanged" or "DatabaseDescription" or "DatabaseDescriptionChanged" or
+            "DefaultUserName" or "DefaultUserNameChanged" or "MaintenanceHistoryDays" or
+            "Color" or "MasterKeyChanged" or "MasterKeyChangeRec" or "MasterKeyChangeForce" or
+            "MasterKeyChangeForceOnce" or "RecycleBinEnabled" or "RecycleBinUUID" or
+            "RecycleBinChanged" or "EntryTemplatesGroup" or "EntryTemplatesGroupChanged" or
+            "HistoryMaxItems" or "HistoryMaxSize" or "LastSelectedGroup" or "LastTopVisibleGroup" or
+            "MemoryProtection" or "CustomIcons" or "Binaries" or "CustomData";
+
+        private static async ValueTask ConsumeUnknownElementAsync(
+            XmlReader reader,
+            IKdbxInnerStream? innerStream,
+            CancellationToken cancellationToken)
+        {
+            var depth = reader.Depth;
+            var first = true;
+            while (true)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!first && reader.Depth <= depth)
+                {
+                    if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth)
+                        await reader.ReadAsync();
+                    return;
+                }
+
+                first = false;
+                if (reader.NodeType == XmlNodeType.Element)
+                {
+                    var protectedAttribute = reader.GetAttribute("Protected");
+                    if (protectedAttribute is not null && protectedAttribute != "True" && protectedAttribute != "False")
+                        throw new KdbxFormatException(KdbxFailureKind.Malformed, "Invalid protected-value attribute.");
+                    if (protectedAttribute == "True")
+                    {
+                        if (innerStream is null)
+                            throw new KdbxFormatException(KdbxFailureKind.Malformed, "A protected value requires an inner stream.");
+                        var encoded = await reader.ReadElementContentAsStringAsync();
+                        var bytes = Convert.FromBase64String(encoded);
+                        try
+                        {
+                            innerStream.Transform(bytes);
+                        }
+                        finally
+                        {
+                            CryptographicOperations.ZeroMemory(bytes);
+                        }
+
+                        continue;
+                    }
+                }
+
+                if (!await reader.ReadAsync())
+                    throw new KdbxFormatException(KdbxFailureKind.Malformed, "The Meta element is not closed.");
             }
         }
 

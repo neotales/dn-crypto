@@ -7,6 +7,29 @@ namespace Neotales.KeePass.Tests
     public class KdbxXmlTests
     {
         [Fact]
+        public async Task Import_unknown_meta_subtree_retains_known_fields_and_blocks_save()
+        {
+            const string xml = "<KeePassFile><Meta><Unknown><Value>data</Value></Unknown><DatabaseName>Vault</DatabaseName></Meta><Root><Group><Name>Root</Name></Group></Root></KeePassFile>";
+            await using var source = new MemoryStream(Encoding.UTF8.GetBytes(xml));
+            using var database = await KdbxXml.ImportAsync(source, cancellationToken: TestContext.Current.CancellationToken);
+            Assert.Equal("Vault", database.Meta.DatabaseName);
+            Assert.False(database.FormatState.CanSaveLosslessly);
+            await using var destination = new MemoryStream();
+            await Assert.ThrowsAsync<KdbxFormatException>(() =>
+                KdbxXml.ExportAsync(database, destination, TestContext.Current.CancellationToken));
+            Assert.Equal(0, destination.Length);
+        }
+
+        [Fact]
+        public async Task Import_rejects_unknown_protected_meta_without_inner_stream()
+        {
+            const string xml = "<KeePassFile><Meta><Unknown><Value Protected=\"True\">AQID</Value></Unknown></Meta></KeePassFile>";
+            await using var source = new MemoryStream(Encoding.UTF8.GetBytes(xml));
+            await Assert.ThrowsAsync<KdbxFormatException>(() =>
+                KdbxXml.ImportAsync(source, cancellationToken: TestContext.Current.CancellationToken));
+        }
+
+        [Fact]
         public async Task Plain_xml_export_and_import_round_trip_unprotected_values()
         {
             var database = new KeePassDatabase();
