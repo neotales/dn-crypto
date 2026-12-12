@@ -158,8 +158,16 @@ namespace Neotales.KeePass
                 throw new InvalidOperationException("The database cannot be saved losslessly.");
             var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
             var samePath = string.Equals(database.SourcePath, fullPath, comparison);
+
+            // macOS commonly uses case-insensitive APFS; conservative copy
+            // rejection is safer than overwriting a differently cased alias.
+            // The overwrite guard remains case-sensitive on macOS so a
+            // case-sensitive volume cannot authorize a different file.
+            var aliasComparison = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
             if (copy && database.SourcePath is not null &&
-                (samePath || string.Equals(ResolvePath(database.SourcePath), ResolvePath(fullPath), comparison)))
+                (samePath || string.Equals(ResolvePath(database.SourcePath), ResolvePath(fullPath), aliasComparison)))
                 throw new InvalidOperationException("The copy destination is the source path.");
             var before = GetIdentity(fullPath);
             if (!copy && before.exists && !samePath)
@@ -206,6 +214,14 @@ namespace Neotales.KeePass
 
         private static string ResolvePath(string path)
         {
+            return ResolvePath(path, 0);
+        }
+
+        private static string ResolvePath(string path, int links)
+        {
+            if (links > 40)
+                throw new IOException("Too many symbolic links while resolving the destination.");
+            path = Path.GetFullPath(path);
             var root = Path.GetPathRoot(path)!;
             var parent = Path.GetDirectoryName(path)!;
             var current = root;
@@ -216,12 +232,17 @@ namespace Neotales.KeePass
                 current = Path.Combine(current, part);
                 var target = new DirectoryInfo(current).ResolveLinkTarget(returnFinalTarget: true);
                 if (target is not null)
-                    current = target.FullName;
+                    current = ResolvePath(target.FullName, links + 1);
             }
 
             var result = Path.Combine(current, Path.GetFileName(path));
             if (File.Exists(result))
-                result = new FileInfo(result).ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? result;
+            {
+                var target = new FileInfo(result).ResolveLinkTarget(returnFinalTarget: true);
+                if (target is not null)
+                    result = ResolvePath(target.FullName, links + 1);
+            }
+
             return result;
         }
     }

@@ -3,6 +3,35 @@ namespace Neotales.KeePass.Tests
     public class KdbxPathTests
     {
         [Fact]
+        public async Task Copy_rejects_alias_whose_target_contains_another_symlink()
+        {
+            if (OperatingSystem.IsWindows())
+                return;
+            var token = TestContext.Current.CancellationToken;
+            var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+            var real = Path.Combine(directory, "real");
+            var prefix = Path.Combine(directory, "prefix");
+            Directory.CreateDirectory(real);
+            try
+            {
+                Directory.CreateSymbolicLink(prefix, real);
+                var vault = Path.Combine(prefix, "vault");
+                Directory.CreateDirectory(vault);
+                Directory.CreateSymbolicLink(Path.Combine(prefix, "alias"), vault);
+                var source = Path.Combine(vault, "source.kdbx");
+                using var database = new KeePassDatabase();
+                await KdbxFile.SaveAsync(database, source, "synthetic password".AsMemory(), 10, token);
+                var original = await File.ReadAllBytesAsync(source, token);
+                await Assert.ThrowsAsync<InvalidOperationException>(() => KdbxFile.SaveAsCopyAsync(database, Path.Combine(prefix, "alias", "source.kdbx"), "synthetic password".AsMemory(), 10, token));
+                Assert.Equal(original, await File.ReadAllBytesAsync(source, token));
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
+        }
+
+        [Fact]
         public async Task Changed_destination_is_not_replaced()
         {
             var token = TestContext.Current.CancellationToken;
