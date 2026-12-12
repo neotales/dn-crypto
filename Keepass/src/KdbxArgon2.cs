@@ -17,9 +17,7 @@ namespace Neotales.KeePass
     /// <para>
     /// Every parameter is checked against <see cref="KdbxReadOptions"/> before the
     /// derivation runs, because the memory size and the iteration count are read out
-    /// of an untrusted file. Argon2 memory is also bounded by
-    /// <see cref="KdbxReadOptions.MaxDecompressedBytes"/>, so a header cannot buy
-    /// more memory than the payload limit allows.
+    /// of an untrusted file. Memory, lanes and combined work have independent limits.
     /// </para>
     /// </remarks>
     public static class KdbxArgon2
@@ -140,11 +138,13 @@ namespace Neotales.KeePass
         {
             ArgumentNullException.ThrowIfNull(options);
             options.Validate();
-            var maximumMemoryKiB = options.MaxDecompressedBytes / 1024;
+            var maximumMemoryKiB = options.MaxArgon2MemoryBytes / 1024;
             var maximumIterations = checked((int)options.MaxArgon2Iterations);
 
             if (salt.Length == 0 || iterations == 0 || parallelism == 0 || memoryKiB == 0 ||
                 iterations > options.MaxArgon2Iterations ||
+                parallelism > options.MaxArgon2Lanes ||
+                (iterations != 0 && memoryKiB > options.MaxArgon2WorkKilobytesTimesIterations / iterations) ||
                 memoryKiB > maximumMemoryKiB || memoryKiB > int.MaxValue ||
                 parallelism > int.MaxValue || memoryKiB < 8UL * parallelism)
             {

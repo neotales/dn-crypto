@@ -7,6 +7,64 @@ namespace Neotales.KeePass.Tests
     public sealed class KdbxKdfLimitTests
     {
         [Fact]
+        public void Argon2_memory_does_not_depend_on_decompressed_limit()
+        {
+            var options = new KdbxReadOptions { MaxDecompressedBytes = 64 * 1024 };
+            var key = KdbxArgon2.Derive(true, "synthetic"u8, "12345678"u8, 1, 128, 1, options);
+            Assert.Equal(32, key.Length);
+        }
+
+        [Fact]
+        public void Default_decompression_limit_allows_128_mib_argon2()
+        {
+            var key = KdbxArgon2.Derive(true, "synthetic"u8, "12345678"u8, 1, 128 * 1024, 1, KdbxReadOptions.Default);
+            Assert.Equal(32, key.Length);
+        }
+
+        [Fact]
+        public void Argon2_lane_and_combined_work_limits_fail_closed()
+        {
+            var laneLimit = new KdbxReadOptions { MaxArgon2Lanes = 1 };
+            var workLimit = new KdbxReadOptions { MaxArgon2WorkKilobytesTimesIterations = 255 };
+            var lanes = Assert.Throws<KdbxFormatException>(() =>
+                KdbxArgon2.Derive(true, "synthetic"u8, "12345678"u8, 1, 32, 2, laneLimit));
+            var work = Assert.Throws<KdbxFormatException>(() =>
+                KdbxArgon2.Derive(true, "synthetic"u8, "12345678"u8, 2, 128, 1, workLimit));
+            Assert.Equal(KdbxFailureKind.ResourceLimit, lanes.Kind);
+            Assert.Equal(KdbxFailureKind.ResourceLimit, work.Kind);
+        }
+
+        [Fact]
+        public async Task Block_count_limits_both_payload_formats()
+        {
+            var token = TestContext.Current.CancellationToken;
+            var options = new KdbxReadOptions { MaxBlocks = 1 };
+            byte[] payload = [1, 2];
+            await using var input = new MemoryStream(payload);
+            await using var hashed = new MemoryStream();
+            await KdbxHashedBlocks.WriteAsync(hashed, input, 1, token);
+            hashed.Position = 0;
+            using var hashedReader = KdbxHashedBlocks.CreateReadStream(hashed, options);
+            await using var sink = new MemoryStream();
+            var hashedFailure = await Assert.ThrowsAsync<KdbxFormatException>(() => hashedReader.CopyToAsync(sink, token));
+            Assert.Equal(KdbxFailureKind.ResourceLimit, hashedFailure.Kind);
+
+            var key = new byte[64];
+            var framed = KdbxHmacBlocks.Write(payload, key, 1);
+            var failure = Assert.Throws<KdbxFormatException>(() => KdbxHmacBlocks.Read(framed, key, options));
+            Assert.Equal(KdbxFailureKind.ResourceLimit, failure.Kind);
+            await using var hmacStream = new MemoryStream(framed);
+            using var hmacReader = KdbxHmacBlocks.CreateReadStream(hmacStream, key, options);
+            await using var streamSink = new MemoryStream();
+            var streamFailure = await Assert.ThrowsAsync<KdbxFormatException>(() => hmacReader.CopyToAsync(streamSink, token));
+            Assert.Equal(KdbxFailureKind.ResourceLimit, streamFailure.Kind);
+            await using var hmacInput = new MemoryStream(framed);
+            await using var hmacOutput = new MemoryStream();
+            var asyncFailure = await Assert.ThrowsAsync<KdbxFormatException>(() => KdbxHmacBlocks.ReadAsync(hmacInput, hmacOutput, key, options, token));
+            Assert.Equal(KdbxFailureKind.ResourceLimit, asyncFailure.Kind);
+        }
+
+        [Fact]
         public async Task Default_aes_ceiling_rejects_a_crafted_header_before_expensive_work()
         {
             await using var file = await CreateVaultAsync(1);
@@ -81,7 +139,7 @@ namespace Neotales.KeePass.Tests
                     defaultOptions));
             Assert.Equal(KdbxFailureKind.ResourceLimit, excessiveIterations.Kind);
 
-            var limitedMemory = new KdbxReadOptions { MaxDecompressedBytes = 64 * 1024 };
+            var limitedMemory = new KdbxReadOptions { MaxArgon2MemoryBytes = 64 * 1024 };
             var excessiveMemory = Assert.Throws<KdbxFormatException>(
                 () => KdbxArgon2.Derive(
                     true,
@@ -107,7 +165,7 @@ namespace Neotales.KeePass.Tests
                 KdbxReadOptions.Default.MaxArgon2Iterations);
             Assert.True(
                 (long)options.Argon2.MemoryKiB * 1024 <=
-                KdbxReadOptions.Default.MaxDecompressedBytes);
+                KdbxReadOptions.Default.MaxArgon2MemoryBytes);
             Assert.True(KdbxReadOptions.Default.MaxKdfRounds >= 600_000UL);
 
             await using var file = new MemoryStream();

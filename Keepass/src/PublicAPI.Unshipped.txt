@@ -1,4 +1,12 @@
 #nullable enable
+Neotales.KeePass.KdbxReadOptions.MaxBlocks.get -> int
+Neotales.KeePass.KdbxReadOptions.MaxBlocks.init -> void
+Neotales.KeePass.KdbxReadOptions.MaxArgon2MemoryBytes.get -> int
+Neotales.KeePass.KdbxReadOptions.MaxArgon2MemoryBytes.init -> void
+Neotales.KeePass.KdbxReadOptions.MaxArgon2Lanes.get -> int
+Neotales.KeePass.KdbxReadOptions.MaxArgon2Lanes.init -> void
+Neotales.KeePass.KdbxReadOptions.MaxArgon2WorkKilobytesTimesIterations.get -> ulong
+Neotales.KeePass.KdbxReadOptions.MaxArgon2WorkKilobytesTimesIterations.init -> void
 Neotales.KeePass.KeePassDatabase.SourcePath.get -> string?
 static Neotales.KeePass.KdbxFile.LoadAsync(string! path, Neotales.KeePass.KdbxCredentials! credentials, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.KeePass.KeePassDatabase!>!
 static Neotales.KeePass.KdbxFile.LoadAsync(string! path, Neotales.KeePass.KdbxCredentials! credentials, Neotales.KeePass.KdbxReadOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.KeePass.KeePassDatabase!>!

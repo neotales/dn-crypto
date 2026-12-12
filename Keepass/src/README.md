@@ -151,9 +151,13 @@ bound is checked before the work it bounds begins.
 | `MaxInputBytes` | 64 MiB | total file size |
 | `MaxHeaderBytes` | 1 MiB | outer header |
 | `MaxBlockBytes` | 1 MiB | one HMAC-framed block |
-| `MaxDecompressedBytes` | 64 MiB | decompressed payload, and Argon2 memory |
-| `MaxKdfRounds` | 10,000,000 | AES-KDF rounds |
-| `MaxArgon2Iterations` | 100 | Argon2 iterations |
+| `MaxBlocks` | 1,048,576 | nonterminal payload blocks |
+| `MaxDecompressedBytes` | 64 MiB | decompressed payload |
+| `MaxKdfRounds` | 100,000,000 | AES-KDF rounds |
+| `MaxArgon2Iterations` | 4,096 | Argon2 iterations |
+| `MaxArgon2MemoryBytes` | 1 GiB | Argon2 memory |
+| `MaxArgon2Lanes` | 64 | Argon2 lanes |
+| `MaxArgon2WorkKilobytesTimesIterations` | 16,777,216 | Argon2 KiB × iterations |
 | `MaxXmlBytes` | 64 MiB | XML document |
 | `MaxAttachmentBytes` | 32 MiB | one protected binary |
 | `MaxTotalBinaryBytes` | 64 MiB | all protected binaries |

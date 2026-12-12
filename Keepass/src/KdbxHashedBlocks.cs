@@ -261,6 +261,8 @@ namespace Neotales.KeePass
                     return false;
                 }
 
+                if (this.expectedIndex >= this.options.MaxBlocks)
+                    throw new KdbxFormatException(KdbxFailureKind.ResourceLimit, "The hashed block count exceeds the configured limit.");
                 var block = new byte[length];
                 await ReadExactAsync(this.source, block, cancellationToken);
                 var actual = SHA256.HashData(block);

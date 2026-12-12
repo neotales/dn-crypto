@@ -135,6 +135,8 @@ namespace Neotales.KeePass
                         throw new KdbxFormatException(KdbxFailureKind.ResourceLimit, "The HMAC block exceeds the configured limit.");
                     }
 
+                    if (length != 0 && index >= (ulong)options.MaxBlocks)
+                        throw new KdbxFormatException(KdbxFailureKind.ResourceLimit, "The HMAC block count exceeds the configured limit.");
                     await ReadExactlyAsync(source, block.AsMemory(0, (int)length), cancellationToken);
                     var expected = CalculateTag(index, length, block.AsSpan(0, (int)length), baseKey.Span);
                     var isValid = CryptographicOperations.FixedTimeEquals(prefix.AsSpan(0, 32), expected);
@@ -226,6 +228,8 @@ namespace Neotales.KeePass
                     throw new KdbxFormatException(KdbxFailureKind.ResourceLimit, "The HMAC block exceeds the configured limit.");
                 }
 
+                if (length != 0 && index >= (ulong)options.MaxBlocks)
+                    throw new KdbxFormatException(KdbxFailureKind.ResourceLimit, "The HMAC block count exceeds the configured limit.");
                 if (offset > input.Length - length)
                 {
                     throw new KdbxFormatException(KdbxFailureKind.Malformed, "Invalid HMAC block length.");
@@ -752,6 +756,8 @@ namespace Neotales.KeePass
                     throw new KdbxFormatException(KdbxFailureKind.ResourceLimit, "The HMAC block exceeds the configured limit.");
                 }
 
+                if (length != 0 && this.index >= (ulong)this.options.MaxBlocks)
+                    throw new KdbxFormatException(KdbxFailureKind.ResourceLimit, "The HMAC block count exceeds the configured limit.");
                 if (this.block is null)
                 {
                     this.block = ArrayPool<byte>.Shared.Rent(this.options.MaxBlockBytes);

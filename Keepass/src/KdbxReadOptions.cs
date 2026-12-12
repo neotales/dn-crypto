@@ -44,14 +44,14 @@ namespace Neotales.KeePass
         /// </summary>
         public int MaxBlockBytes { get; init; } = 1024 * 1024;
 
+        /// <summary>Gets the maximum number of nonterminal payload blocks; the upstream-aligned default is 1,048,576.</summary>
+        public int MaxBlocks { get; init; } = 1 << 20;
+
         /// <summary>
-        /// Gets the largest decompressed payload accepted, in bytes, and with it the
-        /// largest Argon2 memory cost accepted. The default is 64 MiB.
+        /// Gets the largest decompressed payload accepted, in bytes. The default is 64 MiB.
         /// </summary>
         /// <remarks>
-        /// One ceiling covers both because Argon2 memory is the payload's memory cost
-        /// paid in advance: a header that asks for 64 MiB of Argon2 memory is asking
-        /// for 64 MiB of this reader's memory.
+        /// This limit is independent of Argon2 memory.
         /// </remarks>
         public int MaxDecompressedBytes { get; init; } = 64 * 1024 * 1024;
 
@@ -59,22 +59,29 @@ namespace Neotales.KeePass
         /// Gets the maximum number of AES-KDF rounds accepted while reading.
         /// </summary>
         /// <remarks>
-        /// The default is ten million, which leaves substantial headroom over the
+        /// The upstream-aligned default is 100 million, which leaves headroom over the
         /// common 600,000-round setting while bounding attacker-chosen CPU work.
         /// Raise this explicitly only for a trusted, heavier vault.
         /// </remarks>
-        public ulong MaxKdfRounds { get; init; } = 10_000_000;
+        public ulong MaxKdfRounds { get; init; } = 100_000_000;
 
         /// <summary>
         /// Gets the maximum number of Argon2 iterations accepted while reading.
         /// </summary>
         /// <remarks>
         /// Argon2 iterations have different CPU and memory cost from AES-KDF
-        /// rounds, so this bound is separate. The default of 100 accepts the
-        /// KeePassXC default of ten iterations with deliberate headroom.
-        /// Argon2 memory remains bounded by <see cref="MaxDecompressedBytes"/>.
+        /// rounds, so this bound is separate. The upstream-aligned default is 4096.
         /// </remarks>
-        public ulong MaxArgon2Iterations { get; init; } = 100;
+        public ulong MaxArgon2Iterations { get; init; } = 4096;
+
+        /// <summary>Gets the Argon2 memory ceiling in bytes; the upstream-aligned default is 1 GiB.</summary>
+        public int MaxArgon2MemoryBytes { get; init; } = 1024 * 1024 * 1024;
+
+        /// <summary>Gets the Argon2 lane ceiling; the upstream-aligned default is 64.</summary>
+        public int MaxArgon2Lanes { get; init; } = 64;
+
+        /// <summary>Gets the Argon2 memory in KiB multiplied by iterations ceiling; the upstream-aligned default is 16,777,216.</summary>
+        public ulong MaxArgon2WorkKilobytesTimesIterations { get; init; } = 16_777_216;
 
         /// <summary>
         /// Gets the largest XML document accepted, in bytes. The default is 64 MiB.
@@ -104,8 +111,10 @@ namespace Neotales.KeePass
         internal void Validate()
         {
             if (this.MaxInputBytes < 68 || this.MaxHeaderBytes < 12 ||
-                this.MaxBlockBytes < 1 || this.MaxDecompressedBytes < 1 ||
+                this.MaxBlockBytes < 1 || this.MaxBlocks < 1 || this.MaxDecompressedBytes < 1 ||
                 this.MaxKdfRounds < 1 || this.MaxArgon2Iterations < 1 ||
+                this.MaxArgon2MemoryBytes < 8192 || this.MaxArgon2Lanes < 1 ||
+                this.MaxArgon2WorkKilobytesTimesIterations < 1 ||
                 this.MaxArgon2Iterations > int.MaxValue || this.MaxXmlBytes < 1 ||
                 this.MaxAttachmentBytes < 0 || this.MaxTotalBinaryBytes < 0)
             {
