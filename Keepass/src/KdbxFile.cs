@@ -161,6 +161,7 @@ namespace Neotales.KeePass
 
             options.Validate();
             cancellationToken.ThrowIfCancellationRequested();
+            KdbxXmlTreeCodec.PrepareAttachmentReferences(database);
 
             byte[]? masterSeed = null;
             byte[]? transformSeed = null;

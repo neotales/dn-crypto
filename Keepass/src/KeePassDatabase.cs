@@ -1264,6 +1264,10 @@ namespace Neotales.KeePass
         /// <summary>
         /// Attaches a binary from a pool to this entry.
         /// </summary>
+        /// <remarks>
+        /// Before saving, the binary must belong to the destination database's
+        /// binary pool. A binary from another pool is rejected.
+        /// </remarks>
         /// <param name="name">The file name a client shows.</param>
         /// <param name="binary">The record holding the bytes.</param>
         /// <returns>The attachment that was added.</returns>

@@ -117,6 +117,7 @@ namespace Neotales.KeePass
             ArgumentNullException.ThrowIfNull(writer);
             ArgumentNullException.ThrowIfNull(database);
             cancellationToken.ThrowIfCancellationRequested();
+            PrepareAttachmentReferences(database);
 
             await writer.WriteStartElementAsync(null, "Root", null);
             await WriteGroupAsync(writer, database.Root, innerStream, base64Timestamps, cancellationToken);
@@ -248,7 +249,7 @@ namespace Neotales.KeePass
             {
                 if (attachment.BinaryReference is null)
                 {
-                    continue;
+                    throw new KdbxFormatException(KdbxFailureKind.Malformed, "An attachment requires a binary pool reference.");
                 }
 
                 await writer.WriteStartElementAsync(null, "Binary", null);
@@ -277,6 +278,58 @@ namespace Neotales.KeePass
             }
 
             await writer.WriteEndElementAsync();
+        }
+
+        /// <summary>Validates and resolves attachment references before writing.</summary>
+        /// <param name="database">The database and its ordered binary pool.</param>
+        internal static void PrepareAttachmentReferences(KeePassDatabase database)
+        {
+            var pending = new List<(KeePassAttachment attachment, int index)>();
+            ValidateGroupAttachments(database.Root, database.BinaryPool, pending);
+            foreach (var (attachment, index) in pending)
+                attachment.BinaryReference = index;
+        }
+
+        private static void ValidateGroupAttachments(KeePassGroup group, KeePassBinaryPool pool, List<(KeePassAttachment attachment, int index)> pending)
+        {
+            foreach (var entry in group.Entries)
+                ValidateEntryAttachments(entry, pool, pending);
+            foreach (var child in group.Groups)
+                ValidateGroupAttachments(child, pool, pending);
+        }
+
+        private static void ValidateEntryAttachments(KeePassEntry entry, KeePassBinaryPool pool, List<(KeePassAttachment attachment, int index)> pending)
+        {
+            foreach (var attachment in entry.Attachments)
+            {
+                if (attachment.BinaryReference is int reference)
+                {
+                    if ((uint)reference >= (uint)pool.Records.Count ||
+                        (attachment.Binary is not null && !ReferenceEquals(attachment.Binary, pool.Records[reference])))
+                    {
+                        throw new KdbxFormatException(KdbxFailureKind.Malformed, "An attachment references an invalid binary pool record.");
+                    }
+
+                    continue;
+                }
+
+                var index = -1;
+                for (var i = 0; i < pool.Records.Count; i++)
+                {
+                    if (ReferenceEquals(attachment.Binary, pool.Records[i]))
+                    {
+                        index = i;
+                        break;
+                    }
+                }
+
+                if (index < 0)
+                    throw new KdbxFormatException(KdbxFailureKind.Malformed, "An attachment is not in the binary pool.");
+                pending.Add((attachment, index));
+            }
+
+            foreach (var history in entry.History)
+                ValidateEntryAttachments(history, pool, pending);
         }
 
         private static async ValueTask ReadGroupAsync(
@@ -358,26 +411,28 @@ namespace Neotales.KeePass
         {
             foreach (var entry in group.Entries)
             {
-                foreach (var attachment in entry.Attachments)
-                {
-                    if (attachment.BinaryReference is not int reference)
-                    {
-                        continue;
-                    }
-
-                    if ((uint)reference >= (uint)binaryPool.Records.Count)
-                    {
-                        throw new KdbxFormatException(KdbxFailureKind.Malformed, "The binary reference is outside the binary pool.");
-                    }
-
-                    attachment.Binary = binaryPool.Records[reference];
-                }
+                ResolveEntryAttachments(entry, binaryPool);
             }
 
             foreach (var child in group.Groups)
             {
                 ResolveAttachmentReferences(child, binaryPool);
             }
+        }
+
+        private static void ResolveEntryAttachments(KeePassEntry entry, KeePassBinaryPool binaryPool)
+        {
+            foreach (var attachment in entry.Attachments)
+            {
+                if (attachment.BinaryReference is not int reference)
+                    continue;
+                if ((uint)reference >= (uint)binaryPool.Records.Count)
+                    throw new KdbxFormatException(KdbxFailureKind.Malformed, "The binary reference is outside the binary pool.");
+                attachment.Binary = binaryPool.Records[reference];
+            }
+
+            foreach (var history in entry.History)
+                ResolveEntryAttachments(history, binaryPool);
         }
 
         private static async ValueTask ReadEntryAsync(

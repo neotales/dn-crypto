@@ -51,6 +51,7 @@ namespace Neotales.KeePass
                     "The KDBX document contains data that cannot be exported losslessly.");
             }
 
+            KdbxXmlTreeCodec.PrepareAttachmentReferences(database);
             await using var writer = CreateWriter(destination);
             await writer.WriteStartDocumentAsync();
             await writer.WriteStartElementAsync(null, "KeePassFile", null);

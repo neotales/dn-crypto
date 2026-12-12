@@ -551,7 +551,7 @@ namespace Neotales.KeePass
         /// </summary>
         public int? BinaryReference
         {
-            get;
+            get; internal set;
         }
     }
 }

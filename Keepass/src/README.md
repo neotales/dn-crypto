@@ -92,6 +92,12 @@ marks a value as not a secret. For a secret, write a protected value:
 entry.Set("Password", ProtectedValue.FromText(secret, isProtected: true));
 ```
 
+### Attachments
+
+Add attachment records to the destination database's `BinaryPool` before
+attaching them. Saving rejects records from another pool and invalid indices
+before writing the KDBX header.
+
 ### Key files
 
 ```csharp
