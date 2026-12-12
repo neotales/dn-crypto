@@ -34,6 +34,26 @@ class Neotales.Crypto.X509.CertificateRequestBuilder
   M:WithUserPrincipalNames(System.String[])
 class Neotales.Crypto.X509.CertificateRequestExtensions
   M:ExportToPem(System.Security.Cryptography.X509Certificates.CertificateRequest,System.Security.Cryptography.X509Certificates.X509SignatureGenerator)
+class Neotales.Crypto.X509.ECDsaCertificateSigner
+  M:.ctor(System.Security.Cryptography.ECDsa,System.Security.Cryptography.HashAlgorithmName)
+  M:Dispose()
+  M:SignData(System.ReadOnlySpan<System.Byte>)
+  M:get_PublicKey()
+  M:get_SignatureAlgorithmOid()
+  M:get_SignatureAlgorithmParameters()
+  P:PublicKey
+  P:SignatureAlgorithmOid
+  P:SignatureAlgorithmParameters
+class Neotales.Crypto.X509.Ed25519CertificateSigner
+  M:.ctor(System.ReadOnlySpan<System.Byte>)
+  M:Dispose()
+  M:SignData(System.ReadOnlySpan<System.Byte>)
+  M:get_PublicKey()
+  M:get_SignatureAlgorithmOid()
+  M:get_SignatureAlgorithmParameters()
+  P:PublicKey
+  P:SignatureAlgorithmOid
+  P:SignatureAlgorithmParameters
 class Neotales.Crypto.X509.Ed25519X509SignatureGenerator
   M:.ctor(System.ReadOnlySpan<System.Byte>)
   M:Dispose()
@@ -76,6 +96,24 @@ interface Neotales.Crypto.X509.ICertificateRequestBuilder
   M:WithSubject(System.String)
   M:WithUrls(System.Uri[])
   M:WithUserPrincipalNames(System.String[])
+interface Neotales.Crypto.X509.ICertificateSigner
+  M:SignData(System.ReadOnlySpan<System.Byte>)
+  M:get_PublicKey()
+  M:get_SignatureAlgorithmOid()
+  M:get_SignatureAlgorithmParameters()
+  P:PublicKey
+  P:SignatureAlgorithmOid
+  P:SignatureAlgorithmParameters
+class Neotales.Crypto.X509.MLDsaCertificateSigner
+  M:.ctor(System.Security.Cryptography.MLDsa)
+  M:Dispose()
+  M:SignData(System.ReadOnlySpan<System.Byte>)
+  M:get_PublicKey()
+  M:get_SignatureAlgorithmOid()
+  M:get_SignatureAlgorithmParameters()
+  P:PublicKey
+  P:SignatureAlgorithmOid
+  P:SignatureAlgorithmParameters
 class Neotales.Crypto.X509.Oids
   F:AnyPurpose
   F:AttestationIdentityKeyCertificate
@@ -144,3 +182,13 @@ class Neotales.Crypto.X509.Oids
   F:WindowsTcbComponent
   F:WindowsThirdPartyApplicationComponent
   F:WindowsUpdate
+class Neotales.Crypto.X509.RsaCertificateSigner
+  M:.ctor(System.Security.Cryptography.RSA,System.Security.Cryptography.RSASignaturePadding,System.Security.Cryptography.HashAlgorithmName)
+  M:Dispose()
+  M:SignData(System.ReadOnlySpan<System.Byte>)
+  M:get_PublicKey()
+  M:get_SignatureAlgorithmOid()
+  M:get_SignatureAlgorithmParameters()
+  P:PublicKey
+  P:SignatureAlgorithmOid
+  P:SignatureAlgorithmParameters

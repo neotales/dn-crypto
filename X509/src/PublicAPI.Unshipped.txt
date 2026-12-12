@@ -1,4 +1,37 @@
 #nullable enable
+Neotales.Crypto.X509.ICertificateSigner
+Neotales.Crypto.X509.ICertificateSigner.PublicKey.get -> System.Security.Cryptography.X509Certificates.PublicKey!
+Neotales.Crypto.X509.ICertificateSigner.SignatureAlgorithmOid.get -> System.Security.Cryptography.Oid!
+Neotales.Crypto.X509.ICertificateSigner.SignatureAlgorithmParameters.get -> byte[]?
+Neotales.Crypto.X509.ICertificateSigner.SignData(System.ReadOnlySpan<byte> data) -> byte[]!
+Neotales.Crypto.X509.RsaCertificateSigner
+Neotales.Crypto.X509.RsaCertificateSigner.RsaCertificateSigner(System.Security.Cryptography.RSA! key, System.Security.Cryptography.RSASignaturePadding! padding, System.Security.Cryptography.HashAlgorithmName hashAlgorithm) -> void
+Neotales.Crypto.X509.RsaCertificateSigner.PublicKey.get -> System.Security.Cryptography.X509Certificates.PublicKey!
+Neotales.Crypto.X509.RsaCertificateSigner.SignatureAlgorithmOid.get -> System.Security.Cryptography.Oid!
+Neotales.Crypto.X509.RsaCertificateSigner.SignatureAlgorithmParameters.get -> byte[]?
+Neotales.Crypto.X509.RsaCertificateSigner.SignData(System.ReadOnlySpan<byte> data) -> byte[]!
+Neotales.Crypto.X509.RsaCertificateSigner.Dispose() -> void
+Neotales.Crypto.X509.ECDsaCertificateSigner
+Neotales.Crypto.X509.ECDsaCertificateSigner.ECDsaCertificateSigner(System.Security.Cryptography.ECDsa! key, System.Security.Cryptography.HashAlgorithmName hashAlgorithm) -> void
+Neotales.Crypto.X509.ECDsaCertificateSigner.PublicKey.get -> System.Security.Cryptography.X509Certificates.PublicKey!
+Neotales.Crypto.X509.ECDsaCertificateSigner.SignatureAlgorithmOid.get -> System.Security.Cryptography.Oid!
+Neotales.Crypto.X509.ECDsaCertificateSigner.SignatureAlgorithmParameters.get -> byte[]?
+Neotales.Crypto.X509.ECDsaCertificateSigner.SignData(System.ReadOnlySpan<byte> data) -> byte[]!
+Neotales.Crypto.X509.ECDsaCertificateSigner.Dispose() -> void
+Neotales.Crypto.X509.Ed25519CertificateSigner
+Neotales.Crypto.X509.Ed25519CertificateSigner.Ed25519CertificateSigner(System.ReadOnlySpan<byte> privateKey) -> void
+Neotales.Crypto.X509.Ed25519CertificateSigner.PublicKey.get -> System.Security.Cryptography.X509Certificates.PublicKey!
+Neotales.Crypto.X509.Ed25519CertificateSigner.SignatureAlgorithmOid.get -> System.Security.Cryptography.Oid!
+Neotales.Crypto.X509.Ed25519CertificateSigner.SignatureAlgorithmParameters.get -> byte[]?
+Neotales.Crypto.X509.Ed25519CertificateSigner.SignData(System.ReadOnlySpan<byte> data) -> byte[]!
+Neotales.Crypto.X509.Ed25519CertificateSigner.Dispose() -> void
+Neotales.Crypto.X509.MLDsaCertificateSigner
+Neotales.Crypto.X509.MLDsaCertificateSigner.MLDsaCertificateSigner(System.Security.Cryptography.MLDsa! key) -> void
+Neotales.Crypto.X509.MLDsaCertificateSigner.PublicKey.get -> System.Security.Cryptography.X509Certificates.PublicKey!
+Neotales.Crypto.X509.MLDsaCertificateSigner.SignatureAlgorithmOid.get -> System.Security.Cryptography.Oid!
+Neotales.Crypto.X509.MLDsaCertificateSigner.SignatureAlgorithmParameters.get -> byte[]?
+Neotales.Crypto.X509.MLDsaCertificateSigner.SignData(System.ReadOnlySpan<byte> data) -> byte[]!
+Neotales.Crypto.X509.MLDsaCertificateSigner.Dispose() -> void
 Neotales.Crypto.X509.CertificateRequestBuilder
 Neotales.Crypto.X509.CertificateRequestBuilder.AsCertificateAuthority(bool isCertificateAuthority = true, bool critical = true) -> Neotales.Crypto.X509.ICertificateRequestBuilder!
 Neotales.Crypto.X509.CertificateRequestBuilder.Build() -> System.Security.Cryptography.X509Certificates.CertificateRequest!
