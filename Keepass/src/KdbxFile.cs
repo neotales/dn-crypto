@@ -45,7 +45,7 @@ namespace Neotales.KeePass
         /// <param name="database">The database to write.</param>
         /// <param name="destination">Where the KDBX file is written.</param>
         /// <param name="password">The master password to protect the new file with.</param>
-        /// <param name="transformRounds">The AES-KDF round count. The default is 600,000.</param>
+        /// <param name="transformRounds">An explicit AES-KDF round count, or null to preserve loaded options.</param>
         /// <param name="cancellationToken">Cancels the write.</param>
         /// <returns>A task that completes when the file has been written.</returns>
         /// <exception cref="ArgumentException"><paramref name="destination"/> is not writable.</exception>
@@ -57,7 +57,7 @@ namespace Neotales.KeePass
             KeePassDatabase database,
             Stream destination,
             ReadOnlyMemory<char> password,
-            int transformRounds = 600_000,
+            int? transformRounds = null,
             CancellationToken cancellationToken = default)
         {
             using var credentials = new KdbxCredentials(new KdbxPasswordCredential(password.Span));
@@ -70,7 +70,7 @@ namespace Neotales.KeePass
         /// <param name="database">The database to write.</param>
         /// <param name="destination">Where the KDBX file is written.</param>
         /// <param name="password">The master password to protect the new file with.</param>
-        /// <param name="options">The cipher, compression, key derivation function and parameters to write.</param>
+        /// <param name="options">The write options, or null to preserve loaded options.</param>
         /// <param name="cancellationToken">Cancels the write.</param>
         /// <returns>A task that completes when the file has been written.</returns>
         /// <exception cref="ArgumentException"><paramref name="destination"/> is not writable.</exception>
@@ -82,7 +82,7 @@ namespace Neotales.KeePass
             KeePassDatabase database,
             Stream destination,
             ReadOnlyMemory<char> password,
-            KdbxWriteOptions options,
+            KdbxWriteOptions? options,
             CancellationToken cancellationToken = default)
         {
             using var credentials = new KdbxCredentials(new KdbxPasswordCredential(password.Span));
@@ -96,7 +96,7 @@ namespace Neotales.KeePass
         /// <param name="database">The database to write.</param>
         /// <param name="destination">Where the KDBX file is written.</param>
         /// <param name="credentials">The password and any key file to protect the new file with.</param>
-        /// <param name="transformRounds">The AES-KDF round count. The default is 600,000.</param>
+        /// <param name="transformRounds">An explicit AES-KDF round count, or null to preserve loaded options.</param>
         /// <param name="cancellationToken">Cancels the write.</param>
         /// <returns>A task that completes when the file has been written.</returns>
         /// <exception cref="ArgumentException"><paramref name="destination"/> is not writable.</exception>
@@ -108,14 +108,14 @@ namespace Neotales.KeePass
             KeePassDatabase database,
             Stream destination,
             KdbxCredentials credentials,
-            int transformRounds = 600_000,
+            int? transformRounds = null,
             CancellationToken cancellationToken = default)
         {
             return SaveAsync(
                 database,
                 destination,
                 credentials,
-                new KdbxWriteOptions { AesKdfRounds = transformRounds },
+                transformRounds.HasValue ? new KdbxWriteOptions { AesKdfRounds = transformRounds.Value } : null,
                 cancellationToken);
         }
 
@@ -127,10 +127,8 @@ namespace Neotales.KeePass
         /// <param name="destination">Where the KDBX file is written.</param>
         /// <param name="credentials">The password and any key file to protect the new file with.</param>
         /// <param name="options">
-        /// The write options. Passing a loaded database's
-        /// <see cref="KeePassDatabase.SourceWriteOptions"/> is what preserves its
-        /// protection; passing <see cref="KdbxWriteOptions.Default"/> for a database
-        /// that arrived with Argon2id would downgrade it to AES-KDF.
+        /// Explicit options override the loaded protection. Null preserves the loaded
+        /// settings, or uses defaults for a new database. A fresh salt is generated.
         /// </param>
         /// <param name="cancellationToken">Cancels the write.</param>
         /// <returns>A task that completes when the file has been written.</returns>
@@ -143,13 +141,13 @@ namespace Neotales.KeePass
             KeePassDatabase database,
             Stream destination,
             KdbxCredentials credentials,
-            KdbxWriteOptions options,
+            KdbxWriteOptions? options,
             CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(database);
             ArgumentNullException.ThrowIfNull(destination);
             ArgumentNullException.ThrowIfNull(credentials);
-            ArgumentNullException.ThrowIfNull(options);
+            options ??= database.SourceWriteOptions ?? KdbxWriteOptions.Default;
             if (!destination.CanWrite)
                 throw new ArgumentException("The destination stream is not writable.", nameof(destination));
             if (!database.FormatState.CanSaveLosslessly)
@@ -173,8 +171,12 @@ namespace Neotales.KeePass
             byte[]? baseHmacKey = null;
             byte[]? headerHmac = null;
             byte[]? compositeKey = null;
+            byte[]? secretKey = null;
+            byte[]? associatedData = null;
             try
             {
+                secretKey = options.SecretKey;
+                associatedData = options.AssociatedData;
                 masterSeed = RandomNumberGenerator.GetBytes(32);
                 transformSeed = RandomNumberGenerator.GetBytes(32);
                 iv = RandomNumberGenerator.GetBytes(
@@ -184,7 +186,7 @@ namespace Neotales.KeePass
                 Track(transformSeed);
                 Track(iv);
                 Track(innerKey);
-                header = CreateHeader(masterSeed, transformSeed, iv, options);
+                header = CreateHeader(masterSeed, transformSeed, iv, options, secretKey, associatedData);
                 Track(header);
                 compositeKey = await credentials.CreateCompositeKeyAsync(cancellationToken);
                 Track(compositeKey);
@@ -192,14 +194,16 @@ namespace Neotales.KeePass
                 {
                     var argon2 = options.Argon2
                         ?? throw new ArgumentOutOfRangeException(nameof(options.Argon2));
-                    transformed = KdbxArgon2.Derive(
+                    transformed = KdbxArgon2.DeriveWithOptional(
                         argon2.Variant == KdbxArgon2Variant.Argon2id,
                         compositeKey,
                         transformSeed,
                         (ulong)argon2.Iterations,
                         checked((uint)argon2.MemoryKiB),
                         checked((uint)argon2.Parallelism),
-                        KdbxReadOptions.Default);
+                        KdbxReadOptions.Default,
+                        secretKey ?? [],
+                        associatedData ?? []);
                 }
                 else
                 {
@@ -233,6 +237,10 @@ namespace Neotales.KeePass
             }
             finally
             {
+                if (secretKey is not null)
+                    CryptographicOperations.ZeroMemory(secretKey);
+                if (associatedData is not null)
+                    CryptographicOperations.ZeroMemory(associatedData);
                 if (masterSeed is not null)
                     CryptographicOperations.ZeroMemory(masterSeed);
                 if (transformSeed is not null)
@@ -377,11 +385,6 @@ namespace Neotales.KeePass
             using var input = new KdbxCountingReadStream(source, options.MaxInputBytes);
             var header = await ReadHeaderAsync(input, options, cancellationToken);
             var headerBytes = header.RawBytes;
-            if (header.IsHashedBlockFormat && header.TransformRounds > options.MaxKdfRounds)
-            {
-                throw new KdbxFormatException(KdbxFailureKind.ResourceLimit, "The KDBX AES-KDF rounds exceed the configured limit.");
-            }
-
             byte[]? transformed = null;
             byte[]? cipherKey = null;
             byte[]? baseHmacKey = null;
@@ -390,6 +393,8 @@ namespace Neotales.KeePass
             byte[]? compositeKey = null;
             try
             {
+                if (header.IsHashedBlockFormat && header.TransformRounds > options.MaxKdfRounds)
+                    throw new KdbxFormatException(KdbxFailureKind.ResourceLimit, "The KDBX AES-KDF rounds exceed the configured limit.");
                 compositeKey = await credentials.CreateCompositeKeyAsync(cancellationToken);
                 Track(compositeKey);
                 if (header.IsHashedBlockFormat)
@@ -444,7 +449,13 @@ namespace Neotales.KeePass
                         {
                             var values = KdbxVariantDictionary.Read(header.KdfParameters, options);
                             if (!values.TryGetValue("$UUID", out var uuid) || !uuid.Data.AsSpan().SequenceEqual(argon2idUuid))
+                            {
+                                if (values.TryGetValue("K", out var unusedSecret))
+                                    CryptographicOperations.ZeroMemory(unusedSecret.Data);
+                                if (values.TryGetValue("A", out var unusedAssociated))
+                                    CryptographicOperations.ZeroMemory(unusedAssociated.Data);
                                 throw new CryptographicException("KDBX header HMAC validation failed.");
+                            }
 
                             byte[]? legacyTransformed = null;
                             byte[]? legacyCipherKey = null;
@@ -474,6 +485,10 @@ namespace Neotales.KeePass
                             }
                             finally
                             {
+                                if (values.TryGetValue("K", out var legacySecret))
+                                    CryptographicOperations.ZeroMemory(legacySecret.Data);
+                                if (values.TryGetValue("A", out var legacyAssociated))
+                                    CryptographicOperations.ZeroMemory(legacyAssociated.Data);
                                 if (legacyHmac is not null)
                                     CryptographicOperations.ZeroMemory(legacyHmac);
                                 if (legacyHeaderKey is not null)
@@ -566,6 +581,8 @@ namespace Neotales.KeePass
             }
             finally
             {
+                CryptographicOperations.ZeroMemory(header.RawBytes);
+                CryptographicOperations.ZeroMemory(header.KdfParameters);
                 if (compositeKey is not null)
                     CryptographicOperations.ZeroMemory(compositeKey);
                 if (headerHash is not null)
@@ -695,7 +712,6 @@ namespace Neotales.KeePass
             CancellationToken cancellationToken)
         {
             var database = new KeePassDatabase();
-            database.SourceWriteOptions = KdbxWriteOptions.From(header);
             using var reader = KdbxXml.CreateReader(xml, options);
             using var innerStream = KdbxInnerStream.Create(innerStreamId, innerKey.Span);
             await KdbxXml.MoveToRootAsync(reader, "KeePassFile", cancellationToken);
@@ -724,12 +740,26 @@ namespace Neotales.KeePass
             for (var index = 0; index < database.Meta.LegacyBinaries.Count; index++)
                 database.BinaryPool.Add(database.Meta.LegacyBinaries[index].Span, database.Meta.LegacyBinaryIsProtected(index));
             KdbxXmlTreeCodec.ResolveLegacyAttachmentReferences(database);
+            database.SourceWriteOptions = KdbxWriteOptions.From(header);
             return database;
         }
 
-        private static byte[] CreateHeader(byte[] masterSeed, byte[] transformSeed, byte[] iv, KdbxWriteOptions options)
+        private static byte[] CreateHeader(byte[] masterSeed, byte[] transformSeed, byte[] iv, KdbxWriteOptions options, byte[]? secretKey, byte[]? associatedData)
         {
-            using var stream = new MemoryStream();
+            using var stream = new MemoryStream(checked(512 + (secretKey?.Length ?? 0) + (associatedData?.Length ?? 0)));
+            try
+            {
+                return CreateHeaderCore(stream, masterSeed, transformSeed, iv, options, secretKey, associatedData);
+            }
+            finally
+            {
+                if (stream.TryGetBuffer(out var buffer))
+                    CryptographicOperations.ZeroMemory(buffer.AsSpan());
+            }
+        }
+
+        private static byte[] CreateHeaderCore(MemoryStream stream, byte[] masterSeed, byte[] transformSeed, byte[] iv, KdbxWriteOptions options, byte[]? secretKey, byte[]? associatedData)
+        {
             WriteUInt32(stream, Signature1);
             WriteUInt32(stream, Signature2);
             WriteUInt32(stream, Version41);
@@ -764,9 +794,22 @@ namespace Neotales.KeePass
                     ["P"] = new(0x04, UInt32Bytes((uint)argon2.Parallelism)),
                     ["V"] = new(0x04, UInt32Bytes(argon2.Version)),
                 };
+                if (secretKey is { Length: > 0 })
+                    kdf["K"] = new(0x42, secretKey);
+                if (associatedData is { Length: > 0 })
+                    kdf["A"] = new(0x42, associatedData);
             }
 
-            WriteField(stream, 11, kdf.Write());
+            var encodedKdf = kdf.Write();
+            try
+            {
+                WriteField(stream, 11, encodedKdf);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(encodedKdf);
+            }
+
             WriteField(stream, 0, [13, 10, 13, 10]);
             return stream.ToArray();
         }
@@ -778,76 +821,124 @@ namespace Neotales.KeePass
 
         private static async Task<KdbxOuterHeader> ReadHeaderAsync(Stream source, KdbxReadOptions options, CancellationToken cancellationToken)
         {
-            using var data = new MemoryStream();
-            var prefix = new byte[12];
-            await ReadExactlyAsync(source, prefix, cancellationToken);
-            await data.WriteAsync(prefix, cancellationToken);
-            var version = BinaryPrimitives.ReadUInt32LittleEndian(prefix.AsSpan(8));
-            var lengthWidth = (version >> 16) >= 4 ? 4 : 2;
-            while (true)
+            var segments = new List<byte[]>();
+            byte[]? combined = null;
+            try
             {
-                var fieldPrefix = new byte[1 + lengthWidth];
-                await ReadExactlyAsync(source, fieldPrefix, cancellationToken);
-                var length = lengthWidth == 4
-                    ? BinaryPrimitives.ReadInt32LittleEndian(fieldPrefix.AsSpan(1))
-                    : BinaryPrimitives.ReadUInt16LittleEndian(fieldPrefix.AsSpan(1));
-                if (length < 0 || length > options.MaxHeaderBytes ||
-                    data.Length > options.MaxHeaderBytes - fieldPrefix.Length - length)
+                var prefix = new byte[12];
+                segments.Add(prefix);
+                Track(prefix);
+                await ReadExactlyAsync(source, prefix, cancellationToken);
+                var total = prefix.Length;
+                var version = BinaryPrimitives.ReadUInt32LittleEndian(prefix.AsSpan(8));
+                var lengthWidth = (version >> 16) >= 4 ? 4 : 2;
+                while (true)
                 {
-                    throw new KdbxFormatException(KdbxFailureKind.Malformed, "Invalid KDBX outer header field length.");
+                    var fieldPrefix = new byte[1 + lengthWidth];
+                    segments.Add(fieldPrefix);
+                    Track(fieldPrefix);
+                    await ReadExactlyAsync(source, fieldPrefix, cancellationToken);
+                    var length = lengthWidth == 4
+                        ? BinaryPrimitives.ReadInt32LittleEndian(fieldPrefix.AsSpan(1))
+                        : BinaryPrimitives.ReadUInt16LittleEndian(fieldPrefix.AsSpan(1));
+                    if (length < 0 || length > options.MaxHeaderBytes ||
+                        total > options.MaxHeaderBytes - fieldPrefix.Length - length)
+                        throw new KdbxFormatException(KdbxFailureKind.Malformed, "Invalid KDBX outer header field length.");
+                    total += fieldPrefix.Length + length;
+                    var value = new byte[length];
+                    segments.Add(value);
+                    Track(value);
+                    await ReadExactlyAsync(source, value, cancellationToken);
+                    if (fieldPrefix[0] == 0)
+                        break;
                 }
 
-                var value = new byte[length];
-                await ReadExactlyAsync(source, value, cancellationToken);
-                await data.WriteAsync(fieldPrefix, cancellationToken);
-                await data.WriteAsync(value, cancellationToken);
-                if (fieldPrefix[0] == 0)
+                combined = new byte[total];
+                Track(combined);
+                var offset = 0;
+                foreach (var segment in segments)
                 {
-                    break;
+                    segment.CopyTo(combined, offset);
+                    offset += segment.Length;
+                }
+
+                var outer = KdbxOuterHeader.Read(combined, options, out _);
+                try
+                {
+                    Track(outer.RawBytes);
+                    Track(outer.KdfParameters);
+                    if ((!outer.CipherId.AsSpan().SequenceEqual(aesCipherUuid) &&
+                         !outer.CipherId.AsSpan().SequenceEqual(chaCha20CipherUuid)) ||
+                        outer.MasterSeed.Length != 32 ||
+                        (outer.CipherId.AsSpan().SequenceEqual(aesCipherUuid) && outer.EncryptionIv.Length != 16) ||
+                        (outer.CipherId.AsSpan().SequenceEqual(chaCha20CipherUuid) && outer.EncryptionIv.Length != 12))
+                        throw new NotSupportedException("This KDBX cipher or header is unsupported.");
+                    return outer;
+                }
+                catch
+                {
+                    CryptographicOperations.ZeroMemory(outer.RawBytes);
+                    CryptographicOperations.ZeroMemory(outer.KdfParameters);
+                    throw;
                 }
             }
-
-            var outer = KdbxOuterHeader.Read(data.ToArray(), options, out _);
-            if ((!outer.CipherId.AsSpan().SequenceEqual(aesCipherUuid) &&
-                 !outer.CipherId.AsSpan().SequenceEqual(chaCha20CipherUuid)) ||
-                outer.MasterSeed.Length != 32 ||
-                (outer.CipherId.AsSpan().SequenceEqual(aesCipherUuid) && outer.EncryptionIv.Length != 16) ||
-                (outer.CipherId.AsSpan().SequenceEqual(chaCha20CipherUuid) && outer.EncryptionIv.Length != 12))
+            finally
             {
-                throw new NotSupportedException("This KDBX cipher or header is unsupported.");
+                if (combined is not null)
+                    CryptographicOperations.ZeroMemory(combined);
+                foreach (var segment in segments)
+                    CryptographicOperations.ZeroMemory(segment);
             }
-
-            return outer;
         }
 
         private static (byte[] seed, ulong rounds) ReadAesKdf(byte[] dictionary, KdbxReadOptions options)
         {
             var values = KdbxVariantDictionary.Read(dictionary, options);
-            values.TryGetValue("$UUID", out var uuidValue);
-            values.TryGetValue("S", out var seedValue);
-            values.TryGetValue("R", out var roundsValue);
-            var uuid = uuidValue?.Type == 0x42 ? uuidValue.Data : null;
-            var seed = seedValue?.Type == 0x42 ? seedValue.Data : null;
-            var rounds = roundsValue?.Type == 0x05 && roundsValue.Data.Length == 8
-                ? BinaryPrimitives.ReadUInt64LittleEndian(roundsValue.Data)
-                : 0;
-            if (uuid is null || !uuid.AsSpan().SequenceEqual(aesKdfUuid) || seed?.Length != 32 || rounds == 0)
-                throw new NotSupportedException("Only AES-KDF KDBX files are supported.");
-            if (rounds > options.MaxKdfRounds)
-                throw new KdbxFormatException(KdbxFailureKind.ResourceLimit, "The KDBX AES-KDF rounds exceed the configured limit.");
-            return (seed, rounds);
+            try
+            {
+                values.TryGetValue("$UUID", out var uuidValue);
+                values.TryGetValue("S", out var seedValue);
+                values.TryGetValue("R", out var roundsValue);
+                var uuid = uuidValue?.Type == 0x42 ? uuidValue.Data : null;
+                var seed = seedValue?.Type == 0x42 ? seedValue.Data : null;
+                var rounds = roundsValue?.Type == 0x05 && roundsValue.Data.Length == 8
+                    ? BinaryPrimitives.ReadUInt64LittleEndian(roundsValue.Data)
+                    : 0;
+                if (uuid is null || !uuid.AsSpan().SequenceEqual(aesKdfUuid) || seed?.Length != 32 || rounds == 0)
+                    throw new NotSupportedException("Only AES-KDF KDBX files are supported.");
+                if (rounds > options.MaxKdfRounds)
+                    throw new KdbxFormatException(KdbxFailureKind.ResourceLimit, "The KDBX AES-KDF rounds exceed the configured limit.");
+                return (seed, rounds);
+            }
+            finally
+            {
+                if (values.TryGetValue("K", out var secret))
+                    CryptographicOperations.ZeroMemory(secret.Data);
+                if (values.TryGetValue("A", out var associated))
+                    CryptographicOperations.ZeroMemory(associated.Data);
+            }
         }
 
         private static byte[] TransformKey(ReadOnlySpan<byte> composite, byte[] dictionary, KdbxReadOptions options)
         {
             var values = KdbxVariantDictionary.Read(dictionary, options);
-            if (values.TryGetValue("$UUID", out var uuid) && uuid.Data.AsSpan().SequenceEqual(aesKdfUuid))
+            try
             {
-                var (seed, rounds) = ReadAesKdf(dictionary, options);
-                return KdbxAes.TransformKey(composite, seed, rounds);
-            }
+                if (values.TryGetValue("$UUID", out var uuid) && uuid.Data.AsSpan().SequenceEqual(aesKdfUuid))
+                {
+                    var (seed, rounds) = ReadAesKdf(dictionary, options);
+                    return KdbxAes.TransformKey(composite, seed, rounds);
+                }
 
-            return KdbxArgon2.Derive(values, composite, options);
+                return KdbxArgon2.Derive(values, composite, options);
+            }
+            finally
+            {
+                if (values.TryGetValue("K", out var secret))
+                    CryptographicOperations.ZeroMemory(secret.Data);
+                if (values.TryGetValue("A", out var associatedData))
+                    CryptographicOperations.ZeroMemory(associatedData.Data);
+            }
         }
 
         private static byte[] TransformKey(
@@ -989,10 +1080,7 @@ namespace Neotales.KeePass
                 payload,
                 options,
                 cancellationToken);
-            var database = new KeePassDatabase
-            {
-                SourceWriteOptions = KdbxWriteOptions.From(header),
-            };
+            var database = new KeePassDatabase();
             database.FormatState.InnerRandomStreamId = innerHeader.RandomStreamId;
             foreach (var binary in innerHeader.BinaryPool.Records)
             {
@@ -1037,6 +1125,7 @@ namespace Neotales.KeePass
             }
 
             KdbxXmlTreeCodec.ResolveAttachmentReferences(database);
+            database.SourceWriteOptions = KdbxWriteOptions.From(header);
             return database;
         }
 

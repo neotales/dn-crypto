@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Security.Cryptography;
 
 namespace Neotales.KeePass
 {
@@ -194,6 +195,7 @@ namespace Neotales.KeePass
             byte[]? transformSeed = null;
             byte[]? protectedKey = null;
             byte[]? startBytes = null;
+            using var allocated = new HeaderBuffers();
             ulong transformRounds = 0;
             uint? innerStreamId = null;
             uint? compression = null;
@@ -240,37 +242,37 @@ namespace Neotales.KeePass
                 switch (id)
                 {
                     case 2:
-                        cipher = value.ToArray();
+                        cipher = allocated.Copy(value);
                         break;
                     case 3 when value.Length == 4:
                         compression = BinaryPrimitives.ReadUInt32LittleEndian(value);
                         break;
                     case 4:
-                        seed = value.ToArray();
+                        seed = allocated.Copy(value);
                         break;
                     case 5:
-                        transformSeed = value.ToArray();
+                        transformSeed = allocated.Copy(value);
                         break;
                     case 6 when value.Length == 8:
                         transformRounds = BinaryPrimitives.ReadUInt64LittleEndian(value);
                         break;
                     case 7:
-                        iv = value.ToArray();
+                        iv = allocated.Copy(value);
                         break;
                     case 8:
-                        protectedKey = value.ToArray();
+                        protectedKey = allocated.Copy(value);
                         break;
                     case 9:
-                        startBytes = value.ToArray();
+                        startBytes = allocated.Copy(value);
                         break;
                     case 10 when value.Length == 4:
                         innerStreamId = BinaryPrimitives.ReadUInt32LittleEndian(value);
                         break;
                     case 11:
-                        kdf = value.ToArray();
+                        kdf = allocated.Copy(value, track: true);
                         break;
                     case 12:
-                        customData = value.ToArray();
+                        customData = allocated.Copy(value);
                         break;
                 }
             }
@@ -287,7 +289,7 @@ namespace Neotales.KeePass
             }
 
             consumed = offset;
-            return new KdbxOuterHeader
+            var result = new KdbxOuterHeader
             {
                 Version = version,
                 CipherId = cipher ?? throw new KdbxFormatException(KdbxFailureKind.Malformed, "Missing outer cipher ID."),
@@ -301,8 +303,43 @@ namespace Neotales.KeePass
                 StreamStartBytes = startBytes,
                 InnerRandomStreamId = innerStreamId,
                 PublicCustomData = customData,
-                RawBytes = data[..offset].ToArray(),
+                RawBytes = allocated.Copy(data[..offset], track: true),
             };
+            allocated.Release();
+            return result;
+        }
+
+        private sealed class HeaderBuffers : IDisposable
+        {
+            private readonly List<byte[]> buffers = [];
+            private bool released;
+
+            public byte[] Copy(ReadOnlySpan<byte> source, bool track = false)
+            {
+                var copy = source.ToArray();
+                try
+                {
+                    this.buffers.Add(copy);
+                    if (track)
+                        KdbxMemoryTestHooks.TrackSensitiveBuffer(copy);
+                    return copy;
+                }
+                catch
+                {
+                    CryptographicOperations.ZeroMemory(copy);
+                    throw;
+                }
+            }
+
+            public void Release() => this.released = true;
+
+            public void Dispose()
+            {
+                if (this.released)
+                    return;
+                foreach (var buffer in this.buffers)
+                    CryptographicOperations.ZeroMemory(buffer);
+            }
         }
     }
 }

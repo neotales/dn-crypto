@@ -74,7 +74,7 @@ namespace Neotales.KeePass
             uint memoryKiB,
             uint parallelism,
             KdbxReadOptions options)
-            => DeriveCore(useArgon2id, password, salt, iterations, memoryKiB, parallelism, options, legacyAddress: false);
+            => DeriveCore(useArgon2id, password, salt, iterations, memoryKiB, parallelism, options, legacyAddress: false, [], []);
 
         /// <summary>Derives an Argon2id key using the pre-fix address schedule.</summary>
         /// <param name="parameters">The KDF dictionary.</param>
@@ -83,6 +83,29 @@ namespace Neotales.KeePass
         /// <returns>The compatibility key.</returns>
         internal static byte[] DeriveLegacy(KdbxVariantDictionary parameters, ReadOnlySpan<byte> password, KdbxReadOptions options)
             => DeriveCore(parameters, password, options, legacyAddress: true);
+
+        /// <summary>Derives an Argon2 key with optional KDBX inputs.</summary>
+        /// <param name="useArgon2id">Whether to use Argon2id.</param>
+        /// <param name="password">The composite key.</param>
+        /// <param name="salt">The salt.</param>
+        /// <param name="iterations">The iteration count.</param>
+        /// <param name="memoryKiB">The memory cost.</param>
+        /// <param name="parallelism">The parallelism.</param>
+        /// <param name="options">The input limits.</param>
+        /// <param name="secret">The optional secret input.</param>
+        /// <param name="associatedData">The optional associated data.</param>
+        /// <returns>The transformed key.</returns>
+        internal static byte[] DeriveWithOptional(
+            bool useArgon2id,
+            ReadOnlySpan<byte> password,
+            ReadOnlySpan<byte> salt,
+            ulong iterations,
+            uint memoryKiB,
+            uint parallelism,
+            KdbxReadOptions options,
+            byte[] secret,
+            byte[] associatedData)
+            => DeriveCore(useArgon2id, password, salt, iterations, memoryKiB, parallelism, options, false, secret, associatedData);
 
         private static byte[] DeriveCore(KdbxVariantDictionary parameters, ReadOnlySpan<byte> password, KdbxReadOptions options, bool legacyAddress)
         {
@@ -98,7 +121,9 @@ namespace Neotales.KeePass
             var useArgon2id = uuid.AsSpan().SequenceEqual(argon2idUuid);
             if (!useArgon2id && !uuid.AsSpan().SequenceEqual(argon2dUuid))
                 throw new KdbxFormatException(KdbxFailureKind.Unsupported, "Unsupported KDBX KDF UUID.");
-            return DeriveCore(useArgon2id, password, salt, iterations, (uint)(memoryBytes / 1024), parallelism, options, legacyAddress);
+            var secret = GetOptionalBytes(parameters, "K");
+            var associatedData = GetOptionalBytes(parameters, "A");
+            return DeriveCore(useArgon2id, password, salt, iterations, (uint)(memoryBytes / 1024), parallelism, options, legacyAddress, secret, associatedData);
         }
 
         private static byte[] DeriveCore(
@@ -109,7 +134,9 @@ namespace Neotales.KeePass
             uint memoryKiB,
             uint parallelism,
             KdbxReadOptions options,
-            bool legacyAddress)
+            bool legacyAddress,
+            byte[] secret,
+            byte[] associatedData)
         {
             ArgumentNullException.ThrowIfNull(options);
             options.Validate();
@@ -136,9 +163,20 @@ namespace Neotales.KeePass
                 MaximumTagLength = 32,
                 MaximumInputBytes = options.MaxInputBytes,
             };
+            parameters.KnownSecret = secret;
+            parameters.AssociatedData = associatedData;
             return legacyAddress
                 ? Argon2.DeriveLegacyKey(password, salt, parameters)
                 : Argon2.DeriveKey(password, salt, parameters);
+        }
+
+        private static byte[] GetOptionalBytes(KdbxVariantDictionary parameters, string name)
+        {
+            if (!parameters.TryGetValue(name, out var value))
+                return [];
+            if (value.Type != 0x42)
+                throw new KdbxFormatException(KdbxFailureKind.Malformed, "Invalid Argon2 optional parameter.");
+            return value.Data;
         }
 
         private static byte[] GetBytes(KdbxVariantDictionary parameters, string name, byte type)

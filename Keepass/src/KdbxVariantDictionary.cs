@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace Neotales.KeePass
@@ -56,31 +57,39 @@ namespace Neotales.KeePass
 
             var dictionary = new KdbxVariantDictionary();
             var offset = 2;
-            while (true)
+            byte[]? pending = null;
+            try
             {
-                if (offset == data.Length)
+                while (true)
                 {
-                    throw new KdbxFormatException(KdbxFailureKind.Malformed, "The KDBX variant dictionary has no terminator.");
-                }
+                    if (offset == data.Length)
+                        throw new KdbxFormatException(KdbxFailureKind.Malformed, "The KDBX variant dictionary has no terminator.");
 
-                var type = data[offset++];
-                if (type == 0)
-                {
-                    if (offset != data.Length)
+                    var type = data[offset++];
+                    if (type == 0)
                     {
-                        throw new KdbxFormatException(KdbxFailureKind.Malformed, "Data follows the KDBX variant dictionary terminator.");
+                        if (offset != data.Length)
+                            throw new KdbxFormatException(KdbxFailureKind.Malformed, "Data follows the KDBX variant dictionary terminator.");
+                        return dictionary;
                     }
 
-                    return dictionary;
+                    var name = ReadValue(data, ref offset, options.MaxHeaderBytes);
+                    pending = ReadValue(data, ref offset, options.MaxHeaderBytes);
+                    var key = Encoding.UTF8.GetString(name);
+                    if (key is "K" or "A")
+                        KdbxMemoryTestHooks.TrackSensitiveBuffer(pending);
+                    if (key.Length == 0 || !dictionary.TryAdd(key, new KdbxVariantValue(type, pending)))
+                        throw new KdbxFormatException(KdbxFailureKind.Malformed, "The KDBX variant dictionary contains an invalid key.");
+                    pending = null;
                 }
-
-                var name = ReadValue(data, ref offset, options.MaxHeaderBytes);
-                var value = ReadValue(data, ref offset, options.MaxHeaderBytes);
-                var key = Encoding.UTF8.GetString(name);
-                if (key.Length == 0 || !dictionary.TryAdd(key, new KdbxVariantValue(type, value)))
-                {
-                    throw new KdbxFormatException(KdbxFailureKind.Malformed, "The KDBX variant dictionary contains an invalid key.");
-                }
+            }
+            catch
+            {
+                if (pending is not null)
+                    CryptographicOperations.ZeroMemory(pending);
+                foreach (var entry in dictionary.Values)
+                    CryptographicOperations.ZeroMemory(entry.Data);
+                throw;
             }
         }
 
@@ -97,24 +106,32 @@ namespace Neotales.KeePass
         /// </exception>
         public byte[] Write()
         {
-            using var stream = new MemoryStream();
-            Span<byte> version = stackalloc byte[2];
-            BinaryPrimitives.WriteUInt16LittleEndian(version, Version);
-            stream.Write(version);
+            var length = 3;
             foreach (var entry in this)
+                length = checked(length + 9 + Encoding.UTF8.GetByteCount(entry.Key) + entry.Value.Data.Length);
+            using var stream = new MemoryStream(length);
+            try
             {
-                if (entry.Key.Length == 0 || entry.Value.Type == 0)
+                Span<byte> version = stackalloc byte[2];
+                BinaryPrimitives.WriteUInt16LittleEndian(version, Version);
+                stream.Write(version);
+                foreach (var entry in this)
                 {
-                    throw new InvalidOperationException("Invalid variant dictionary entry.");
+                    if (entry.Key.Length == 0 || entry.Value.Type == 0)
+                        throw new InvalidOperationException("Invalid variant dictionary entry.");
+                    stream.WriteByte(entry.Value.Type);
+                    WriteValue(stream, Encoding.UTF8.GetBytes(entry.Key));
+                    WriteValue(stream, entry.Value.Data);
                 }
 
-                stream.WriteByte(entry.Value.Type);
-                WriteValue(stream, Encoding.UTF8.GetBytes(entry.Key));
-                WriteValue(stream, entry.Value.Data);
+                stream.WriteByte(0);
+                return stream.ToArray();
             }
-
-            stream.WriteByte(0);
-            return stream.ToArray();
+            finally
+            {
+                if (stream.TryGetBuffer(out var buffer))
+                    CryptographicOperations.ZeroMemory(buffer.AsSpan());
+            }
         }
 
         private static byte[] ReadValue(ReadOnlySpan<byte> data, ref int offset, int maximum)

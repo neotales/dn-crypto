@@ -48,10 +48,11 @@ using var database = await KdbxFile.LoadAsync(stream, password);
 what wipes them: it disposes the binary pool and every field, entry and history
 snapshot beneath the root.
 
-`SaveAsync` writes a KDBX 4.1 file with fresh key material. The overload without
-explicit write options uses AES-KDF with 600,000 rounds by default; it does
-**not** automatically preserve the source file's protection. To use the loaded
-file's cipher, compression and KDF parameters, pass its source options back:
+`SaveAsync` writes KDBX 4.1 with fresh key material. When options or the optional
+round count are null, it preserves a loaded database's cipher, compression and
+KDF parameters. The salt is freshly generated. A new database defaults to
+AES-KDF with 600,000 rounds. Explicit write options or a round count override
+the loaded settings. For example, to specify the loaded settings explicitly:
 
 ```csharp
 using var credentials = new KdbxCredentials(new KdbxPasswordCredential(password));
@@ -63,11 +64,16 @@ await KdbxFile.SaveAsync(
     database.SourceWriteOptions!);
 ```
 
-For example, saving an Argon2-protected vault without explicit write options
-writes it with AES-KDF instead. The overload also accepts a different AES-KDF
-round count. `SourceWriteOptions` is `null` for a database that was not read
+The optional round-count parameter changed from `int` to `int?`; callers built
+against the previous assembly must be recompiled. `SourceWriteOptions` is `null`
+for a database that was not read
 from a file; a loaded database can also be unsaveable if lossless preservation
 is not supported.
+
+Argon2 `SecretKey` and `AssociatedData` options are written in the **unencrypted
+outer header**. `SecretKey` is not a confidential pepper; anyone with the file
+can read it. The properties copy on set and get: callers must clear their own
+buffers and returned copies, and set the properties to null when done.
 
 ### Finding things
 

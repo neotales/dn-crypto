@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Security.Cryptography;
 
 namespace Neotales.KeePass
 {
@@ -89,8 +90,7 @@ namespace Neotales.KeePass
 
         /// <summary>
         /// Gets the memory cost in kibibytes. The default is 64 MiB, and the value
-        /// must be a whole number of mebibytes and at least eight per degree of
-        /// parallelism.
+        /// must be at least eight kibibytes per degree of parallelism.
         /// </summary>
         public int MemoryKiB { get; init; } = 64 * 1024;
 
@@ -114,15 +114,14 @@ namespace Neotales.KeePass
         /// Refuses parameters that Argon2 itself would refuse.
         /// </summary>
         /// <exception cref="ArgumentOutOfRangeException">
-        /// The variant is not a defined value, the memory cost is below one, is not a
-        /// multiple of 1024, or is below eight per degree of parallelism, the
-        /// iteration count or the degree of parallelism is below one, or the version
-        /// is not 0x13.
+        /// The variant is not defined, the memory cost is below one or below eight
+        /// per degree of parallelism, the iteration count or parallelism is below
+        /// one, or the version is not 0x13.
         /// </exception>
         internal void Validate()
         {
             if (!Enum.IsDefined(this.Variant) || this.MemoryKiB < 1 ||
-                this.MemoryKiB % 1024 != 0 || this.Iterations < 1 ||
+                this.Iterations < 1 ||
                 this.Parallelism < 1 || this.Version != 0x13 ||
                 this.MemoryKiB < checked((int)(8UL * (uint)this.Parallelism)))
             {
@@ -137,9 +136,8 @@ namespace Neotales.KeePass
     /// <remarks>
     /// These are the choices the format makes on a caller's behalf when a database is
     /// saved. A loaded database remembers the ones it arrived with in
-    /// <see cref="KeePassDatabase.SourceWriteOptions"/>, and passing that back to
-    /// <see cref="KdbxFile.SaveAsync(KeePassDatabase, Stream, KdbxCredentials, KdbxWriteOptions, CancellationToken)"/>
-    /// is what keeps an Argon2id vault from being silently downgraded to AES-KDF.
+    /// <see cref="KeePassDatabase.SourceWriteOptions"/>. A save without explicit
+    /// settings preserves those options and generates fresh random material.
     /// <para>
     /// A fresh <see cref="KeePassDatabase"/> has no source options, so the defaults
     /// here are what a new database gets: AES-CBC, gzip, AES-KDF at 600,000 rounds,
@@ -153,11 +151,45 @@ namespace Neotales.KeePass
         private static readonly byte[] aesKdfUuid = Convert.FromHexString("C9D9F39A628A4460BF740D08C18A4FEA");
         private static readonly byte[] argon2dUuid = Convert.FromHexString("EF636DDF8C29444B91F7A9A403E30A0C");
         private static readonly byte[] argon2idUuid = Convert.FromHexString("9E298B1956DB4773B23DFC3EC6F0A1E6");
+        private byte[]? secretKey;
+        private byte[]? associatedData;
 
         /// <summary>
         /// Gets the options a new database is written with when a caller names none.
         /// </summary>
-        public static KdbxWriteOptions Default { get; } = new();
+        public static KdbxWriteOptions Default => new();
+
+        /// <summary>Gets or sets the optional Argon2 secret input stored in the public header.</summary>
+        /// <remarks>
+        /// Values are copied on set and get. The KDBX outer header is unencrypted:
+        /// do not use this field as a confidential pepper. Clear returned copies and
+        /// set this property to null when its retained copy is no longer needed.
+        /// </remarks>
+        public byte[]? SecretKey
+        {
+            get => this.secretKey?.ToArray();
+            set
+            {
+                var replacement = value?.ToArray();
+                if (this.secretKey is not null)
+                    CryptographicOperations.ZeroMemory(this.secretKey);
+                this.secretKey = replacement;
+            }
+        }
+
+        /// <summary>Gets or sets optional Argon2 associated data in the public header.</summary>
+        /// <remarks>Values are copied on set and get; clear returned copies and set null to clear the retained copy.</remarks>
+        public byte[]? AssociatedData
+        {
+            get => this.associatedData?.ToArray();
+            set
+            {
+                var replacement = value?.ToArray();
+                if (this.associatedData is not null)
+                    CryptographicOperations.ZeroMemory(this.associatedData);
+                this.associatedData = replacement;
+            }
+        }
 
         /// <summary>
         /// Gets the outer cipher. The default is <see cref="KdbxOuterCipher.Aes"/>.
@@ -236,6 +268,38 @@ namespace Neotales.KeePass
             }
 
             var values = KdbxVariantDictionary.Read(header.KdfParameters, KdbxReadOptions.Default);
+            try
+            {
+                return FromValues(header, values);
+            }
+            finally
+            {
+                if (values.TryGetValue("K", out var secret))
+                    CryptographicOperations.ZeroMemory(secret.Data);
+                if (values.TryGetValue("A", out var associated))
+                    CryptographicOperations.ZeroMemory(associated.Data);
+            }
+        }
+
+        /// <summary>Refuses an option set that could not be written.</summary>
+        /// <exception cref="ArgumentOutOfRangeException">A write option is invalid.</exception>
+        internal void Validate()
+        {
+            if (this.Kdf != KdbxKdf.Argon2 && (this.secretKey is { Length: > 0 } || this.associatedData is { Length: > 0 }))
+                throw new ArgumentException("Argon2 optional inputs require the Argon2 KDF.");
+            if (!Enum.IsDefined(this.Cipher) || !Enum.IsDefined(this.Compression) ||
+                !Enum.IsDefined(this.Kdf) || this.AesKdfRounds < 1 || this.HmacBlockBytes < 1)
+                throw new ArgumentOutOfRangeException(nameof(KdbxWriteOptions));
+            if (this.Kdf == KdbxKdf.Argon2)
+            {
+                this.Argon2?.Validate();
+                if (this.Argon2 is null)
+                    throw new ArgumentOutOfRangeException(nameof(this.Argon2));
+            }
+        }
+
+        private static KdbxWriteOptions FromValues(KdbxOuterHeader header, KdbxVariantDictionary values)
+        {
             values.TryGetValue("$UUID", out var uuidValue);
             values.TryGetValue("S", out var seedValue);
             values.TryGetValue("R", out var roundsValue);
@@ -285,12 +349,16 @@ namespace Neotales.KeePass
             var memoryBytes = ReadUInt64(values, "M");
             var parallelism = ReadUInt32(values, "P");
             var version = ReadUInt32(values, "V");
+            values.TryGetValue("K", out var secret);
+            values.TryGetValue("A", out var associated);
+            if ((secret is not null && secret.Type != 0x42) || (associated is not null && associated.Type != 0x42))
+                throw new KdbxFormatException(KdbxFailureKind.Malformed, "Invalid Argon2 optional parameter.");
             if (memoryBytes % 1024 != 0 || memoryBytes / 1024 > int.MaxValue)
             {
                 throw new NotSupportedException("The KDBX Argon2 parameters are unsupported.");
             }
 
-            return new KdbxWriteOptions
+            var result = new KdbxWriteOptions
             {
                 Cipher = cipher,
                 Compression = compression,
@@ -304,31 +372,17 @@ namespace Neotales.KeePass
                     Version = version,
                 },
             };
-        }
-
-        /// <summary>
-        /// Refuses an option set that could not be written.
-        /// </summary>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// An enumerated value is not a defined member, the AES-KDF round count or
-        /// the HMAC block size is below one, the KDF is Argon2 with no
-        /// <see cref="Argon2"/> parameters, or those parameters do not validate.
-        /// </exception>
-        internal void Validate()
-        {
-            if (!Enum.IsDefined(this.Cipher) || !Enum.IsDefined(this.Compression) ||
-                !Enum.IsDefined(this.Kdf) || this.AesKdfRounds < 1 || this.HmacBlockBytes < 1)
+            try
             {
-                throw new ArgumentOutOfRangeException(nameof(KdbxWriteOptions));
+                result.SecretKey = secret?.Data;
+                result.AssociatedData = associated?.Data;
+                return result;
             }
-
-            if (this.Kdf == KdbxKdf.Argon2)
+            catch
             {
-                this.Argon2?.Validate();
-                if (this.Argon2 is null)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(this.Argon2));
-                }
+                result.SecretKey = null;
+                result.AssociatedData = null;
+                throw;
             }
         }
 

@@ -60,9 +60,8 @@ namespace Neotales.KeePass
         /// <see langword="null"/> for a database that was not read from a file.
         /// </summary>
         /// <remarks>
-        /// Passing this back to
-        /// <see cref="KdbxFile.SaveAsync(KeePassDatabase, Stream, KdbxCredentials, KdbxWriteOptions, CancellationToken)"/>
-        /// is what keeps an Argon2id vault from being silently downgraded to AES-KDF.
+        /// Saves without explicit options use these settings. Disposing the database
+        /// clears their retained Argon2 secret and associated-data buffers.
         /// </remarks>
         public KdbxWriteOptions? SourceWriteOptions
         {
@@ -321,6 +320,12 @@ namespace Neotales.KeePass
 
             this.Root.Dispose();
             this.BinaryPool.Dispose();
+            if (this.SourceWriteOptions is not null)
+            {
+                this.SourceWriteOptions.SecretKey = null;
+                this.SourceWriteOptions.AssociatedData = null;
+            }
+
             this.disposed = true;
         }
 
