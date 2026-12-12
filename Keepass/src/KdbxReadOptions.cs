@@ -89,6 +89,12 @@ namespace Neotales.KeePass
         public int MaxXmlBytes { get; init; } = 64 * 1024 * 1024;
 
         /// <summary>
+        /// Gets the maximum XML depth at recursive group and history entries.
+        /// The upstream-aligned default is 256 levels, counting the document root.
+        /// </summary>
+        public int MaxXmlDepth { get; init; } = 256;
+
+        /// <summary>
         /// Gets the largest single protected binary accepted, in bytes. The default
         /// is 32 MiB.
         /// </summary>
@@ -115,7 +121,7 @@ namespace Neotales.KeePass
                 this.MaxKdfRounds < 1 || this.MaxArgon2Iterations < 1 ||
                 this.MaxArgon2MemoryBytes < 8192 || this.MaxArgon2Lanes < 1 ||
                 this.MaxArgon2WorkKilobytesTimesIterations < 1 ||
-                this.MaxArgon2Iterations > int.MaxValue || this.MaxXmlBytes < 1 ||
+                this.MaxArgon2Iterations > int.MaxValue || this.MaxXmlBytes < 1 || this.MaxXmlDepth < 1 ||
                 this.MaxAttachmentBytes < 0 || this.MaxTotalBinaryBytes < 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(KdbxReadOptions));

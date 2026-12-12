@@ -45,48 +45,12 @@ namespace Neotales.KeePass
         /// <c>Group</c> nor <c>DeletedObjects</c>, or a required element is missing.
         /// </exception>
         /// <returns>A task that completes when the element has been read.</returns>
-        public static async ValueTask ReadRootAsync(
+        public static ValueTask ReadRootAsync(
             XmlReader reader,
             KeePassDatabase database,
             IKdbxInnerStream? innerStream = null,
             CancellationToken cancellationToken = default)
-        {
-            ArgumentNullException.ThrowIfNull(reader);
-            ArgumentNullException.ThrowIfNull(database);
-            if (reader.NodeType != XmlNodeType.Element || reader.Name != "Root")
-            {
-                throw new KdbxFormatException(KdbxFailureKind.Malformed, "Expected the Root element.");
-            }
-
-            var depth = reader.Depth;
-            while (await reader.ReadAsync())
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth)
-                {
-                    return;
-                }
-
-                if (reader.NodeType != XmlNodeType.Element || reader.Depth != depth + 1)
-                {
-                    continue;
-                }
-
-                if (reader.Name == "Group")
-                {
-                    await ReadGroupAsync(reader, database.Root, innerStream, cancellationToken);
-                    continue;
-                }
-
-                if (reader.Name == "DeletedObjects")
-                {
-                    await ReadDeletedObjectsAsync(reader, database, cancellationToken);
-                    continue;
-                }
-
-                throw new KdbxFormatException(KdbxFailureKind.Unsupported, "Unsupported Root element.");
-            }
-        }
+            => ReadRootAsync(reader, database, innerStream, KdbxReadOptions.Default, cancellationToken);
 
         /// <summary>
         /// Writes a database's <c>Root</c> element.
@@ -280,6 +244,48 @@ namespace Neotales.KeePass
             await writer.WriteEndElementAsync();
         }
 
+        /// <summary>Reads a root with explicit resource limits.</summary>
+        /// <param name="reader">The XML reader.</param>
+        /// <param name="database">The destination database.</param>
+        /// <param name="innerStream">The protected-value stream.</param>
+        /// <param name="options">The read limits.</param>
+        /// <param name="cancellationToken">Cancels the read.</param>
+        /// <returns>A task for the read.</returns>
+        internal static async ValueTask ReadRootAsync(
+            XmlReader reader,
+            KeePassDatabase database,
+            IKdbxInnerStream? innerStream,
+            KdbxReadOptions options,
+            CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(reader);
+            ArgumentNullException.ThrowIfNull(database);
+            if (reader.NodeType != XmlNodeType.Element || reader.Name != "Root")
+                throw new KdbxFormatException(KdbxFailureKind.Malformed, "Expected the Root element.");
+            var depth = reader.Depth;
+            while (await reader.ReadAsync())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth)
+                    return;
+                if (reader.NodeType != XmlNodeType.Element || reader.Depth != depth + 1)
+                    continue;
+                if (reader.Name == "Group")
+                {
+                    await ReadGroupAsync(reader, database.Root, innerStream, options, cancellationToken);
+                    continue;
+                }
+
+                if (reader.Name == "DeletedObjects")
+                {
+                    await ReadDeletedObjectsAsync(reader, database, cancellationToken);
+                    continue;
+                }
+
+                throw new KdbxFormatException(KdbxFailureKind.Unsupported, "Unsupported Root element.");
+            }
+        }
+
         /// <summary>Validates and resolves attachment references before writing.</summary>
         /// <param name="database">The database and its ordered binary pool.</param>
         internal static void PrepareAttachmentReferences(KeePassDatabase database)
@@ -341,8 +347,10 @@ namespace Neotales.KeePass
             XmlReader reader,
             KeePassGroup group,
             IKdbxInnerStream? innerStream,
+            KdbxReadOptions options,
             CancellationToken cancellationToken)
         {
+            CheckRecursiveDepth(reader, options);
             var depth = reader.Depth;
             var advance = true;
             while (advance ? await reader.ReadAsync() : true)
@@ -364,12 +372,12 @@ namespace Neotales.KeePass
                 {
                     case "Group":
                         var child = new KeePassGroup("Group");
-                        await ReadGroupAsync(reader, child, innerStream, cancellationToken);
+                        await ReadGroupAsync(reader, child, innerStream, options, cancellationToken);
                         group.Add(child);
                         break;
                     case "Entry":
                         var entry = new KeePassEntry();
-                        await ReadEntryAsync(reader, entry, innerStream, cancellationToken);
+                        await ReadEntryAsync(reader, entry, innerStream, options, cancellationToken);
                         group.Add(entry);
                         break;
                     case "UUID":
@@ -448,8 +456,10 @@ namespace Neotales.KeePass
             XmlReader reader,
             KeePassEntry entry,
             IKdbxInnerStream? innerStream,
+            KdbxReadOptions options,
             CancellationToken cancellationToken)
         {
+            CheckRecursiveDepth(reader, options);
             var depth = reader.Depth;
             var advance = true;
             while (advance ? await reader.ReadAsync() : true)
@@ -479,7 +489,7 @@ namespace Neotales.KeePass
                         await ReadBinaryReferenceAsync(reader, entry, cancellationToken);
                         break;
                     case "History":
-                        await ReadHistoryAsync(reader, entry, innerStream, cancellationToken);
+                        await ReadHistoryAsync(reader, entry, innerStream, options, cancellationToken);
                         break;
                     case "IconID":
                         entry.IconId = int.Parse(await reader.ReadElementContentAsStringAsync(), CultureInfo.InvariantCulture);
@@ -581,6 +591,7 @@ namespace Neotales.KeePass
             XmlReader reader,
             KeePassEntry entry,
             IKdbxInnerStream? innerStream,
+            KdbxReadOptions options,
             CancellationToken cancellationToken)
         {
             var depth = reader.Depth;
@@ -595,7 +606,7 @@ namespace Neotales.KeePass
                 if (reader.NodeType == XmlNodeType.Element && reader.Depth == depth + 1 && reader.Name == "Entry")
                 {
                     var snapshot = new KeePassEntry { Id = entry.Id };
-                    await ReadEntryAsync(reader, snapshot, innerStream, cancellationToken);
+                    await ReadEntryAsync(reader, snapshot, innerStream, options, cancellationToken);
                     entry.AddHistorySnapshot(snapshot);
                 }
             }
@@ -818,6 +829,15 @@ namespace Neotales.KeePass
             }
 
             await reader.SkipAsync();
+        }
+
+        private static void CheckRecursiveDepth(XmlReader reader, KdbxReadOptions options)
+        {
+            // Group recursion and Entry -> History -> Entry are the only recursive
+            // reads. Leaf content is not recursive. Unknown subtrees are consumed
+            // iteratively or skipped by XmlReader; MaxXmlBytes bounds their size.
+            if (reader.Depth >= options.MaxXmlDepth)
+                throw new KdbxFormatException(KdbxFailureKind.ResourceLimit, "The XML recursion depth exceeds the configured limit.");
         }
 
         private static async ValueTask WriteTimesAsync(XmlWriter writer, KeePassTimes times, bool base64Timestamps)

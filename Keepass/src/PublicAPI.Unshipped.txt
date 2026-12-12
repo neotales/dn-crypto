@@ -1,4 +1,6 @@
 #nullable enable
+Neotales.KeePass.KdbxReadOptions.MaxXmlDepth.get -> int
+Neotales.KeePass.KdbxReadOptions.MaxXmlDepth.init -> void
 Neotales.KeePass.KdbxReadOptions.MaxBlocks.get -> int
 Neotales.KeePass.KdbxReadOptions.MaxBlocks.init -> void
 Neotales.KeePass.KdbxReadOptions.MaxArgon2MemoryBytes.get -> int

@@ -729,7 +729,7 @@ namespace Neotales.KeePass
                 }
                 else if (reader.Name == "Root")
                 {
-                    await KdbxXmlTreeCodec.ReadRootAsync(reader, database, innerStream, cancellationToken);
+                    await KdbxXmlTreeCodec.ReadRootAsync(reader, database, innerStream, options, cancellationToken);
                 }
                 else
                 {
@@ -1116,7 +1116,7 @@ namespace Neotales.KeePass
                 }
                 else if (reader.Name == "Root")
                 {
-                    await KdbxXmlTreeCodec.ReadRootAsync(reader, database, innerStream, cancellationToken);
+                    await KdbxXmlTreeCodec.ReadRootAsync(reader, database, innerStream, options, cancellationToken);
                 }
                 else
                 {

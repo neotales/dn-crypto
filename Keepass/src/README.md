@@ -159,6 +159,7 @@ bound is checked before the work it bounds begins.
 | `MaxArgon2Lanes` | 64 | Argon2 lanes |
 | `MaxArgon2WorkKilobytesTimesIterations` | 16,777,216 | Argon2 KiB × iterations |
 | `MaxXmlBytes` | 64 MiB | XML document |
+| `MaxXmlDepth` | 256 | recursive group and history-entry depth |
 | `MaxAttachmentBytes` | 32 MiB | one protected binary |
 | `MaxTotalBinaryBytes` | 64 MiB | all protected binaries |
 
