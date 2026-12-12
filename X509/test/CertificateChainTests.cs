@@ -302,6 +302,42 @@ namespace Neotales.Crypto.X509.Tests
         }
 
         [Theory]
+        [InlineData(2)]
+        [InlineData(3)]
+        public void Issuer_rejects_equal_or_larger_subordinate_path_length(int subordinate)
+        {
+            using var issuer = new CertificateRequestBuilder()
+                .WithSubject("CN=issuer")
+                .AsCertificateAuthority()
+                .WithPathLengthConstraint(2, critical: true)
+                .WithKeyUsage(X509KeyUsageFlags.KeyCertSign)
+                .WithRsa(2048)
+                .BuildCertificate();
+            using var builder = new CertificateRequestBuilder();
+            builder.WithSubject("CN=subordinate").WithIssuer(issuer).AsCertificateAuthority()
+                .WithPathLengthConstraint(subordinate, critical: true).WithRsa(2048);
+            Assert.Throws<InvalidOperationException>(builder.BuildCertificate);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Issuer_accepts_smaller_path_length_or_unconstrained_issuer(bool constrained)
+        {
+            using var root = new CertificateRequestBuilder();
+            root.WithSubject("CN=issuer").AsCertificateAuthority()
+                .WithKeyUsage(X509KeyUsageFlags.KeyCertSign).WithRsa(2048);
+            if (constrained)
+                root.WithPathLengthConstraint(2, critical: true);
+            using var issuer = root.BuildCertificate();
+            using var subordinate = new CertificateRequestBuilder()
+                .WithSubject("CN=subordinate").WithIssuer(issuer).AsCertificateAuthority()
+                .WithPathLengthConstraint(constrained ? 1 : 3, critical: true).WithRsa(2048)
+                .BuildCertificate();
+            Assert.True(subordinate.Extensions.OfType<X509BasicConstraintsExtension>().Single().CertificateAuthority);
+        }
+
+        [Theory]
         [InlineData(new byte[] { })]
         [InlineData(new byte[] { 0x80 })]
         [InlineData(new byte[] { 0x00 })]

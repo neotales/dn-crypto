@@ -272,11 +272,11 @@ namespace Neotales.Crypto.X509
                     .OfType<X509BasicConstraintsExtension>()
                     .FirstOrDefault();
                 if (this.isCa && issuerConstraints?.HasPathLengthConstraint == true &&
-                    issuerConstraints.PathLengthConstraint == 0)
+                    (issuerConstraints.PathLengthConstraint == 0 ||
+                     (this.hasPathConstraint && this.pathLengthConstraint >= issuerConstraints.PathLengthConstraint)))
                 {
                     throw new InvalidOperationException(
-                        "An issuer with a zero path length constraint cannot sign a " +
-                        "certificate authority.");
+                        "The issuer path length constraint does not permit the requested certificate authority.");
                 }
             }
 
