@@ -72,12 +72,12 @@ namespace Neotales.Age
         }
 
         /// <summary>
-        /// Creates an age identity from an age X25519 private key.
+        /// Creates a native hybrid, legacy X25519, or plugin identity from its encoding.
         /// </summary>
         /// <param name="privateKey">
-        /// The private key encoded with the `AGE-SECRET-KEY-` Bech32 prefix.
+        /// The Bech32-encoded identity.
         /// </param>
-        /// <returns>An age X25519 identity.</returns>
+        /// <returns>The corresponding age identity.</returns>
         /// <remarks>
         /// <example>
         /// <code lang="csharp">
@@ -90,6 +90,10 @@ namespace Neotales.Age
         public static AgeIdentity FromPrivateKey(string privateKey)
         {
             ArgumentNullException.ThrowIfNull(privateKey);
+            if (privateKey.StartsWith("AGE-SECRET-KEY-PQ-1", StringComparison.OrdinalIgnoreCase))
+                return MlKem768X25519AgeIdentity.FromPrivateKey(privateKey);
+            if (privateKey.StartsWith("AGE-PLUGIN-", StringComparison.OrdinalIgnoreCase))
+                return new AgePluginIdentity(privateKey);
             var (hrp, bytes) = Bech32.Decode(privateKey);
             if (!string.Equals(hrp, "age-secret-key-", StringComparison.Ordinal) || bytes.Length != 32)
                 throw new FormatException("The age private key is invalid.");

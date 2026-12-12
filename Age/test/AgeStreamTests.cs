@@ -17,7 +17,7 @@ namespace Neotales.Age.Tests
         [InlineData(131072)]
         public void Encrypt_Decrypt_RoundTrips_Exact_Stream_Sizes(int size)
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var plaintext = new byte[size];
             Random.Shared.NextBytes(plaintext);
             var encrypted = Encrypt(plaintext, AgeRecipient.FromPublicKey(key.PublicKey));
@@ -35,7 +35,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Decrypt_Rejects_Empty_Final_Chunk_After_Prior_Chunk()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var recipient = new RecordingRecipient(AgeRecipient.FromPublicKey(key.PublicKey));
             var plaintext = new byte[ChunkSize + 1];
             Random.Shared.NextBytes(plaintext);
@@ -64,7 +64,7 @@ namespace Neotales.Age.Tests
         [InlineData(ChunkSize)]
         public void Decrypt_Rejects_Trailing_Bytes_After_Final_Chunk(int size)
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var plaintext = new byte[size];
             Random.Shared.NextBytes(plaintext);
             var encrypted = Encrypt(plaintext, AgeRecipient.FromPublicKey(key.PublicKey));

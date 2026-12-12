@@ -22,8 +22,8 @@ namespace Neotales.Age.Tests
         [Fact]
         public void ParseIdentities_IgnoresCommentsAndBlankLines()
         {
-            var first = AgeKey.Create();
-            var second = AgeKey.Create();
+            var first = AgeKey.CreateX25519();
+            var second = AgeKey.CreateX25519();
             var content =
                 $"# identity file\r\n\r\n{first.PrivateKey}\r\n# another comment\n{second.PrivateKey}";
 
@@ -35,8 +35,8 @@ namespace Neotales.Age.Tests
         [Fact]
         public void ParseRecipients_IgnoresCommentsAndBlankLines()
         {
-            var first = AgeKey.Create();
-            var second = AgeKey.Create();
+            var first = AgeKey.CreateX25519();
+            var second = AgeKey.CreateX25519();
             var content =
                 $"# recipient file\r\n\r\n{first.PublicKey}\r\n# another comment\n{second.PublicKey}";
 
@@ -49,7 +49,7 @@ namespace Neotales.Age.Tests
         public void ParseIdentities_PreservesMixedNativeAndPqOrder()
         {
             AgeTestCapabilities.RequireMlKem();
-            var x25519 = AgeKey.Create();
+            var x25519 = AgeKey.CreateX25519();
             var pq = MlKem768X25519AgeIdentity.Generate();
             var content =
                 $"# mixed identities\r\n\r\n{x25519.PrivateKey}\r\n{pq.PrivateKey}\n";
@@ -65,7 +65,7 @@ namespace Neotales.Age.Tests
         public void ParseRecipients_PreservesMixedNativeAndPqOrder()
         {
             AgeTestCapabilities.RequireMlKem();
-            var x25519 = AgeKey.Create();
+            var x25519 = AgeKey.CreateX25519();
             var pq = MlKem768X25519AgeIdentity.Generate();
             var content =
                 $"# mixed recipients\r\n\r\n{x25519.PublicKey}\r\n{pq.PublicKey}\n";
@@ -167,7 +167,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void ParsedKeys_RoundTripThroughAgeFile()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var identities = AgeParser.ParseIdentities(
                 CreateStream($"\n# identity file\n{key.PrivateKey}\n"));
             var recipients = AgeParser.ParseRecipients(
@@ -204,7 +204,7 @@ namespace Neotales.Age.Tests
         public void ParsedMixedKeys_AreRejectedByAgeFile()
         {
             AgeTestCapabilities.RequireMlKem();
-            var x25519 = AgeKey.Create();
+            var x25519 = AgeKey.CreateX25519();
             var pq = MlKem768X25519AgeIdentity.Generate();
             var recipients = AgeParser.ParseRecipients(
                 CreateStream($"{x25519.PublicKey}\n{pq.PublicKey}\n"));

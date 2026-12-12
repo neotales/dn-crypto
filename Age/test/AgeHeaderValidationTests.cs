@@ -98,7 +98,7 @@ namespace Neotales.Age.Tests
 
         private static TestFile CreateFixture()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var recordingRecipient = new RecordingRecipient(
                 AgeRecipient.FromPublicKey(key.PublicKey));
             var recipients = new AgeRecipient[]

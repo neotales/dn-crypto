@@ -30,7 +30,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Encrypt_Rejects_Scrypt_Mixed_With_Other_Recipients()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             Assert.Throws<ArgumentException>(() => AgeFile.Encrypt(
                 new MemoryStream("x"u8.ToArray()),
                 new MemoryStream(),
@@ -191,7 +191,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Armor_RoundTrips_Through_Encrypt_And_Decrypt()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var plaintext = Encoding.UTF8.GetBytes(new string('z', 200));
             using var encrypted = new MemoryStream();
             AgeFile.Encrypt(

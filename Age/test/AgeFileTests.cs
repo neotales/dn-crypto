@@ -9,7 +9,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Encrypt_Decrypt_RoundTrips_With_Age_Key()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var plaintext = Encoding.UTF8.GetBytes(new string('a', (64 * 1024) + 17));
             using var input = new MemoryStream(plaintext);
             using var encrypted = new MemoryStream();
@@ -25,7 +25,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Encrypt_Decrypt_RoundTrips_Empty_File()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             using var encrypted = new MemoryStream();
 
             AgeFile.Encrypt(new MemoryStream(), encrypted, [AgeRecipient.FromPublicKey(key.PublicKey)]);
@@ -59,7 +59,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Decrypt_Rejects_Tampered_Payload()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             using var encrypted = new MemoryStream();
             AgeFile.Encrypt(
                 new MemoryStream("hello"u8.ToArray()),
@@ -74,7 +74,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Decrypt_DeterministicMutations_StayWithinBoundedFailureSurface()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             using var encrypted = new MemoryStream();
             AgeFile.Encrypt(
                 new MemoryStream("fuzz"u8.ToArray()),
@@ -117,7 +117,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Encrypt_Decrypt_Large_Stream_Stays_Bounded()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var plaintext = new byte[256 * 1024];
             Random.Shared.NextBytes(plaintext);
             using var input = new MemoryStream(plaintext);
@@ -135,8 +135,8 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Decrypt_Rejects_Wrong_Identity()
         {
-            var recipient = AgeKey.Create();
-            var stranger = AgeKey.Create();
+            var recipient = AgeKey.CreateX25519();
+            var stranger = AgeKey.CreateX25519();
             using var encrypted = new MemoryStream();
             AgeFile.Encrypt(
                 new MemoryStream("hello"u8.ToArray()),
@@ -153,9 +153,9 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Decrypt_Reports_StanzaTypes_And_IdentityFailures()
         {
-            var recipient = AgeKey.Create();
-            var secondRecipient = AgeKey.Create();
-            var stranger = AgeKey.Create();
+            var recipient = AgeKey.CreateX25519();
+            var secondRecipient = AgeKey.CreateX25519();
+            var stranger = AgeKey.CreateX25519();
             using var encrypted = new MemoryStream();
             AgeFile.Encrypt(
                 new MemoryStream("hello"u8.ToArray()),
@@ -182,8 +182,8 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Decrypt_Tries_Wrong_Identity_Before_Right_Identity_Without_Reordering()
         {
-            var recipient = AgeKey.Create();
-            var stranger = AgeKey.Create();
+            var recipient = AgeKey.CreateX25519();
+            var stranger = AgeKey.CreateX25519();
             using var encrypted = new MemoryStream();
             AgeFile.Encrypt(
                 new MemoryStream("ordered identities"u8.ToArray()),
@@ -207,7 +207,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Decrypt_Uses_Fatal_Exception_For_Malformed_Header()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             using var encrypted = new MemoryStream();
             AgeFile.Encrypt(
                 new MemoryStream("header"u8.ToArray()),
@@ -228,7 +228,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Unwrap_Rejects_Malformed_Matching_Stanzas()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var fileKey = RandomNumberGenerator.GetBytes(16);
             var good = AgeRecipient.FromPublicKey(key.PublicKey).Wrap(fileKey)[0];
             var bad = new Stanza("X25519", [], new byte[32]);
@@ -240,7 +240,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Unwrap_Rejects_All_Zero_X25519_Shared_Secret()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var identity = AgeIdentity.FromPrivateKey(key.PrivateKey);
             var stanza = new Stanza(
                 "X25519",
@@ -268,7 +268,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Decrypt_Rejects_Malformed_Matching_Stanza_Before_Valid_Stanza()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var validRecipient = AgeRecipient.FromPublicKey(key.PublicKey);
             var malformedRecipient = new StaticRecipient("X25519", [], new byte[32]);
             using var input = new MemoryStream("malformed"u8.ToArray());
@@ -286,8 +286,8 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Decrypt_Accepts_Valid_Multi_Recipient_File()
         {
-            var first = AgeKey.Create();
-            var second = AgeKey.Create();
+            var first = AgeKey.CreateX25519();
+            var second = AgeKey.CreateX25519();
             using var encrypted = new MemoryStream();
             AgeFile.Encrypt(
                 new MemoryStream("multi recipient"u8.ToArray()),
@@ -310,7 +310,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Decrypt_Rejects_Oversize_Header_Budget()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             using var encrypted = new MemoryStream();
             AgeFile.Encrypt(
                 new MemoryStream("bound"u8.ToArray()),
@@ -328,7 +328,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Decrypt_Rejects_Oversize_Payload_Budget()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             using var encrypted = new MemoryStream();
             AgeFile.Encrypt(
                 new MemoryStream("payload-limit"u8.ToArray()),
@@ -346,7 +346,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void File_Apis_RoundTrip()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var directory = Path.Combine(Path.GetTempPath(), "neotales-age-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
             try

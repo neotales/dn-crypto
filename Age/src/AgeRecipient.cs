@@ -63,11 +63,12 @@ namespace Neotales.Age
         public virtual IReadOnlyList<string> Labels => [];
 
         /// <summary>
-        /// Creates an age recipient from an age X25519 public key.
+        /// Creates a native hybrid, legacy X25519, or plugin recipient from its public encoding.
         /// </summary>
-        /// <param name="publicKey">The public key encoded with the `age` Bech32 prefix.</param>
-        /// <returns>An age X25519 recipient.</returns>
+        /// <param name="publicKey">The Bech32 public key.</param>
+        /// <returns>The corresponding age recipient.</returns>
         /// <remarks>
+        /// X25519-only recipients are legacy; prefer a hybrid key for new data.
         /// <example>
         /// <code lang="csharp">
         /// var key = AgeKey.Create();
@@ -80,6 +81,10 @@ namespace Neotales.Age
         {
             ArgumentNullException.ThrowIfNull(publicKey);
             var (hrp, bytes) = Bech32.Decode(publicKey);
+            if (string.Equals(hrp, "age1pq", StringComparison.Ordinal))
+                return new MlKem768X25519AgeRecipient(bytes);
+            if (hrp.StartsWith("age1", StringComparison.Ordinal))
+                return new AgePluginRecipient(publicKey);
             if (!string.Equals(hrp, "age", StringComparison.Ordinal) || bytes.Length != 32)
                 throw new FormatException("The age public key is invalid.");
 

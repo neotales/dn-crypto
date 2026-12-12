@@ -9,7 +9,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Decrypt_DefaultPolicy_AllowsPayloadLargerThanLegacyLimit()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var directory = CreateTempDirectory();
             try
             {

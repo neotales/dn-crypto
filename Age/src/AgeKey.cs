@@ -4,7 +4,7 @@ namespace Neotales.Age
 {
 
     /// <summary>
-    /// Represents a generated age X25519 key pair.
+    /// Represents a generated native age key pair.
     /// </summary>
     /// <remarks>
     /// <example>
@@ -85,7 +85,7 @@ namespace Neotales.Age
         }
 
         /// <summary>
-        /// Creates a new age X25519 key pair.
+        /// Creates a new ML-KEM-768 and X25519 hybrid age key pair.
         /// </summary>
         /// <returns>A generated age key pair.</returns>
         /// <remarks>
@@ -96,7 +96,17 @@ namespace Neotales.Age
         /// </code>
         /// </example>
         /// </remarks>
+        /// <exception cref="PlatformNotSupportedException">ML-KEM-768, SHA3-256, or SHAKE-256 is unavailable.</exception>
         public static AgeKey Create()
+        {
+            var key = MlKem768X25519AgeKey.Create();
+            return new AgeKey(key.PublicKey, key.PrivateKey);
+        }
+
+        /// <summary>Creates a legacy X25519-only age key pair.</summary>
+        /// <returns>A generated X25519 key pair.</returns>
+        /// <remarks>Prefer the post-quantum hybrid from <see cref="Create"/> for new data.</remarks>
+        public static AgeKey CreateX25519()
         {
             var secret = RandomNumberGenerator.GetBytes(32);
             var publicKey = X25519.ScalarMultBase(secret);

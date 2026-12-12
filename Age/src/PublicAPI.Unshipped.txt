@@ -1,4 +1,5 @@
 #nullable enable
+static Neotales.Age.AgeKey.CreateX25519() -> Neotales.Age.AgeKey!
 abstract Neotales.Age.AgeIdentity.Kind.get -> string!
 abstract Neotales.Age.AgeIdentity.Unwrap(System.Collections.Generic.IReadOnlyList<Neotales.Age.Stanza!>! stanzas) -> byte[]?
 abstract Neotales.Age.AgeRecipient.Kind.get -> string!

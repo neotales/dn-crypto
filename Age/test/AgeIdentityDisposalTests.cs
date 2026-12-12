@@ -8,7 +8,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Disposing_an_x25519_identity_clears_its_private_key()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var identity = AgeIdentity.FromPrivateKey(key.PrivateKey);
             var privateKey = Field(identity, "privateKey");
 

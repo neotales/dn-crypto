@@ -12,7 +12,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Decrypt_AcceptsThirtyThreeRecipientsByDefault()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var recipients = Enumerable.Repeat<AgeRecipient>(
                 AgeRecipient.FromPublicKey(key.PublicKey),
                 33).ToArray();
@@ -39,7 +39,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Decrypt_AcceptsLargeHeaderAndOneHundredTwentyEightArguments()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var arguments = Enumerable.Range(0, 128)
                 .Select(index => new string((char)('a' + (index % 26)), 512))
                 .ToArray();
@@ -74,7 +74,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Decrypt_CountsMacLineInHeaderLimit()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var encrypted = Encrypt([AgeRecipient.FromPublicKey(key.PublicKey)]);
             var headerLength = GetHeaderLength(encrypted);
             var identity = AgeIdentity.FromPrivateKey(key.PrivateKey);

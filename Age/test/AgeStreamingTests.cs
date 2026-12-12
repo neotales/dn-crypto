@@ -8,7 +8,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Encryptor_AcceptsPartialWrites_AndNonSeekableInput()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var plaintext = new byte[(2 * ChunkSize) + 37];
             Random.Shared.NextBytes(plaintext);
             using var source = new NonSeekableReadStream(plaintext);
@@ -35,7 +35,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void EncryptReader_StreamsFromNonSeekableInput()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var plaintext = new byte[(2 * ChunkSize) + 11];
             Random.Shared.NextBytes(plaintext);
             using var source = new NonSeekableReadStream(plaintext);
@@ -60,7 +60,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void DecryptReader_StreamsBinaryAndArmoredInput()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var plaintext = new byte[(2 * ChunkSize) + 9];
             Random.Shared.NextBytes(plaintext);
             using var source = new MemoryStream(plaintext);
@@ -98,7 +98,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void DecryptReaderAt_SupportsRandomAccess()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var plaintext = new byte[(2 * ChunkSize) + 123];
             Random.Shared.NextBytes(plaintext);
             using var encrypted = new MemoryStream();
@@ -129,7 +129,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void DecryptReaderAt_Failed_Chunk_Authentication_Drops_The_Cached_Chunk()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var plaintext = new byte[(2 * ChunkSize) + 37];
             Random.Shared.NextBytes(plaintext);
             using var encrypted = new MemoryStream();
@@ -167,7 +167,7 @@ namespace Neotales.Age.Tests
         [InlineData(65537)]
         public void DecryptReaderAt_AcceptsExactChunkSizes(int size)
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var plaintext = new byte[size];
             Random.Shared.NextBytes(plaintext);
             using var encrypted = new MemoryStream();
@@ -189,7 +189,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void DetachedHeader_RoundTripsWithInjectedFileKey()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var plaintext = "detached header payload"u8.ToArray();
             using var encrypted = new MemoryStream();
             AgeFile.Encrypt(
@@ -212,7 +212,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void DetachedHeaderStream_Rejects_Empty_Identities()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             using var encrypted = new MemoryStream();
             AgeFile.Encrypt(
                 new MemoryStream("payload"u8.ToArray()),
@@ -245,7 +245,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void StreamingReaderAndWriter_UseBoundedRequests()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var plaintext = new byte[(8 * ChunkSize) + 123];
             Random.Shared.NextBytes(plaintext);
             using var source = new BoundedReadStream(plaintext, ChunkSize + 1);
@@ -264,7 +264,7 @@ namespace Neotales.Age.Tests
         [Fact]
         public void ArmoredEncryptor_StreamsRoundTrip()
         {
-            var key = AgeKey.Create();
+            var key = AgeKey.CreateX25519();
             var plaintext = new byte[(2 * ChunkSize) + 5];
             Random.Shared.NextBytes(plaintext);
             using var encrypted = new MemoryStream();

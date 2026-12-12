@@ -116,7 +116,7 @@ namespace Neotales.Age.Tests
         {
             AgeTestCapabilities.RequireMlKem();
             var hybrid = MlKem768X25519AgeIdentity.Generate();
-            var classic = AgeKey.Create();
+            var classic = AgeKey.CreateX25519();
 
             Assert.Throws<ArgumentException>(() => AgeFile.Encrypt(
                 new MemoryStream("mixed recipients"u8.ToArray()),
@@ -128,7 +128,7 @@ namespace Neotales.Age.Tests
         public void Encrypt_Rejects_X25519_Then_Hybrid_Recipients()
         {
             AgeTestCapabilities.RequireMlKem();
-            var classic = AgeKey.Create();
+            var classic = AgeKey.CreateX25519();
             var hybrid = MlKem768X25519AgeIdentity.Generate();
 
             Assert.Throws<ArgumentException>(() => AgeFile.Encrypt(

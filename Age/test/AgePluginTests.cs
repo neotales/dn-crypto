@@ -80,7 +80,7 @@ namespace Neotales.Age.Tests
                 var plugin = new AgePluginRecipient(
                     AgePlugin.EncodeRecipient("roundtrip", PluginData("roundtrip", keyPath)),
                     options: options);
-                var x25519 = AgeKey.Create();
+                var x25519 = AgeKey.CreateX25519();
                 var classic = AgeRecipient.FromPublicKey(x25519.PublicKey);
 
                 var pluginFirst = Assert.Throws<ArgumentException>(() => AgeFile.Encrypt(
@@ -178,7 +178,7 @@ namespace Neotales.Age.Tests
             var directory = CreatePeerDirectory("duplicate", "badindex");
             try
             {
-                var key = AgeKey.Create();
+                var key = AgeKey.CreateX25519();
                 using var input = new MemoryStream(CreatePlaintext());
                 using var encrypted = new MemoryStream();
                 AgeFile.Encrypt(
@@ -212,7 +212,7 @@ namespace Neotales.Age.Tests
             var directory = CreatePeerDirectory("norecipient");
             try
             {
-                var key = AgeKey.Create();
+                var key = AgeKey.CreateX25519();
                 using var input = new MemoryStream(CreatePlaintext());
                 using var encrypted = new MemoryStream();
                 AgeFile.Encrypt(

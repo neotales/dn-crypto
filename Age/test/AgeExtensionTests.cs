@@ -82,8 +82,8 @@ namespace Neotales.Age.Tests
         [Fact]
         public void Native_Identities_Are_Tried_Before_Extension_Identities()
         {
-            var correct = AgeKey.Create();
-            var wrong = AgeKey.Create();
+            var correct = AgeKey.CreateX25519();
+            var wrong = AgeKey.CreateX25519();
             using var encrypted = new MemoryStream();
             AgeFile.Encrypt(
                 new MemoryStream("native first"u8.ToArray()),

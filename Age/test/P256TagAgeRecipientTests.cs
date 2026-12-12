@@ -85,7 +85,7 @@ namespace Neotales.Age.Tests
         public void Classic_Tag_And_X25519_Recipients_Can_Be_Encrypted_Together()
         {
             var classic = P256TagAgeRecipient.Parse(PinnedClassicRecipient);
-            var x25519 = AgeKey.Create();
+            var x25519 = AgeKey.CreateX25519();
             using var encrypted = new MemoryStream();
 
             AgeFile.Encrypt(
@@ -103,7 +103,7 @@ namespace Neotales.Age.Tests
         {
             AgeTestCapabilities.RequireMlKem();
             var hybrid = new MlKem768P256TagAgeRecipient(CreateHybridPublicKey());
-            var x25519 = AgeKey.Create();
+            var x25519 = AgeKey.CreateX25519();
             var x25519Recipient = AgeRecipient.FromPublicKey(x25519.PublicKey);
 
             Assert.Throws<ArgumentException>(() => AgeFile.Encrypt(
