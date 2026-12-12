@@ -58,4 +58,7 @@
     <ProjectReference Include="../src/Neotales.Age.csproj" />
     <ProjectReference Include="../../Crypto/src/Neotales.Crypto.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="Fixtures/age-parity/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

@@ -1,0 +1,258 @@
+{
+  "crate": "neotales-age 0.0.0-alpha.7",
+  "fixtures": [
+    {
+      "armor": false,
+      "file": "x25519-0.age",
+      "recipient": "age10d8fpxa70llyf3r95gsqxltq3m34397nrmuh9urlwjyjev8h8ufsj7lk9j",
+      "seed": "32 bytes of 0x11",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "stanza": "x25519"
+    },
+    {
+      "armor": true,
+      "file": "x25519-0.asc",
+      "recipient": "age10d8fpxa70llyf3r95gsqxltq3m34397nrmuh9urlwjyjev8h8ufsj7lk9j",
+      "seed": "32 bytes of 0x11",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "stanza": "x25519"
+    },
+    {
+      "armor": false,
+      "file": "x25519-1.age",
+      "recipient": "age10d8fpxa70llyf3r95gsqxltq3m34397nrmuh9urlwjyjev8h8ufsj7lk9j",
+      "seed": "32 bytes of 0x11",
+      "sha256": "e7cf46a078fed4fafd0b5e3aff144802b853f8ae459a4f0c14add3314b7cc3a6",
+      "size": 1,
+      "stanza": "x25519"
+    },
+    {
+      "armor": true,
+      "file": "x25519-1.asc",
+      "recipient": "age10d8fpxa70llyf3r95gsqxltq3m34397nrmuh9urlwjyjev8h8ufsj7lk9j",
+      "seed": "32 bytes of 0x11",
+      "sha256": "e7cf46a078fed4fafd0b5e3aff144802b853f8ae459a4f0c14add3314b7cc3a6",
+      "size": 1,
+      "stanza": "x25519"
+    },
+    {
+      "armor": false,
+      "file": "x25519-65535.age",
+      "recipient": "age10d8fpxa70llyf3r95gsqxltq3m34397nrmuh9urlwjyjev8h8ufsj7lk9j",
+      "seed": "32 bytes of 0x11",
+      "sha256": "11cad04d25d7e2ae2bde1131397c1ee623dcf0731e3e123f278fa192a9d72976",
+      "size": 65535,
+      "stanza": "x25519"
+    },
+    {
+      "armor": false,
+      "file": "x25519-65536.age",
+      "recipient": "age10d8fpxa70llyf3r95gsqxltq3m34397nrmuh9urlwjyjev8h8ufsj7lk9j",
+      "seed": "32 bytes of 0x11",
+      "sha256": "6fc179cfd193754e6109ad043f56d146c7e7d7c3623ffceae318266286f58388",
+      "size": 65536,
+      "stanza": "x25519"
+    },
+    {
+      "armor": false,
+      "file": "x25519-65537.age",
+      "recipient": "age10d8fpxa70llyf3r95gsqxltq3m34397nrmuh9urlwjyjev8h8ufsj7lk9j",
+      "seed": "32 bytes of 0x11",
+      "sha256": "3123afca912e156e19bcd2055eb92e944cf6e6fdb0eef16d65464342ad1f5a1a",
+      "size": 65537,
+      "stanza": "x25519"
+    },
+    {
+      "armor": false,
+      "file": "x25519-200000.age",
+      "recipient": "age10d8fpxa70llyf3r95gsqxltq3m34397nrmuh9urlwjyjev8h8ufsj7lk9j",
+      "seed": "32 bytes of 0x11",
+      "sha256": "9f9a45c0ba59beed18eb96b98804587ee6de0005b161c6da6bbb8f132d25fe73",
+      "size": 200000,
+      "stanza": "x25519"
+    },
+    {
+      "armor": false,
+      "file": "hybrid-0.age",
+      "recipient": "age1pq1gexv9eu2x5r4ew23h8ysnydum9dsv5j2tmx0spsajkj3a5g242cc25lz5kvfvpnwmx3c45e45tpjyqs687um4ds9wgu0wfvta8jphzghgzs9ysfpmzzr9jqu5p3yufj8c7p2gcgzhx0js0rwfld8rz6y0t5p09uyudmyf64mn05e02cg0ccgq52pycjuegpuyyz9wq6ks84yv7356fss4dj8qwqhsz6cth2zw3wsfdgjjav8ar3s6dkm9hnhgzgmpvlsy2gp87gtg56qhcn33yrse2qypgtsapp25rr92ewk20hl754ehvduc2st426zzxum9rkp0g2kr3kr66sfrhv6drc0etuqcv9useqzpgkptle4srhlerekkf6uz4t099ep56uyp8ypvk3ge9x60zrzwvxqrkaknp262e6snwkevw5769yfd9zg3hl8g4n4uysnjzjujdqve9nyzd8c4fra4x6c4w30f7w25cltrn8df0gttg92zxj8phsmfy9mzesv9p4wtp9xk5p3m3xp2a42vyv6qhf6gnyk8zfu7a9rxd44krla2q9f7zkx73kzvckz0je4kvxcckrs5e5h72vvps6huf5jylpvpv0wsekar3q8vmt52g62y5nfetx23vzmd4ycvju3a6j59pyxx40x2wtqlgtdrjcyxsge8z78c7mwevkxh4vjspfel274kptuc3x7kzxl2p35zz3cfa4fqtml0r33xz9lvy7f2pv40mgkx6zek646ycg55x3p452f0e4vxwzz3pe3wqsgw3ywggqvdv42f2k9vnglu6qhp3xqssms8s02xdk3w4lrldna2rxftfm3f028fq550d3zlxfh3xuq8m387ttmftjapvaeh9h9jf6e8s5plaa4x6t0gttr38z80nyhrm5fgczqygm6nfp05tyec37t4va62yxf2xtncazujytlanx9sj2mgru2wjxnt9syqpjtt6pufhus6dvecmd6xffuy456sjyku0ev5zq4hq0srdartjpdl460wygx2er4casqcv3wqc583zp5427zkexuwcrwtpcay2aj2stx4rufwzgppj0p8rk6axeduzg7nl3kmkteejmr263kyedga9sdsyp60sfvdm6kyh3wqyl8dsjj9uzrc5ljztcjsr86x737vv5v43mg4k7jgs27pp4qc7xjgja3sqrmkmeurxz9z8hmpyvfexj4xst5zm6vrnvgdwfz8ymarc5d7t3gv8rrdftp28pmykqd2r93ejpjqs6y9l0avg2k0fs3mtyhgz6rn4u3wdhntvdszf49ps4tnkfjhh8ffh0wnf4ljc8tcerdx5afx4q9js2ugk68gk74lkd4jzux7s5ssd0akle0sarvuveu327taq4k8pflxcj5gqx7gtr2w4gvnpn80wvfp89evaejdeprhh3hxk5fe6p6syga4xa2hsf39g6qpx72vej0wkfsydzwpjjgse7905scx45n0yvjns3k5jnu0046z3etd08e3np963fua6fgxs3nkhxykfp8g047qvtczectsamed0r4elm7wx694w0ppexygwj2k58gs6wk4z730f47p3zfkmasesl5g9ta2zt4vvd4dsar8v3sley32wyc09segu4294ru466r60xp9w5l2q96wsp032mvlntjuh7vpdnp3jhf5sdwf9ehpg2mwgcczhauq8r9rs60e4f2setu965e5k4j9pwl6a0v84965zucuzvgj2xlklurwz5mrwf7wccgeqspc74r2tlf64n9xkvxrlm9afkcfgzug7y5w3ps9fpyj7fntavt5uhfx69f3smqupcf5p4vpdpdnyqxgn7mj4yw9r7efchv3d7v4u8kfxq8lw56q4x89d6rtf4ymvc4v3mw4jzvly4xmpq8c7mx3xuzj3594rky9g44zsmm8lnq",
+      "seed": "32 bytes of 0x22",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "stanza": "hybrid"
+    },
+    {
+      "armor": true,
+      "file": "hybrid-0.asc",
+      "recipient": "age1pq1gexv9eu2x5r4ew23h8ysnydum9dsv5j2tmx0spsajkj3a5g242cc25lz5kvfvpnwmx3c45e45tpjyqs687um4ds9wgu0wfvta8jphzghgzs9ysfpmzzr9jqu5p3yufj8c7p2gcgzhx0js0rwfld8rz6y0t5p09uyudmyf64mn05e02cg0ccgq52pycjuegpuyyz9wq6ks84yv7356fss4dj8qwqhsz6cth2zw3wsfdgjjav8ar3s6dkm9hnhgzgmpvlsy2gp87gtg56qhcn33yrse2qypgtsapp25rr92ewk20hl754ehvduc2st426zzxum9rkp0g2kr3kr66sfrhv6drc0etuqcv9useqzpgkptle4srhlerekkf6uz4t099ep56uyp8ypvk3ge9x60zrzwvxqrkaknp262e6snwkevw5769yfd9zg3hl8g4n4uysnjzjujdqve9nyzd8c4fra4x6c4w30f7w25cltrn8df0gttg92zxj8phsmfy9mzesv9p4wtp9xk5p3m3xp2a42vyv6qhf6gnyk8zfu7a9rxd44krla2q9f7zkx73kzvckz0je4kvxcckrs5e5h72vvps6huf5jylpvpv0wsekar3q8vmt52g62y5nfetx23vzmd4ycvju3a6j59pyxx40x2wtqlgtdrjcyxsge8z78c7mwevkxh4vjspfel274kptuc3x7kzxl2p35zz3cfa4fqtml0r33xz9lvy7f2pv40mgkx6zek646ycg55x3p452f0e4vxwzz3pe3wqsgw3ywggqvdv42f2k9vnglu6qhp3xqssms8s02xdk3w4lrldna2rxftfm3f028fq550d3zlxfh3xuq8m387ttmftjapvaeh9h9jf6e8s5plaa4x6t0gttr38z80nyhrm5fgczqygm6nfp05tyec37t4va62yxf2xtncazujytlanx9sj2mgru2wjxnt9syqpjtt6pufhus6dvecmd6xffuy456sjyku0ev5zq4hq0srdartjpdl460wygx2er4casqcv3wqc583zp5427zkexuwcrwtpcay2aj2stx4rufwzgppj0p8rk6axeduzg7nl3kmkteejmr263kyedga9sdsyp60sfvdm6kyh3wqyl8dsjj9uzrc5ljztcjsr86x737vv5v43mg4k7jgs27pp4qc7xjgja3sqrmkmeurxz9z8hmpyvfexj4xst5zm6vrnvgdwfz8ymarc5d7t3gv8rrdftp28pmykqd2r93ejpjqs6y9l0avg2k0fs3mtyhgz6rn4u3wdhntvdszf49ps4tnkfjhh8ffh0wnf4ljc8tcerdx5afx4q9js2ugk68gk74lkd4jzux7s5ssd0akle0sarvuveu327taq4k8pflxcj5gqx7gtr2w4gvnpn80wvfp89evaejdeprhh3hxk5fe6p6syga4xa2hsf39g6qpx72vej0wkfsydzwpjjgse7905scx45n0yvjns3k5jnu0046z3etd08e3np963fua6fgxs3nkhxykfp8g047qvtczectsamed0r4elm7wx694w0ppexygwj2k58gs6wk4z730f47p3zfkmasesl5g9ta2zt4vvd4dsar8v3sley32wyc09segu4294ru466r60xp9w5l2q96wsp032mvlntjuh7vpdnp3jhf5sdwf9ehpg2mwgcczhauq8r9rs60e4f2setu965e5k4j9pwl6a0v84965zucuzvgj2xlklurwz5mrwf7wccgeqspc74r2tlf64n9xkvxrlm9afkcfgzug7y5w3ps9fpyj7fntavt5uhfx69f3smqupcf5p4vpdpdnyqxgn7mj4yw9r7efchv3d7v4u8kfxq8lw56q4x89d6rtf4ymvc4v3mw4jzvly4xmpq8c7mx3xuzj3594rky9g44zsmm8lnq",
+      "seed": "32 bytes of 0x22",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "stanza": "hybrid"
+    },
+    {
+      "armor": false,
+      "file": "hybrid-1.age",
+      "recipient": "age1pq1gexv9eu2x5r4ew23h8ysnydum9dsv5j2tmx0spsajkj3a5g242cc25lz5kvfvpnwmx3c45e45tpjyqs687um4ds9wgu0wfvta8jphzghgzs9ysfpmzzr9jqu5p3yufj8c7p2gcgzhx0js0rwfld8rz6y0t5p09uyudmyf64mn05e02cg0ccgq52pycjuegpuyyz9wq6ks84yv7356fss4dj8qwqhsz6cth2zw3wsfdgjjav8ar3s6dkm9hnhgzgmpvlsy2gp87gtg56qhcn33yrse2qypgtsapp25rr92ewk20hl754ehvduc2st426zzxum9rkp0g2kr3kr66sfrhv6drc0etuqcv9useqzpgkptle4srhlerekkf6uz4t099ep56uyp8ypvk3ge9x60zrzwvxqrkaknp262e6snwkevw5769yfd9zg3hl8g4n4uysnjzjujdqve9nyzd8c4fra4x6c4w30f7w25cltrn8df0gttg92zxj8phsmfy9mzesv9p4wtp9xk5p3m3xp2a42vyv6qhf6gnyk8zfu7a9rxd44krla2q9f7zkx73kzvckz0je4kvxcckrs5e5h72vvps6huf5jylpvpv0wsekar3q8vmt52g62y5nfetx23vzmd4ycvju3a6j59pyxx40x2wtqlgtdrjcyxsge8z78c7mwevkxh4vjspfel274kptuc3x7kzxl2p35zz3cfa4fqtml0r33xz9lvy7f2pv40mgkx6zek646ycg55x3p452f0e4vxwzz3pe3wqsgw3ywggqvdv42f2k9vnglu6qhp3xqssms8s02xdk3w4lrldna2rxftfm3f028fq550d3zlxfh3xuq8m387ttmftjapvaeh9h9jf6e8s5plaa4x6t0gttr38z80nyhrm5fgczqygm6nfp05tyec37t4va62yxf2xtncazujytlanx9sj2mgru2wjxnt9syqpjtt6pufhus6dvecmd6xffuy456sjyku0ev5zq4hq0srdartjpdl460wygx2er4casqcv3wqc583zp5427zkexuwcrwtpcay2aj2stx4rufwzgppj0p8rk6axeduzg7nl3kmkteejmr263kyedga9sdsyp60sfvdm6kyh3wqyl8dsjj9uzrc5ljztcjsr86x737vv5v43mg4k7jgs27pp4qc7xjgja3sqrmkmeurxz9z8hmpyvfexj4xst5zm6vrnvgdwfz8ymarc5d7t3gv8rrdftp28pmykqd2r93ejpjqs6y9l0avg2k0fs3mtyhgz6rn4u3wdhntvdszf49ps4tnkfjhh8ffh0wnf4ljc8tcerdx5afx4q9js2ugk68gk74lkd4jzux7s5ssd0akle0sarvuveu327taq4k8pflxcj5gqx7gtr2w4gvnpn80wvfp89evaejdeprhh3hxk5fe6p6syga4xa2hsf39g6qpx72vej0wkfsydzwpjjgse7905scx45n0yvjns3k5jnu0046z3etd08e3np963fua6fgxs3nkhxykfp8g047qvtczectsamed0r4elm7wx694w0ppexygwj2k58gs6wk4z730f47p3zfkmasesl5g9ta2zt4vvd4dsar8v3sley32wyc09segu4294ru466r60xp9w5l2q96wsp032mvlntjuh7vpdnp3jhf5sdwf9ehpg2mwgcczhauq8r9rs60e4f2setu965e5k4j9pwl6a0v84965zucuzvgj2xlklurwz5mrwf7wccgeqspc74r2tlf64n9xkvxrlm9afkcfgzug7y5w3ps9fpyj7fntavt5uhfx69f3smqupcf5p4vpdpdnyqxgn7mj4yw9r7efchv3d7v4u8kfxq8lw56q4x89d6rtf4ymvc4v3mw4jzvly4xmpq8c7mx3xuzj3594rky9g44zsmm8lnq",
+      "seed": "32 bytes of 0x22",
+      "sha256": "e7cf46a078fed4fafd0b5e3aff144802b853f8ae459a4f0c14add3314b7cc3a6",
+      "size": 1,
+      "stanza": "hybrid"
+    },
+    {
+      "armor": true,
+      "file": "hybrid-1.asc",
+      "recipient": "age1pq1gexv9eu2x5r4ew23h8ysnydum9dsv5j2tmx0spsajkj3a5g242cc25lz5kvfvpnwmx3c45e45tpjyqs687um4ds9wgu0wfvta8jphzghgzs9ysfpmzzr9jqu5p3yufj8c7p2gcgzhx0js0rwfld8rz6y0t5p09uyudmyf64mn05e02cg0ccgq52pycjuegpuyyz9wq6ks84yv7356fss4dj8qwqhsz6cth2zw3wsfdgjjav8ar3s6dkm9hnhgzgmpvlsy2gp87gtg56qhcn33yrse2qypgtsapp25rr92ewk20hl754ehvduc2st426zzxum9rkp0g2kr3kr66sfrhv6drc0etuqcv9useqzpgkptle4srhlerekkf6uz4t099ep56uyp8ypvk3ge9x60zrzwvxqrkaknp262e6snwkevw5769yfd9zg3hl8g4n4uysnjzjujdqve9nyzd8c4fra4x6c4w30f7w25cltrn8df0gttg92zxj8phsmfy9mzesv9p4wtp9xk5p3m3xp2a42vyv6qhf6gnyk8zfu7a9rxd44krla2q9f7zkx73kzvckz0je4kvxcckrs5e5h72vvps6huf5jylpvpv0wsekar3q8vmt52g62y5nfetx23vzmd4ycvju3a6j59pyxx40x2wtqlgtdrjcyxsge8z78c7mwevkxh4vjspfel274kptuc3x7kzxl2p35zz3cfa4fqtml0r33xz9lvy7f2pv40mgkx6zek646ycg55x3p452f0e4vxwzz3pe3wqsgw3ywggqvdv42f2k9vnglu6qhp3xqssms8s02xdk3w4lrldna2rxftfm3f028fq550d3zlxfh3xuq8m387ttmftjapvaeh9h9jf6e8s5plaa4x6t0gttr38z80nyhrm5fgczqygm6nfp05tyec37t4va62yxf2xtncazujytlanx9sj2mgru2wjxnt9syqpjtt6pufhus6dvecmd6xffuy456sjyku0ev5zq4hq0srdartjpdl460wygx2er4casqcv3wqc583zp5427zkexuwcrwtpcay2aj2stx4rufwzgppj0p8rk6axeduzg7nl3kmkteejmr263kyedga9sdsyp60sfvdm6kyh3wqyl8dsjj9uzrc5ljztcjsr86x737vv5v43mg4k7jgs27pp4qc7xjgja3sqrmkmeurxz9z8hmpyvfexj4xst5zm6vrnvgdwfz8ymarc5d7t3gv8rrdftp28pmykqd2r93ejpjqs6y9l0avg2k0fs3mtyhgz6rn4u3wdhntvdszf49ps4tnkfjhh8ffh0wnf4ljc8tcerdx5afx4q9js2ugk68gk74lkd4jzux7s5ssd0akle0sarvuveu327taq4k8pflxcj5gqx7gtr2w4gvnpn80wvfp89evaejdeprhh3hxk5fe6p6syga4xa2hsf39g6qpx72vej0wkfsydzwpjjgse7905scx45n0yvjns3k5jnu0046z3etd08e3np963fua6fgxs3nkhxykfp8g047qvtczectsamed0r4elm7wx694w0ppexygwj2k58gs6wk4z730f47p3zfkmasesl5g9ta2zt4vvd4dsar8v3sley32wyc09segu4294ru466r60xp9w5l2q96wsp032mvlntjuh7vpdnp3jhf5sdwf9ehpg2mwgcczhauq8r9rs60e4f2setu965e5k4j9pwl6a0v84965zucuzvgj2xlklurwz5mrwf7wccgeqspc74r2tlf64n9xkvxrlm9afkcfgzug7y5w3ps9fpyj7fntavt5uhfx69f3smqupcf5p4vpdpdnyqxgn7mj4yw9r7efchv3d7v4u8kfxq8lw56q4x89d6rtf4ymvc4v3mw4jzvly4xmpq8c7mx3xuzj3594rky9g44zsmm8lnq",
+      "seed": "32 bytes of 0x22",
+      "sha256": "e7cf46a078fed4fafd0b5e3aff144802b853f8ae459a4f0c14add3314b7cc3a6",
+      "size": 1,
+      "stanza": "hybrid"
+    },
+    {
+      "armor": false,
+      "file": "hybrid-65535.age",
+      "recipient": "age1pq1gexv9eu2x5r4ew23h8ysnydum9dsv5j2tmx0spsajkj3a5g242cc25lz5kvfvpnwmx3c45e45tpjyqs687um4ds9wgu0wfvta8jphzghgzs9ysfpmzzr9jqu5p3yufj8c7p2gcgzhx0js0rwfld8rz6y0t5p09uyudmyf64mn05e02cg0ccgq52pycjuegpuyyz9wq6ks84yv7356fss4dj8qwqhsz6cth2zw3wsfdgjjav8ar3s6dkm9hnhgzgmpvlsy2gp87gtg56qhcn33yrse2qypgtsapp25rr92ewk20hl754ehvduc2st426zzxum9rkp0g2kr3kr66sfrhv6drc0etuqcv9useqzpgkptle4srhlerekkf6uz4t099ep56uyp8ypvk3ge9x60zrzwvxqrkaknp262e6snwkevw5769yfd9zg3hl8g4n4uysnjzjujdqve9nyzd8c4fra4x6c4w30f7w25cltrn8df0gttg92zxj8phsmfy9mzesv9p4wtp9xk5p3m3xp2a42vyv6qhf6gnyk8zfu7a9rxd44krla2q9f7zkx73kzvckz0je4kvxcckrs5e5h72vvps6huf5jylpvpv0wsekar3q8vmt52g62y5nfetx23vzmd4ycvju3a6j59pyxx40x2wtqlgtdrjcyxsge8z78c7mwevkxh4vjspfel274kptuc3x7kzxl2p35zz3cfa4fqtml0r33xz9lvy7f2pv40mgkx6zek646ycg55x3p452f0e4vxwzz3pe3wqsgw3ywggqvdv42f2k9vnglu6qhp3xqssms8s02xdk3w4lrldna2rxftfm3f028fq550d3zlxfh3xuq8m387ttmftjapvaeh9h9jf6e8s5plaa4x6t0gttr38z80nyhrm5fgczqygm6nfp05tyec37t4va62yxf2xtncazujytlanx9sj2mgru2wjxnt9syqpjtt6pufhus6dvecmd6xffuy456sjyku0ev5zq4hq0srdartjpdl460wygx2er4casqcv3wqc583zp5427zkexuwcrwtpcay2aj2stx4rufwzgppj0p8rk6axeduzg7nl3kmkteejmr263kyedga9sdsyp60sfvdm6kyh3wqyl8dsjj9uzrc5ljztcjsr86x737vv5v43mg4k7jgs27pp4qc7xjgja3sqrmkmeurxz9z8hmpyvfexj4xst5zm6vrnvgdwfz8ymarc5d7t3gv8rrdftp28pmykqd2r93ejpjqs6y9l0avg2k0fs3mtyhgz6rn4u3wdhntvdszf49ps4tnkfjhh8ffh0wnf4ljc8tcerdx5afx4q9js2ugk68gk74lkd4jzux7s5ssd0akle0sarvuveu327taq4k8pflxcj5gqx7gtr2w4gvnpn80wvfp89evaejdeprhh3hxk5fe6p6syga4xa2hsf39g6qpx72vej0wkfsydzwpjjgse7905scx45n0yvjns3k5jnu0046z3etd08e3np963fua6fgxs3nkhxykfp8g047qvtczectsamed0r4elm7wx694w0ppexygwj2k58gs6wk4z730f47p3zfkmasesl5g9ta2zt4vvd4dsar8v3sley32wyc09segu4294ru466r60xp9w5l2q96wsp032mvlntjuh7vpdnp3jhf5sdwf9ehpg2mwgcczhauq8r9rs60e4f2setu965e5k4j9pwl6a0v84965zucuzvgj2xlklurwz5mrwf7wccgeqspc74r2tlf64n9xkvxrlm9afkcfgzug7y5w3ps9fpyj7fntavt5uhfx69f3smqupcf5p4vpdpdnyqxgn7mj4yw9r7efchv3d7v4u8kfxq8lw56q4x89d6rtf4ymvc4v3mw4jzvly4xmpq8c7mx3xuzj3594rky9g44zsmm8lnq",
+      "seed": "32 bytes of 0x22",
+      "sha256": "11cad04d25d7e2ae2bde1131397c1ee623dcf0731e3e123f278fa192a9d72976",
+      "size": 65535,
+      "stanza": "hybrid"
+    },
+    {
+      "armor": false,
+      "file": "hybrid-65536.age",
+      "recipient": "age1pq1gexv9eu2x5r4ew23h8ysnydum9dsv5j2tmx0spsajkj3a5g242cc25lz5kvfvpnwmx3c45e45tpjyqs687um4ds9wgu0wfvta8jphzghgzs9ysfpmzzr9jqu5p3yufj8c7p2gcgzhx0js0rwfld8rz6y0t5p09uyudmyf64mn05e02cg0ccgq52pycjuegpuyyz9wq6ks84yv7356fss4dj8qwqhsz6cth2zw3wsfdgjjav8ar3s6dkm9hnhgzgmpvlsy2gp87gtg56qhcn33yrse2qypgtsapp25rr92ewk20hl754ehvduc2st426zzxum9rkp0g2kr3kr66sfrhv6drc0etuqcv9useqzpgkptle4srhlerekkf6uz4t099ep56uyp8ypvk3ge9x60zrzwvxqrkaknp262e6snwkevw5769yfd9zg3hl8g4n4uysnjzjujdqve9nyzd8c4fra4x6c4w30f7w25cltrn8df0gttg92zxj8phsmfy9mzesv9p4wtp9xk5p3m3xp2a42vyv6qhf6gnyk8zfu7a9rxd44krla2q9f7zkx73kzvckz0je4kvxcckrs5e5h72vvps6huf5jylpvpv0wsekar3q8vmt52g62y5nfetx23vzmd4ycvju3a6j59pyxx40x2wtqlgtdrjcyxsge8z78c7mwevkxh4vjspfel274kptuc3x7kzxl2p35zz3cfa4fqtml0r33xz9lvy7f2pv40mgkx6zek646ycg55x3p452f0e4vxwzz3pe3wqsgw3ywggqvdv42f2k9vnglu6qhp3xqssms8s02xdk3w4lrldna2rxftfm3f028fq550d3zlxfh3xuq8m387ttmftjapvaeh9h9jf6e8s5plaa4x6t0gttr38z80nyhrm5fgczqygm6nfp05tyec37t4va62yxf2xtncazujytlanx9sj2mgru2wjxnt9syqpjtt6pufhus6dvecmd6xffuy456sjyku0ev5zq4hq0srdartjpdl460wygx2er4casqcv3wqc583zp5427zkexuwcrwtpcay2aj2stx4rufwzgppj0p8rk6axeduzg7nl3kmkteejmr263kyedga9sdsyp60sfvdm6kyh3wqyl8dsjj9uzrc5ljztcjsr86x737vv5v43mg4k7jgs27pp4qc7xjgja3sqrmkmeurxz9z8hmpyvfexj4xst5zm6vrnvgdwfz8ymarc5d7t3gv8rrdftp28pmykqd2r93ejpjqs6y9l0avg2k0fs3mtyhgz6rn4u3wdhntvdszf49ps4tnkfjhh8ffh0wnf4ljc8tcerdx5afx4q9js2ugk68gk74lkd4jzux7s5ssd0akle0sarvuveu327taq4k8pflxcj5gqx7gtr2w4gvnpn80wvfp89evaejdeprhh3hxk5fe6p6syga4xa2hsf39g6qpx72vej0wkfsydzwpjjgse7905scx45n0yvjns3k5jnu0046z3etd08e3np963fua6fgxs3nkhxykfp8g047qvtczectsamed0r4elm7wx694w0ppexygwj2k58gs6wk4z730f47p3zfkmasesl5g9ta2zt4vvd4dsar8v3sley32wyc09segu4294ru466r60xp9w5l2q96wsp032mvlntjuh7vpdnp3jhf5sdwf9ehpg2mwgcczhauq8r9rs60e4f2setu965e5k4j9pwl6a0v84965zucuzvgj2xlklurwz5mrwf7wccgeqspc74r2tlf64n9xkvxrlm9afkcfgzug7y5w3ps9fpyj7fntavt5uhfx69f3smqupcf5p4vpdpdnyqxgn7mj4yw9r7efchv3d7v4u8kfxq8lw56q4x89d6rtf4ymvc4v3mw4jzvly4xmpq8c7mx3xuzj3594rky9g44zsmm8lnq",
+      "seed": "32 bytes of 0x22",
+      "sha256": "6fc179cfd193754e6109ad043f56d146c7e7d7c3623ffceae318266286f58388",
+      "size": 65536,
+      "stanza": "hybrid"
+    },
+    {
+      "armor": false,
+      "file": "hybrid-65537.age",
+      "recipient": "age1pq1gexv9eu2x5r4ew23h8ysnydum9dsv5j2tmx0spsajkj3a5g242cc25lz5kvfvpnwmx3c45e45tpjyqs687um4ds9wgu0wfvta8jphzghgzs9ysfpmzzr9jqu5p3yufj8c7p2gcgzhx0js0rwfld8rz6y0t5p09uyudmyf64mn05e02cg0ccgq52pycjuegpuyyz9wq6ks84yv7356fss4dj8qwqhsz6cth2zw3wsfdgjjav8ar3s6dkm9hnhgzgmpvlsy2gp87gtg56qhcn33yrse2qypgtsapp25rr92ewk20hl754ehvduc2st426zzxum9rkp0g2kr3kr66sfrhv6drc0etuqcv9useqzpgkptle4srhlerekkf6uz4t099ep56uyp8ypvk3ge9x60zrzwvxqrkaknp262e6snwkevw5769yfd9zg3hl8g4n4uysnjzjujdqve9nyzd8c4fra4x6c4w30f7w25cltrn8df0gttg92zxj8phsmfy9mzesv9p4wtp9xk5p3m3xp2a42vyv6qhf6gnyk8zfu7a9rxd44krla2q9f7zkx73kzvckz0je4kvxcckrs5e5h72vvps6huf5jylpvpv0wsekar3q8vmt52g62y5nfetx23vzmd4ycvju3a6j59pyxx40x2wtqlgtdrjcyxsge8z78c7mwevkxh4vjspfel274kptuc3x7kzxl2p35zz3cfa4fqtml0r33xz9lvy7f2pv40mgkx6zek646ycg55x3p452f0e4vxwzz3pe3wqsgw3ywggqvdv42f2k9vnglu6qhp3xqssms8s02xdk3w4lrldna2rxftfm3f028fq550d3zlxfh3xuq8m387ttmftjapvaeh9h9jf6e8s5plaa4x6t0gttr38z80nyhrm5fgczqygm6nfp05tyec37t4va62yxf2xtncazujytlanx9sj2mgru2wjxnt9syqpjtt6pufhus6dvecmd6xffuy456sjyku0ev5zq4hq0srdartjpdl460wygx2er4casqcv3wqc583zp5427zkexuwcrwtpcay2aj2stx4rufwzgppj0p8rk6axeduzg7nl3kmkteejmr263kyedga9sdsyp60sfvdm6kyh3wqyl8dsjj9uzrc5ljztcjsr86x737vv5v43mg4k7jgs27pp4qc7xjgja3sqrmkmeurxz9z8hmpyvfexj4xst5zm6vrnvgdwfz8ymarc5d7t3gv8rrdftp28pmykqd2r93ejpjqs6y9l0avg2k0fs3mtyhgz6rn4u3wdhntvdszf49ps4tnkfjhh8ffh0wnf4ljc8tcerdx5afx4q9js2ugk68gk74lkd4jzux7s5ssd0akle0sarvuveu327taq4k8pflxcj5gqx7gtr2w4gvnpn80wvfp89evaejdeprhh3hxk5fe6p6syga4xa2hsf39g6qpx72vej0wkfsydzwpjjgse7905scx45n0yvjns3k5jnu0046z3etd08e3np963fua6fgxs3nkhxykfp8g047qvtczectsamed0r4elm7wx694w0ppexygwj2k58gs6wk4z730f47p3zfkmasesl5g9ta2zt4vvd4dsar8v3sley32wyc09segu4294ru466r60xp9w5l2q96wsp032mvlntjuh7vpdnp3jhf5sdwf9ehpg2mwgcczhauq8r9rs60e4f2setu965e5k4j9pwl6a0v84965zucuzvgj2xlklurwz5mrwf7wccgeqspc74r2tlf64n9xkvxrlm9afkcfgzug7y5w3ps9fpyj7fntavt5uhfx69f3smqupcf5p4vpdpdnyqxgn7mj4yw9r7efchv3d7v4u8kfxq8lw56q4x89d6rtf4ymvc4v3mw4jzvly4xmpq8c7mx3xuzj3594rky9g44zsmm8lnq",
+      "seed": "32 bytes of 0x22",
+      "sha256": "3123afca912e156e19bcd2055eb92e944cf6e6fdb0eef16d65464342ad1f5a1a",
+      "size": 65537,
+      "stanza": "hybrid"
+    },
+    {
+      "armor": false,
+      "file": "hybrid-200000.age",
+      "recipient": "age1pq1gexv9eu2x5r4ew23h8ysnydum9dsv5j2tmx0spsajkj3a5g242cc25lz5kvfvpnwmx3c45e45tpjyqs687um4ds9wgu0wfvta8jphzghgzs9ysfpmzzr9jqu5p3yufj8c7p2gcgzhx0js0rwfld8rz6y0t5p09uyudmyf64mn05e02cg0ccgq52pycjuegpuyyz9wq6ks84yv7356fss4dj8qwqhsz6cth2zw3wsfdgjjav8ar3s6dkm9hnhgzgmpvlsy2gp87gtg56qhcn33yrse2qypgtsapp25rr92ewk20hl754ehvduc2st426zzxum9rkp0g2kr3kr66sfrhv6drc0etuqcv9useqzpgkptle4srhlerekkf6uz4t099ep56uyp8ypvk3ge9x60zrzwvxqrkaknp262e6snwkevw5769yfd9zg3hl8g4n4uysnjzjujdqve9nyzd8c4fra4x6c4w30f7w25cltrn8df0gttg92zxj8phsmfy9mzesv9p4wtp9xk5p3m3xp2a42vyv6qhf6gnyk8zfu7a9rxd44krla2q9f7zkx73kzvckz0je4kvxcckrs5e5h72vvps6huf5jylpvpv0wsekar3q8vmt52g62y5nfetx23vzmd4ycvju3a6j59pyxx40x2wtqlgtdrjcyxsge8z78c7mwevkxh4vjspfel274kptuc3x7kzxl2p35zz3cfa4fqtml0r33xz9lvy7f2pv40mgkx6zek646ycg55x3p452f0e4vxwzz3pe3wqsgw3ywggqvdv42f2k9vnglu6qhp3xqssms8s02xdk3w4lrldna2rxftfm3f028fq550d3zlxfh3xuq8m387ttmftjapvaeh9h9jf6e8s5plaa4x6t0gttr38z80nyhrm5fgczqygm6nfp05tyec37t4va62yxf2xtncazujytlanx9sj2mgru2wjxnt9syqpjtt6pufhus6dvecmd6xffuy456sjyku0ev5zq4hq0srdartjpdl460wygx2er4casqcv3wqc583zp5427zkexuwcrwtpcay2aj2stx4rufwzgppj0p8rk6axeduzg7nl3kmkteejmr263kyedga9sdsyp60sfvdm6kyh3wqyl8dsjj9uzrc5ljztcjsr86x737vv5v43mg4k7jgs27pp4qc7xjgja3sqrmkmeurxz9z8hmpyvfexj4xst5zm6vrnvgdwfz8ymarc5d7t3gv8rrdftp28pmykqd2r93ejpjqs6y9l0avg2k0fs3mtyhgz6rn4u3wdhntvdszf49ps4tnkfjhh8ffh0wnf4ljc8tcerdx5afx4q9js2ugk68gk74lkd4jzux7s5ssd0akle0sarvuveu327taq4k8pflxcj5gqx7gtr2w4gvnpn80wvfp89evaejdeprhh3hxk5fe6p6syga4xa2hsf39g6qpx72vej0wkfsydzwpjjgse7905scx45n0yvjns3k5jnu0046z3etd08e3np963fua6fgxs3nkhxykfp8g047qvtczectsamed0r4elm7wx694w0ppexygwj2k58gs6wk4z730f47p3zfkmasesl5g9ta2zt4vvd4dsar8v3sley32wyc09segu4294ru466r60xp9w5l2q96wsp032mvlntjuh7vpdnp3jhf5sdwf9ehpg2mwgcczhauq8r9rs60e4f2setu965e5k4j9pwl6a0v84965zucuzvgj2xlklurwz5mrwf7wccgeqspc74r2tlf64n9xkvxrlm9afkcfgzug7y5w3ps9fpyj7fntavt5uhfx69f3smqupcf5p4vpdpdnyqxgn7mj4yw9r7efchv3d7v4u8kfxq8lw56q4x89d6rtf4ymvc4v3mw4jzvly4xmpq8c7mx3xuzj3594rky9g44zsmm8lnq",
+      "seed": "32 bytes of 0x22",
+      "sha256": "9f9a45c0ba59beed18eb96b98804587ee6de0005b161c6da6bbb8f132d25fe73",
+      "size": 200000,
+      "stanza": "hybrid"
+    },
+    {
+      "armor": false,
+      "file": "scrypt-0.age",
+      "recipient": "",
+      "seed": "synthetic passphrase",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "stanza": "scrypt"
+    },
+    {
+      "armor": false,
+      "file": "scrypt-1.age",
+      "recipient": "",
+      "seed": "synthetic passphrase",
+      "sha256": "e7cf46a078fed4fafd0b5e3aff144802b853f8ae459a4f0c14add3314b7cc3a6",
+      "size": 1,
+      "stanza": "scrypt"
+    },
+    {
+      "armor": false,
+      "file": "scrypt-65535.age",
+      "recipient": "",
+      "seed": "synthetic passphrase",
+      "sha256": "11cad04d25d7e2ae2bde1131397c1ee623dcf0731e3e123f278fa192a9d72976",
+      "size": 65535,
+      "stanza": "scrypt"
+    },
+    {
+      "armor": false,
+      "file": "scrypt-65536.age",
+      "recipient": "",
+      "seed": "synthetic passphrase",
+      "sha256": "6fc179cfd193754e6109ad043f56d146c7e7d7c3623ffceae318266286f58388",
+      "size": 65536,
+      "stanza": "scrypt"
+    },
+    {
+      "armor": false,
+      "file": "scrypt-65537.age",
+      "recipient": "",
+      "seed": "synthetic passphrase",
+      "sha256": "3123afca912e156e19bcd2055eb92e944cf6e6fdb0eef16d65464342ad1f5a1a",
+      "size": 65537,
+      "stanza": "scrypt"
+    },
+    {
+      "armor": false,
+      "file": "scrypt-200000.age",
+      "recipient": "",
+      "seed": "synthetic passphrase",
+      "sha256": "9f9a45c0ba59beed18eb96b98804587ee6de0005b161c6da6bbb8f132d25fe73",
+      "size": 200000,
+      "stanza": "scrypt"
+    },
+    {
+      "armor": false,
+      "file": "ssh-ed25519-0.age",
+      "recipient": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBfLefsrQSDysexl5BmNbgiyjoE/6wHkpACDm4XhgIDO",
+      "seed": "32 bytes of 0x33",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "stanza": "ssh-ed25519"
+    },
+    {
+      "armor": false,
+      "file": "ssh-ed25519-1.age",
+      "recipient": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBfLefsrQSDysexl5BmNbgiyjoE/6wHkpACDm4XhgIDO",
+      "seed": "32 bytes of 0x33",
+      "sha256": "e7cf46a078fed4fafd0b5e3aff144802b853f8ae459a4f0c14add3314b7cc3a6",
+      "size": 1,
+      "stanza": "ssh-ed25519"
+    },
+    {
+      "armor": false,
+      "file": "ssh-ed25519-65535.age",
+      "recipient": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBfLefsrQSDysexl5BmNbgiyjoE/6wHkpACDm4XhgIDO",
+      "seed": "32 bytes of 0x33",
+      "sha256": "11cad04d25d7e2ae2bde1131397c1ee623dcf0731e3e123f278fa192a9d72976",
+      "size": 65535,
+      "stanza": "ssh-ed25519"
+    },
+    {
+      "armor": false,
+      "file": "ssh-ed25519-65536.age",
+      "recipient": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBfLefsrQSDysexl5BmNbgiyjoE/6wHkpACDm4XhgIDO",
+      "seed": "32 bytes of 0x33",
+      "sha256": "6fc179cfd193754e6109ad043f56d146c7e7d7c3623ffceae318266286f58388",
+      "size": 65536,
+      "stanza": "ssh-ed25519"
+    },
+    {
+      "armor": false,
+      "file": "ssh-ed25519-65537.age",
+      "recipient": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBfLefsrQSDysexl5BmNbgiyjoE/6wHkpACDm4XhgIDO",
+      "seed": "32 bytes of 0x33",
+      "sha256": "3123afca912e156e19bcd2055eb92e944cf6e6fdb0eef16d65464342ad1f5a1a",
+      "size": 65537,
+      "stanza": "ssh-ed25519"
+    },
+    {
+      "armor": false,
+      "file": "ssh-ed25519-200000.age",
+      "recipient": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBfLefsrQSDysexl5BmNbgiyjoE/6wHkpACDm4XhgIDO",
+      "seed": "32 bytes of 0x33",
+      "sha256": "9f9a45c0ba59beed18eb96b98804587ee6de0005b161c6da6bbb8f132d25fe73",
+      "size": 200000,
+      "stanza": "ssh-ed25519"
+    }
+  ],
+  "payload": "byte i = (37*i + 11) modulo 256"
+}
