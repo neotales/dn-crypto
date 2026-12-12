@@ -10,5 +10,6 @@
     <ProjectReference Include="../../X509/src/Neotales.Crypto.X509.csproj" />
     <Content Include="PublicAPI.Crypto.Shipped.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="PublicAPI.Crypto.X509.Shipped.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Fixtures/argon2-legacy/**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
