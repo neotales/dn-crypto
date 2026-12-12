@@ -18,6 +18,7 @@ Not supported: reading a database from an interactive KeePass client, the Window
   <ItemGroup>
     <ProjectReference Include="../../Crypto/src/Neotales.Crypto.csproj" />
     <InternalsVisibleTo Include="Neotales.KeePass.Tests" />
+    <InternalsVisibleTo Include="Neotales.Extensions.Configuration.KeePass" />
     <InternalsVisibleTo Include="Neotales.KeePass.Otp.KeePass.Tests" />
   </ItemGroup>
 </Project>

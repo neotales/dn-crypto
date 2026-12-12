@@ -149,10 +149,11 @@ that replaces a file raises several events. For a database that is not a file,
 subscribes to with `ChangeToken.OnChange`.
 
 A reload that fails keeps the last data that loaded rather than emptying the
-configuration, so a half-written file does not take an application down. It also
-does not report the failure anywhere: there is no log and no event, so a database
-that stops loading is invisible until something reads a value that has gone
-stale.
+configuration, so a half-written file does not take an application down.
+`KeePassConfigurationProvider.LastReloadError` reports the latest failure and is
+cleared on successful load. `ReloadFailureHandler` receives each reload failure;
+exceptions thrown by the handler are ignored. `ReadOptions` selects KDBX read
+limits and is captured and validated when the provider is constructed.
 
 ## Duplicate keys
 

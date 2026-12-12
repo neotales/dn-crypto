@@ -41,7 +41,10 @@ namespace Neotales.Extensions.Configuration.KeePass
         private const int ReloadDebounceMilliseconds = 250;
         private readonly IConfiguration? bootstrapConfiguration;
         private readonly KeePassConfigurationOptions options;
+        private readonly KdbxReadOptions readOptions;
+        private readonly Action<Exception>? reloadFailureHandler;
         private readonly Lock reloadLock = new();
+        private Exception? lastReloadError;
         private IDisposable? reloadRegistration;
         private FileSystemWatcher? reloadWatcher;
         private Timer? reloadTimer;
@@ -66,9 +69,16 @@ namespace Neotales.Extensions.Configuration.KeePass
         /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
         public KeePassConfigurationProvider(KeePassConfigurationOptions options, IConfiguration? bootstrapConfiguration = null)
         {
+            ArgumentNullException.ThrowIfNull(options);
             this.options = options;
+            this.readOptions = options.ReadOptions ?? KdbxReadOptions.Default;
+            this.readOptions.Validate();
+            this.reloadFailureHandler = options.ReloadFailureHandler;
             this.bootstrapConfiguration = bootstrapConfiguration;
         }
+
+        /// <summary>Gets the last change-triggered reload failure, or null after a successful load.</summary>
+        public Exception? LastReloadError => Volatile.Read(ref this.lastReloadError);
 
         /// <summary>
         /// Reads the database and publishes it as configuration.
@@ -126,7 +136,7 @@ namespace Neotales.Extensions.Configuration.KeePass
             cancellationToken.ThrowIfCancellationRequested();
             await using var stream = await this.OpenReadAsync(cancellationToken);
             using var credentials = await this.ResolveCredentialsAsync(cancellationToken);
-            using var database = await KdbxFile.LoadAsync(stream, credentials, cancellationToken);
+            using var database = await KdbxFile.LoadAsync(stream, credentials, this.readOptions, cancellationToken);
             var selectedGroup = database.FindGroupByPath(this.options.EntryPathPrefix ?? string.Empty, this.options.PathOptions);
             var data = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
 
@@ -138,6 +148,7 @@ namespace Neotales.Extensions.Configuration.KeePass
             }
 
             this.Data = data;
+            Volatile.Write(ref this.lastReloadError, null);
         }
 
         /// <summary>
@@ -329,9 +340,18 @@ namespace Neotales.Extensions.Configuration.KeePass
                     this.LoadAsync(CancellationToken.None).GetAwaiter().GetResult();
                     this.OnReload();
                 }
-                catch (Exception)
+                catch (Exception error)
                 {
                     // Keep the last successfully loaded data until a later change can load.
+                    Volatile.Write(ref this.lastReloadError, error);
+                    try
+                    {
+                        this.reloadFailureHandler?.Invoke(error);
+                    }
+                    catch (Exception)
+                    {
+                        // Failure reporting must not interrupt the provider.
+                    }
                 }
             }
         }

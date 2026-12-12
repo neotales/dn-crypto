@@ -1,4 +1,9 @@
 #nullable enable
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.ReadOptions.get -> Neotales.KeePass.KdbxReadOptions?
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.ReadOptions.set -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.ReloadFailureHandler.get -> System.Action<System.Exception!>?
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.ReloadFailureHandler.set -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationProvider.LastReloadError.get -> System.Exception?
 
 Neotales.Extensions.Configuration.KeePass.KeePassConfigurationBuilderExtensions
 Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions

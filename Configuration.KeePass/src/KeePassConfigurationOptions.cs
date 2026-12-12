@@ -44,6 +44,18 @@ namespace Neotales.Extensions.Configuration.KeePass
     /// </remarks>
     public sealed class KeePassConfigurationOptions
     {
+        /// <summary>Gets or sets the read limits captured when the provider is constructed; null uses the defaults.</summary>
+        public KdbxReadOptions? ReadOptions
+        {
+            get; set;
+        }
+
+        /// <summary>Gets or sets a callback for failed change-triggered reloads.</summary>
+        /// <remarks>The last good data is retained. Callback exceptions are ignored.</remarks>
+        public Action<Exception>? ReloadFailureHandler
+        {
+            get; set;
+        }
 
         /// <summary>
         /// Gets or sets the path of the KDBX file to read. Exactly one of this

@@ -227,6 +227,85 @@ namespace Neotales.Extensions.Configuration.KeePass.Tests
         }
 
         [Fact]
+        public async Task Change_reload_reports_failure_and_recovers_even_when_handler_throws()
+        {
+            var good = await CreateDatabaseAsync(database => database.AddEntry("Api").Password = "value");
+            var bytes = good;
+            var tokenSource = new CancellationTokenSource();
+            var failures = 0;
+            var options = new KeePassConfigurationOptions
+            {
+                OpenReadAsync = _ => ValueTask.FromResult<Stream>(new MemoryStream(bytes)),
+                Password = MasterPassword,
+                ReloadTokenFactory = () => new CancellationChangeToken(tokenSource.Token),
+                ReloadFailureHandler = _ =>
+                {
+                    failures++;
+                    throw new InvalidOperationException("synthetic handler failure");
+                },
+            };
+            using var provider = new KeePassConfigurationProvider(options);
+            provider.Load();
+            bytes = [1, 2, 3];
+            var previous = tokenSource;
+            tokenSource = new CancellationTokenSource();
+            previous.Cancel();
+            Assert.NotNull(provider.LastReloadError);
+            Assert.Equal(1, failures);
+            Assert.True(provider.TryGet("Api:Password", out var lastGood));
+            Assert.Equal("value", lastGood);
+            bytes = good;
+            previous = tokenSource;
+            tokenSource = new CancellationTokenSource();
+            previous.Cancel();
+            Assert.Null(provider.LastReloadError);
+            Assert.True(provider.TryGet("Api:Password", out var recovered));
+            Assert.Equal("value", recovered);
+        }
+
+        [Fact]
+        public async Task Provider_captures_and_validates_read_options()
+        {
+            var good = await CreateDatabaseAsync(database => database.AddEntry("Api").Password = "value");
+            var options = new KeePassConfigurationOptions
+            {
+                OpenReadAsync = _ => ValueTask.FromResult<Stream>(new MemoryStream(good)),
+                Password = MasterPassword,
+                ReadOptions = new KdbxReadOptions { MaxInputBytes = 68 },
+            };
+            using var provider = new KeePassConfigurationProvider(options);
+            options.ReadOptions = null;
+            Assert.Throws<KdbxFormatException>(provider.Load);
+            options.ReadOptions = new KdbxReadOptions { MaxInputBytes = 0 };
+            Assert.Throws<ArgumentOutOfRangeException>(() => new KeePassConfigurationProvider(options));
+        }
+
+        [Fact]
+        public async Task Read_limit_failure_on_reload_is_visible_and_retains_data()
+        {
+            var good = await CreateDatabaseAsync(database => database.AddEntry("Api").Password = "value");
+            var bytes = good;
+            var tokenSource = new CancellationTokenSource();
+            var options = new KeePassConfigurationOptions
+            {
+                OpenReadAsync = _ => ValueTask.FromResult<Stream>(new MemoryStream(bytes)),
+                Password = MasterPassword,
+                ReadOptions = new KdbxReadOptions { MaxInputBytes = good.Length + 1 },
+                ReloadTokenFactory = () => new CancellationChangeToken(tokenSource.Token),
+            };
+            using var provider = new KeePassConfigurationProvider(options);
+            provider.Load();
+            bytes = new byte[good.Length + 2];
+            var previous = tokenSource;
+            tokenSource = new CancellationTokenSource();
+            previous.Cancel();
+            var error = Assert.IsType<KdbxFormatException>(provider.LastReloadError);
+            Assert.Equal(KdbxFailureKind.ResourceLimit, error.Kind);
+            Assert.True(provider.TryGet("Api:Password", out var value));
+            Assert.Equal("value", value);
+        }
+
+        [Fact]
         public async Task Failed_reload_preserves_previously_loaded_data()
         {
             var bytes = await CreateDatabaseAsync(database =>
