@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.KeePass</RootNamespace>
+    <Description>Reads and writes the KeePass KDBX database format, versions 3.1, 4.0 and 4.1, headless and cross-platform.
+
+Supported: AES-CBC and ChaCha20 outer ciphers, AES-KDF, Argon2d and Argon2id key derivation, no compression and gzip, master password, key file or both, and the full entry and group model including custom fields, tags, history, attachments, auto-type and custom icons.
+
+Not supported: reading a database from an interactive KeePass client, the Windows shell integration, the KDBX 2 format, and any KDBX cipher, key derivation function or compression algorithm this repository does not implement. Every row of the claim, and the test that proves it, is in docs/compatibility.md.</Description>
+    <PackageTags>crypto kee pass kdbx secrets vault password-manager otp argon2 aes chacha20 dotnet</PackageTags>
+  </PropertyGroup>
+  <PropertyGroup Label="Analyzer exceptions">
+    <NoWarn>$(NoWarn);CS3001;CS3003;CS3009;CA1711;CA1822;CA2208;CA2231</NoWarn>
+    <!-- RS0026: retain published optional-parameter overloads for compatibility. -->
+    <NoWarn>$(NoWarn);RS0026</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Crypto/src/Neotales.Crypto.csproj" />
+    <InternalsVisibleTo Include="Neotales.KeePass.Tests" />
+    <InternalsVisibleTo Include="Neotales.KeePass.Otp.KeePass.Tests" />
+  </ItemGroup>
+</Project>

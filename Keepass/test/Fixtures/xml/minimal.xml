@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<KeePassFile>
+  <Meta>
+    <Generator>Neotales.KeePass fixture</Generator>
+    <DatabaseName>Fixture Vault</DatabaseName>
+    <DatabaseNameChanged>2026-01-01T00:00:00Z</DatabaseNameChanged>
+    <MemoryProtection>
+      <ProtectTitle>False</ProtectTitle>
+      <ProtectUserName>False</ProtectUserName>
+      <ProtectPassword>True</ProtectPassword>
+      <ProtectURL>False</ProtectURL>
+      <ProtectNotes>False</ProtectNotes>
+    </MemoryProtection>
+  </Meta>
+  <Root>
+    <Group>
+      <UUID>AQIDBAUGBwgJCgsMDQ4PEA==</UUID>
+      <Name>Root</Name>
+    </Group>
+  </Root>
+</KeePassFile>

@@ -1,0 +1,141 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The age file format. eng supplies the framework through $(Fx), the package
+    metadata, the analyzers, MinVer scoped to this group, and the pack gate, so
+    this file states only what is specific to this package.
+  -->
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The assembly is Neotales.Age and the public namespace is Neotales.Age,
+      which is what the folder says, so RootNamespace is left at its default and
+      the namespace and the folder agree without an override.
+    -->
+    <RootNamespace>Neotales.Age</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Identity">
+    <!--
+      Directory.Build.targets supplies the licence, the readme, the icon, the changelog
+      and the symbols, because those are
+      the same for every package here. Two fields cannot be shared: they are what
+      this package is, and no other package can state them. pack-check reads both
+      off the artifact.
+
+      The description says what the package does and, just as importantly, what
+      it does not do, because a consumer decides whether to install from this
+      text on nuget.org without ever reading the readme.
+    -->
+    <Description>Recipient encryption for the age v1 file format: X25519, SSH Ed25519 and SSH RSA recipients, scrypt passphrase recipients, the binary and ASCII armored containers, the age plugin protocol, and streaming encryption and decryption.
+
+It implements the published age v1 specification, and what it implements and what it does not is written down in the compatibility table beside the source, row by row, against the section of the specification each row claims.
+
+It is not a key manager, it does not prompt, it does not write the age plugin socket, and it does not implement the post-quantum recipient types as part of the v1 specification: those are documented as what they are.</Description>
+    <PackageTags>crypto age encryption age-encryption file-format x25519 ed25519 scrypt ssh armor armor-asc chacha20-poly1305 streaming post-quantum ml-kem hpke dotnet</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Each rule here asks for a change to a published name, to a name a consumer
+      sees, or to behaviour that the format deliberately has. Each is turned off
+      with its reason rather than acted on silently during a move; each is a
+      ticket, and the ticket is named where the finding is filed.
+
+        CA1707          the type and member names carry the algorithm identifier
+                       the specification writes them with, X25519AgeIdentity,
+                       SshEd25519AgeRecipient, MlKem768X25519AgeKey. A consumer
+                       searching for the stanza type finds it under that name, and
+                       renaming it to satisfy the rule would make it harder to
+                       find.
+
+        CA1710          four public types are Stream subclasses that are named
+                       for what they read rather than for what they are:
+                       AgeArmorReader, AgeArmorWriter, AgeDecryptionReaderAt and
+                       AgeEncryptionReader. Renaming them is a breaking change to
+                       a published surface, which is a decision and not a rule.
+
+        CA1721, CA1716  the stanza type and the bech32 human readable part are
+                       spelled the way the specification spells them, and
+                       Identity is spelled the way the CLI spells it, so a name
+                       read off the wire round trips.
+
+        CA1002, CA1051  the public collection and stream types are the BCL
+                       interfaces, IReadOnlyList and Stream, rather than
+                       List<T> and MemoryStream, because a caller passing a
+                       concrete collection to a parameter typed as List<T> is
+                       binding to a type the API does not promise.
+
+        CA1822          the private helpers of the plugin state machine are
+                       grouped with the members that call them rather than in a
+                       static block of their own, and one of them is a public
+                       instance property, MlKem768X25519AgeRecipient.PostQuantum,
+                       whose whole point is to be read off an instance the way it
+                       is read off TagAgeRecipient. Marking them static would
+                       reorder a thousand lines of protocol code and separate each
+                       helper from the step that uses it, for no measurable gain.
+
+        CA5350, CA5351  LegacyRsaPemDecryptor exists to read the encrypted PEM
+                       private keys that OpenSSL and ssh-keygen already wrote.
+                       Those containers are DES or Triple DES under an MD5 key
+                       derivation, and a container that cannot be read is not a
+                       container this package supports. Nothing here selects any of
+                       the three for a new operation: they are named because a
+                       key on disk already names them.
+
+        CA1001          AgePluginServer creates two StreamWriters and does not
+                       implement IDisposable, so a host that runs a state machine
+                       and keeps the server alive never disposes them. Fixing it
+                       means adding an interface to a published type, which is a
+                       change to the API rather than a cleanup; it is filed as a
+                       finding instead.
+
+        RS0026, RS0027  several overloads take optional parameters, which is how
+                       the streaming and file entry points let a caller omit the
+                       arguments that have an obvious default.
+
+      Delete the corresponding entry in the pull request that resolves it.
+    -->
+    <!-- RS0026: preserve published optional-parameter overloads for callers. -->
+    <NoWarn>$(NoWarn);CA1001;CA1002;CA1051;CA1707;CA1710;CA1716;CA1721;CA1822;CA5350;CA5351;RS0026</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Trimming and native AOT">
+    <!--
+      The package is published for trimmed and native AOT hosts, so both are
+      declared here and the analyzers run on every build. The unsafe blocks are
+      the post-quantum recipient code, which needs the platform's
+      MLKEM and ECDiffieHellman buffers by span.
+    -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsTrimmable>true</IsTrimmable>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      A project reference to this repository's cryptographic primitives.
+      HKDF, Ed25519 to X25519 conversion and Ed25519 signature generation all
+      come from there. Reimplementing any of them here would put a second
+      opinion about a primitive in a file format package, which is the opposite
+      of what this package is for.
+    -->
+    <ProjectReference Include="../../Crypto/src/Neotales.Crypto.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      The test project exercises internal parsing and lifetime behaviour that is
+      not reachable from outside the assembly, so the attribute is on the library
+      rather than the reverse: a test may see internals, a consumer may not.
+    -->
+    <InternalsVisibleTo Include="Neotales.Age.Tests" />
+  </ItemGroup>
+
+</Project>

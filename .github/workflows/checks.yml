@@ -1,0 +1,92 @@
+name: checks
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget
+  CI: 'true'
+
+jobs:
+  checks:
+    name: checks (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-24.04
+          - ubuntu-24.04-arm
+          - windows-2025
+          - windows-11-arm
+          - macos-15-intel
+          - macos-15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+        env:
+          DOTNET_INSTALL_DIR: ${{ github.workspace }}/.dotnet
+
+      - name: Restore locked dependencies
+        run: dotnet restore crypto.slnx --locked-mode
+
+      - name: Build with analyzers
+        run: dotnet build crypto.slnx -c Release --no-restore -p:RunAnalyzers=true
+
+      - name: Run offline tests
+        run: dotnet test --solution crypto.slnx -c Release --no-build --minimum-expected-tests 1
+
+      - name: Pack smoke test
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          dotnet pack crypto.slnx -c Release --no-build --no-restore --include-symbols -p:SymbolPackageFormat=snupkg -o "$RUNNER_TEMP/packages"
+          shopt -s nullglob
+          all_packages=("$RUNNER_TEMP/packages/"*.nupkg)
+          all_symbols=("$RUNNER_TEMP/packages/"*.snupkg)
+          if (( ${#all_packages[@]} != 5 || ${#all_symbols[@]} != 5 )); then
+            echo "Expected exactly 5 packages and 5 symbol packages; found ${#all_packages[@]} and ${#all_symbols[@]}" >&2
+            exit 1
+          fi
+          version=
+          for id in Neotales.Crypto Neotales.Crypto.X509 Neotales.Age Neotales.KeePass Neotales.Extensions.Configuration.KeePass; do
+            packages=("$RUNNER_TEMP/packages/$id".[0-9]*.nupkg)
+            symbols=("$RUNNER_TEMP/packages/$id".[0-9]*.snupkg)
+            if (( ${#packages[@]} != 1 || ${#symbols[@]} != 1 )); then
+              echo "Expected exactly one package and symbol package for $id; found ${#packages[@]} and ${#symbols[@]}" >&2
+              exit 1
+            fi
+            filename=${packages[0]##*/}
+            suffix=${filename#"$id".}
+            suffix=${suffix%.nupkg}
+            if [[ -z $version ]]; then
+              version=$suffix
+            fi
+            if [[ $suffix != "$version" || ${symbols[0]##*/} != "$id.$version.snupkg" ]]; then
+              echo "Package and symbol versions must match for $id" >&2
+              exit 1
+            fi
+          done

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.Crypto</RootNamespace>
+    <Description>Symmetric and authenticated encryption, key derivation, hashes, key wrapping, signatures, key agreement and post-quantum KEMs.
+
+It uses the platform cryptography where the platform provides the primitive, and implements in this repository the algorithms the platform does not ship. Every implemented algorithm is verified against its published specification and its interoperability vectors.
+
+It is not a general purpose cryptography framework, it does not take a third party cryptography dependency, and it does not choose an algorithm by type name: the caller passes an enum value or a concrete type. AES-GCM-SIV (RFC 8452) is deliberately absent until there is a dedicated POLYVAL API for it.</Description>
+    <PackageTags>crypto crypt ChaCha20 Salsa20 Blake2b Blake3 AES Argon2 scrypt bcrypt Ed25519 X25519 sntrup761 authenticated-encryption key-derivation dotnet</PackageTags>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+  </PropertyGroup>
+  <PropertyGroup Label="Analyzer exceptions">
+    <NoWarn>$(NoWarn);CA1707;CA1850;CA2208;CA5350;CA5351;RS0026;RS0027</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Neotales.Crypto.Tests" />
+  </ItemGroup>
+  <Target Name="RejectThirdPartyCryptoDependencies" BeforeTargets="CollectPackageReferences">
+    <ItemGroup>
+      <_DisallowedPackageReference Include="@(PackageReference)" Exclude="StyleCop.Analyzers;Microsoft.CodeAnalysis.NetAnalyzers;Microsoft.CodeAnalysis.PublicApiAnalyzers;Microsoft.SourceLink.GitHub;MinVer" />
+    </ItemGroup>
+    <Error
+      Condition="'@(_DisallowedPackageReference)' != ''"
+      Text="Neotales.Crypto must not reference third-party packages." />
+  </Target>
+</Project>

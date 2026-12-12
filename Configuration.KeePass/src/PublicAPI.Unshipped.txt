@@ -1,0 +1,51 @@
+#nullable enable
+
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationBuilderExtensions
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.ConfigureEntryValues.get -> System.Action<Neotales.KeePass.KeePassEntry!, System.Collections.Generic.IDictionary<string!, string?>!>?
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.ConfigureEntryValues.set -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.CredentialsFactory.get -> System.Func<Microsoft.Extensions.Configuration.IConfiguration!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Neotales.KeePass.KdbxCredentials!>>?
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.CredentialsFactory.set -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.DuplicateKeyBehavior.get -> Neotales.Extensions.Configuration.KeePass.KeePassDuplicateKeyBehavior
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.DuplicateKeyBehavior.set -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.EntryPathPrefix.get -> string?
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.EntryPathPrefix.set -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.FilePath.get -> string?
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.FilePath.set -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.IncludeUserName.get -> bool
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.IncludeUserName.set -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.KeePassConfigurationOptions() -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.OpenReadAsync.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.IO.Stream!>>?
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.OpenReadAsync.set -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.Optional.get -> bool
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.Optional.set -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.Password.get -> string?
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.Password.set -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.PasswordConfigurationKey.get -> string?
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.PasswordConfigurationKey.set -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.PasswordEnvironmentVariable.get -> string?
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.PasswordEnvironmentVariable.set -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.PathOptions.get -> Neotales.KeePass.KeePassPathOptions!
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.PathOptions.set -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.ReloadOnChange.get -> bool
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.ReloadOnChange.set -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.ReloadTokenFactory.get -> System.Func<Microsoft.Extensions.Primitives.IChangeToken!>?
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions.ReloadTokenFactory.set -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationProvider
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationProvider.Dispose() -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationProvider.KeePassConfigurationProvider(Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions! options, Microsoft.Extensions.Configuration.IConfiguration? bootstrapConfiguration = null) -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationProvider.LoadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationSource
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationSource.BootstrapConfiguration.get -> Microsoft.Extensions.Configuration.IConfiguration?
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationSource.Build(Microsoft.Extensions.Configuration.IConfigurationBuilder! builder) -> Microsoft.Extensions.Configuration.IConfigurationProvider!
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationSource.KeePassConfigurationSource(Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions! options, Microsoft.Extensions.Configuration.IConfiguration? bootstrapConfiguration = null) -> void
+Neotales.Extensions.Configuration.KeePass.KeePassConfigurationSource.Options.get -> Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions!
+Neotales.Extensions.Configuration.KeePass.KeePassDuplicateKeyBehavior
+Neotales.Extensions.Configuration.KeePass.KeePassDuplicateKeyBehavior.LastWins = 1 -> Neotales.Extensions.Configuration.KeePass.KeePassDuplicateKeyBehavior
+Neotales.Extensions.Configuration.KeePass.KeePassDuplicateKeyBehavior.Throw = 0 -> Neotales.Extensions.Configuration.KeePass.KeePassDuplicateKeyBehavior
+Neotales.Extensions.Configuration.KeePass.KeePassHostApplicationBuilderExtensions
+Neotales.Extensions.Configuration.KeePass.KeePassServiceCollectionExtensions
+override Neotales.Extensions.Configuration.KeePass.KeePassConfigurationProvider.Load() -> void
+static Neotales.Extensions.Configuration.KeePass.KeePassConfigurationBuilderExtensions.AddKeePass(this Microsoft.Extensions.Configuration.IConfigurationBuilder! builder, System.Action<Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions!>! configure) -> Microsoft.Extensions.Configuration.IConfigurationBuilder!
+static Neotales.Extensions.Configuration.KeePass.KeePassHostApplicationBuilderExtensions.AddKeePassConfiguration(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Neotales.Extensions.Configuration.KeePass.KeePassServiceCollectionExtensions.AddKeePassConfiguration(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfigurationManager! configuration, System.Action<Neotales.Extensions.Configuration.KeePass.KeePassConfigurationOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

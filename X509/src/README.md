@@ -1,0 +1,96 @@
+# Neotales.Crypto.X509
+
+## What it does
+
+Certificate request building, self signed and chained certificate generation,
+and the Ed25519 signature generator the platform does not provide.
+
+It is a builder over `System.Security.Cryptography.X509Certificates`, not a
+replacement for it: parsing, storage and validation stay on the platform types.
+It is not a certificate authority, it does not manage trust stores, and it does
+not implement an algorithm the platform already has.
+
+## Install
+
+```bash
+dotnet add package Neotales.Crypto.X509
+```
+
+The package targets `net11.0` and is published for trimmed and native AOT hosts.
+
+## Usage
+
+A self signed certificate:
+
+```csharp
+using Neotales.Crypto.X509;
+
+using var builder = new CertificateRequestBuilder()
+    .WithSubject("CN=localhost")
+    .WithDnsNames("localhost")
+    .WithRsa(2048)
+    .WithDateRange(DateTimeOffset.UtcNow, DateTimeOffset.UtcNow.AddDays(30))
+    .WithKeyUsage(X509KeyUsageFlags.DigitalSignature | X509KeyUsageFlags.KeyEncipherment);
+
+using X509Certificate2 certificate = builder.BuildCertificate();
+```
+
+A chain, where the second certificate is signed by the first:
+
+```csharp
+using Neotales.Crypto.X509;
+
+using var root = new CertificateRequestBuilder()
+    .WithSubject("CN=Local Root")
+    .AsCertificateAuthority()
+    .WithRsa(3072)
+    .WithDateRange(now, now.AddYears(5));
+
+using X509Certificate2 rootCertificate = root.BuildCertificate();
+
+using var leaf = new CertificateRequestBuilder()
+    .WithSubject("CN=localhost")
+    .WithDnsNames("localhost")
+    .WithRsa(2048)
+    .WithIssuer(rootCertificate)
+    .WithDateRange(now, now.AddDays(30));
+
+using X509Certificate2 leafCertificate = leaf.BuildCertificate();
+```
+
+Every `With` member returns the interface, so a certificate is described in one
+expression. The builder owns the key, so it is disposable, and the private key
+stays with the builder rather than travelling on the returned certificate.
+
+## Compatibility
+
+The table is [here](../docs/compatibility.md). It names the RFC 5280 extension
+behind each row and the test that proves it.
+
+## Security and compatibility policy
+
+The package builds on the platform's X.509 and cryptographic APIs and does not
+take a dependency on a third-party cryptography library. Public APIs are safe
+for trimming and native AOT: they do not use reflection, dynamic loading,
+runtime code generation, or type-name algorithm selection.
+
+Callers own the certificates and keys they import unless an API explicitly
+states otherwise. The builder APIs state their ownership and disposal. New
+certificate issuance defaults to current, standards-compliant algorithms;
+legacy algorithms are restricted to clearly documented compatibility scenarios.
+
+Security fixes may reject malformed or unsafe certificate input in a servicing
+release. Behavior changes that alter valid certificate output require a
+documented migration path and a major version when semantic-versioning policy
+requires it.
+
+## Verifying it locally
+
+```bash
+dotnet build X509/src/Neotales.Crypto.X509.csproj -c Release
+dotnet test --project X509/test/Neotales.Crypto.X509.Tests.csproj -c Release
+```
+
+## License
+
+MIT.

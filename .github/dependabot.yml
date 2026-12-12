@@ -1,0 +1,34 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directories:
+      - /Age/src
+      - /Age/test
+      - /Configuration.KeePass/src
+      - /Configuration.KeePass/test
+      - /Crypto/src
+      - /Crypto/test
+      - /Keepass/src
+      - /Keepass/test
+      - /X509/src
+      - /X509/test
+    schedule:
+      interval: weekly
+      day: monday
+      time: "03:38"
+      timezone: "Etc/UTC"
+    groups:
+      nuget:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "chore(deps)"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "03:38"
+      timezone: "Etc/UTC"
+    commit-message:
+      prefix: "chore(deps)"

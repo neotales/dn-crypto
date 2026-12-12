@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<KeePassFile>
+  <Meta>
+    <Generator>Neotales.KeePass fixture</Generator>
+    <CustomData><Item><Key>Fixture</Key><Value>True</Value></Item></CustomData>
+  </Meta>
+  <Root>
+    <Group>
+      <UUID>AQIDBAUGBwgJCgsMDQ4PEA==</UUID>
+      <Name>Root</Name>
+      <Notes>Fixture group</Notes>
+      <IconID>48</IconID>
+      <Times>
+        <LastModificationTime>2026-01-01T00:00:00Z</LastModificationTime>
+        <CreationTime>2026-01-01T00:00:00Z</CreationTime>
+        <LastAccessTime>2026-01-01T00:00:00Z</LastAccessTime>
+        <ExpiryTime>2026-01-01T00:00:00Z</ExpiryTime>
+        <Expires>False</Expires>
+        <UsageCount>0</UsageCount>
+        <LocationChanged>2026-01-01T00:00:00Z</LocationChanged>
+      </Times>
+      <EnableAutoType>null</EnableAutoType>
+      <EnableSearching>null</EnableSearching>
+      <Entry>
+        <UUID>EBESExQVFhcYGRobHB0eHw==</UUID>
+        <IconID>0</IconID>
+        <Tags>fixture;history</Tags>
+        <String><Key>Title</Key><Value>Example</Value></String>
+        <String><Key>UserName</Key><Value>alice</Value></String>
+        <String><Key>Password</Key><Value ProtectInMemory="True">secret</Value></String>
+        <String><Key>Custom</Key><Value>value</Value></String>
+        <AutoType>
+          <Enabled>True</Enabled>
+          <DataTransferObfuscation>0</DataTransferObfuscation>
+          <Association><Window>Example</Window><KeystrokeSequence>{USERNAME}{TAB}{PASSWORD}</KeystrokeSequence></Association>
+        </AutoType>
+        <History>
+          <Entry>
+            <UUID>EBESExQVFhcYGRobHB0eHw==</UUID>
+            <String><Key>Title</Key><Value>Old title</Value></String>
+          </Entry>
+        </History>
+      </Entry>
+    </Group>
+    <DeletedObjects>
+      <DeletedObject><UUID>ICEiIyQlJicoKSorLC0uLw==</UUID><DeletionTime>2026-01-01T00:00:00Z</DeletionTime></DeletedObject>
+    </DeletedObjects>
+  </Root>
+</KeePassFile>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1707;CA1850;CA1859;CA1861;CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/Neotales.Crypto.csproj" />
+    <ProjectReference Include="../../X509/src/Neotales.Crypto.X509.csproj" />
+    <Content Include="PublicAPI.Crypto.Shipped.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="PublicAPI.Crypto.X509.Shipped.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

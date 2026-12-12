@@ -1,0 +1,12 @@
+<Solution>
+  <Project Path="Age/src/Neotales.Age.csproj" />
+  <Project Path="Age/test/Neotales.Age.Tests.csproj" />
+  <Project Path="Configuration.KeePass/src/Neotales.Extensions.Configuration.KeePass.csproj" />
+  <Project Path="Configuration.KeePass/test/Neotales.Extensions.Configuration.KeePass.Tests.csproj" />
+  <Project Path="Crypto/src/Neotales.Crypto.csproj" />
+  <Project Path="Crypto/test/Neotales.Crypto.Tests.csproj" />
+  <Project Path="Keepass/src/Neotales.KeePass.csproj" />
+  <Project Path="Keepass/test/Neotales.KeePass.Tests.csproj" />
+  <Project Path="X509/src/Neotales.Crypto.X509.csproj" />
+  <Project Path="X509/test/Neotales.Crypto.X509.Tests.csproj" />
+</Solution>

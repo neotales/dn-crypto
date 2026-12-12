@@ -1,0 +1,80 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    An IConfiguration source backed by a KeePass database. Ported from
+    lib/keepass/Configuration.KeePass in the source tree.
+  -->
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.Extensions.Configuration.KeePass</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Identity">
+    <!--
+      No RepositoryUrl is set here, and nothing supplies one. It used to be
+      defaulted from a literal naming this repository's private forge, which
+      reached every published package. A project url returns when there is a
+      public home for these packages; it does not return by naming a private
+      host in an artifact.
+    -->
+    <Description>A Microsoft.Extensions.Configuration configuration source that binds an IConfiguration section to entries in a KeePass KDBX database.
+
+Use it to read secrets a deployment needs at start-up out of the same vault everything else uses, instead of environment variables and secret files that drift from it.
+
+It binds configuration and nothing else: it does not write to a database, it does not refresh a changed vault while the process runs, and it does not resolve a change token for a file whose contents moved. What it binds and what it does not is stated row by row in docs/compatibility.md.</Description>
+    <PackageTags>crypto kee pass kdbx configuration configurationprovider secrets vault password-manager dotnet extensions</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Three rules, each turned off with what it is actually complaining about.
+
+        CA1812          KeePassConfigurationOptions is never instantiated
+                        outside the builder, which the runtime cannot see because
+                        the instantiation is in a public method of this assembly
+                        and in a consumer's lambda. It is a plain public options
+                        type, and a consumer that builds one by hand is supported.
+
+        CA2007          this project does not configure a synchronization context,
+                        so ConfigureAwait needs no argument here. The rule asks for
+                        one anyway on every await in a library; writing
+                        ConfigureAwait(false) on an await in a method that is
+                        called from a UI thread would not help, and the callers of
+                        a configuration provider are not a UI.
+
+        CA2000          three sites open a stream, a timer or a watcher and hand
+                        it to a field or a local the compiler cannot see is
+                        disposed. The provider disposes all three in its own
+                        Dispose, which the configuration system does not call, so
+                        the honest fix is a host that disposes its configuration;
+                        making the local safe instead would leak a file handle on
+                        exactly the path where the provider is never disposed.
+                        Recorded as a finding.
+
+      Delete the corresponding entry in the pull request that resolves it.
+    -->
+    <NoWarn>$(NoWarn);CA1812;CA2000;CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      One reference, and it is the implementation package rather than the
+      abstractions: ConfigurationProvider, the base class this provider derives
+      from, is not in the abstractions assembly. IConfiguration,
+      IConfigurationBuilder, IConfigurationSource, IConfigurationManager and
+      IHostApplicationBuilder are all in the shared framework, so referencing
+      their assemblies is a NU1510 and this project does not.
+    -->
+    <PackageReference Include="Microsoft.Extensions.Configuration" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../Keepass/src/Neotales.KeePass.csproj" />
+  </ItemGroup>
+
+</Project>

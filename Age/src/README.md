@@ -1,0 +1,127 @@
+# Neotales.Age
+
+Recipient encryption for the [age v1 file format](https://age-encryption.org/v1):
+X25519, SSH Ed25519 and SSH RSA recipients, scrypt passphrase recipients, the
+binary and ASCII armored containers, the age plugin protocol, and streaming
+encryption and decryption.
+
+## What it does
+
+- **X25519**, the native age recipient, over `age1…` public keys and
+  `AGE-SECRET-KEY-1…` private keys.
+- **SSH Ed25519 and SSH RSA**, through the `ssh-ed25519` and `ssh-rsa`
+  recipient stanzas the specification defines for SSH keys, read from an
+  `authorized_keys` line or from an OpenSSH private key.
+- **Passphrase**, through the `scrypt` stanza, with the work factor bounded on
+  the way in and on the way out.
+- **Post-quantum recipients** — the X-Wing hybrid of ML-KEM-768 and X25519,
+  and the tagged hybrids of P-256 and of ML-KEM-768 with P-256. These are age
+  roadmap extensions, not part of v1, and the compatibility table says so.
+- **The age plugin protocol**, as a client and as a server, for a recipient or
+  an identity that lives in another process.
+- **Both containers**: the binary form, and `-----BEGIN AGE ENCRYPTED FILE-----`
+  armor, detected on read.
+- **Streaming**, as an incremental writer and reader, a random-access reader
+  over a seekable input, and the whole-file overloads.
+
+## What it does not do
+
+- It does not manage keys. It parses and uses them; it does not generate,
+  store, rotate or revoke them.
+- It does not prompt. A caller that needs a passphrase or a PIN supplies a
+  callback, and a plugin asks the age client through the protocol.
+- It does not write the plugin socket. A host that wants one wraps
+  `AgePluginServer` in its own `Main`, which is a few lines and no policy.
+- It does not implement the age v1 `plugin` recipient against a *named* plugin
+  executable unless the host supplies the directory it is in, because
+  `age-plugin-<name>` on the `PATH` is the client process's decision.
+
+## Install
+
+```
+dotnet add package Neotales.Age
+```
+
+## Quick start
+
+```csharp
+using Neotales.Age;
+
+var key = AgeKey.Create();
+using var input = File.OpenRead("plain.txt");
+using var encrypted = File.Create("plain.txt.age");
+AgeFile.Encrypt(input, encrypted, [AgeRecipient.FromPublicKey(key.PublicKey)]);
+
+using var cipher = File.OpenRead("plain.txt.age");
+using var output = File.Create("plain.txt.out");
+AgeFile.Decrypt(cipher, output, [AgeIdentity.FromPrivateKey(key.PrivateKey)]);
+```
+
+A passphrase, and armor:
+
+```csharp
+var recipient = AgeRecipient.FromPassphrase("correct horse battery staple");
+using var input = File.OpenRead("plain.txt");
+using var encrypted = File.Create("plain.txt.age");
+AgeFile.Encrypt(input, encrypted, [recipient], armored: true);
+
+using var cipher = File.OpenRead("plain.txt.age");
+using var output = File.Create("plain.txt.out");
+AgeFile.Decrypt(
+    cipher,
+    output,
+    [AgeIdentity.FromPassphrase("correct horse battery staple", maxWorkFactor: 20)]);
+```
+
+An SSH public key from an `authorized_keys` line:
+
+```csharp
+var recipient = AgeRecipient.FromSshPublicKey(
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... user@host");
+```
+
+## Bounds
+
+Every read is bounded, and the bounds are the caller's to set:
+
+| Bound | Default | What it stops |
+| --- | --- | --- |
+| `MaxHeaderBytes` | 2 MiB | a header that never terminates |
+| `MaxStanzas` | 1024 | a header of nothing but stanzas |
+| `MaxStanzaArguments` | 128 | one stanza carrying the whole file |
+| `MaxStanzaBodyBytes` | 2 MiB | one stanza wrapping an unbounded key |
+| `MaxPayloadBytes` | `int.MaxValue` | a payload larger than the caller intends to accept |
+
+```csharp
+AgeFile.Decrypt(input, output, identities, new AgeReadOptions { MaxPayloadBytes = 64 * 1024 * 1024 });
+```
+
+The scrypt work factor in a header is attacker controlled, so
+`AgeIdentity.FromPassphrase` takes a ceiling and applies it *before* the
+derivation runs. The default ceiling is 22, which is `log2(N)`; a file written
+with a higher factor is refused rather than followed.
+
+## Compatibility
+
+The age format is a published specification. The original repository's
+compatibility table is not included in this extraction; interoperability tests
+may skip when their local reference tools are unavailable.
+
+## Support policy
+
+Security issues go to the repository's security contact, not to a public
+issue. The age format is stable: the stanza types in the v1 specification will
+not be removed.
+
+`Neotales.Age` follows this repository's versioning: a breaking change to the
+public surface is a major version, and every change is in `CHANGELOG.md`.
+
+## Attribution
+
+The age v1 format is specified by the age project and by the C2SP
+`age-encryption.org/v1` document. The OpenSSH private key container, the SSH
+wire key format and the encrypted PEM RSA container are OpenSSL and OpenSSH
+formats, read here and not reimplemented.
+
+Vector provenance for every fixed value in the test project is in
+[`test/TEST-VECTORS.md`](../test/TEST-VECTORS.md).

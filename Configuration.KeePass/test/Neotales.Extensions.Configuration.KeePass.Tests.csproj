@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.Extensions.Configuration.KeePass.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      The same exceptions the other test projects in this repository carry, for
+      the same reasons.
+
+        CS1591          documentation generation is switched on so IDE0005 reports
+                        an unnecessary using, and switching it on is what turns
+                        CS1591 on for every test method. A test method's name is
+                        its documentation, and a comment that restates
+                        The_report_is_null_until_a_script_publishes_one adds
+                        nothing a reader does not already have. This project is
+                        never packed, so there is no public surface here for a
+                        consumer to read.
+
+        CA1707          the underscores in a test method name;
+                        Method_Scenario_Expectation is what makes a failure readable.
+        IDE0005         reported on build only when GenerateDocumentationFile is on,
+                        and a test assembly ships no XML documentation.
+        IDE0130         a test namespace mirrors the namespace under test, not the
+                        folder it sits in, so a failing test names its subject.
+        CA1707, CA1861  a test builds a fresh secret on every call, which is the
+                        point of the test rather than a cost.
+        CA1852, CA1862  a test class stays open and a local stays mutable so that
+                        a failure points at the line that caused it.
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1707;CA1852;CA1861;CA1862;CS1591;IDE0005;IDE0130</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../src/Neotales.Extensions.Configuration.KeePass.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+</Project>

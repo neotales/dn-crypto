@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The test project for the age group. Directory.Build.targets supplies the xunit v3
+    packages, the Microsoft.Testing.Platform runner, the global using, and the
+    guarantee that this project is never packed, so a test dependency can never
+    reach a consumer.
+
+    This file states the framework through $(Fx), like every other project in the
+    repository, and the things that are true of a test project rather than of a
+    library.
+  -->
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions, with the reason for each">
+    <!--
+      Four rules do not apply to a test project. None of them turns off a
+      documentation requirement for a shipped surface; they are naming and
+      documentation rules whose premise is a reader who cannot see the
+      implementation, and a test class has no such reader.
+
+      CS1591: documentation generation is switched on so IDE0005 reports an
+      unnecessary using, and switching it on is what turns CS1591 on for every
+      test method. A test method's name is its documentation, and a comment that
+      restates Encrypt_And_Decrypt_RoundTrip adds nothing a reader does not
+      already have. The test project is never packed, so there is no public
+      surface here for a consumer to read.
+
+      CA1707: xunit's convention is a test method name written as a sentence, with
+      underscores. Renaming them to PascalCase satisfies the rule and makes the
+      test output harder to read, which is the one thing a test name is for.
+
+      CA1861, CA1859: the analyzer would rewrite a test argument or a fixture into
+      an array or a static readonly field. The literal is what makes the test
+      readable in a stack trace, and a test is read there.
+
+      CA1850: several tests drive the instance path of a reader or a stream type
+      whose static member is the wrapper over it. Calling the static member
+      instead would test the wrapper and not the thing under test.
+
+      If this ever stops being true, the fix is to document the members and rename
+      them, not to widen these four.
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1707;CA1850;CA1859;CA1861;CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      The library this group owns. The cryptographic primitives are reached
+      through it, and also referenced directly because PublicApiSurfaceTests
+      loads both assemblies and asserts each against its own checked in baseline.
+    -->
+    <ProjectReference Include="../src/Neotales.Age.csproj" />
+    <ProjectReference Include="../../Crypto/src/Neotales.Crypto.csproj" />
+  </ItemGroup>
+</Project>

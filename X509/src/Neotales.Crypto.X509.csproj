@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.Crypto.X509</RootNamespace>
+    <Description>Certificate request building, self signed and chained certificate generation, and the Ed25519 signature generator that the platform does not provide.
+
+It is a builder over System.Security.Cryptography.X509Certificates, not a replacement for it: parsing, storage and validation stay on the platform types.
+
+It is not a certificate authority, it does not manage trust stores, and it does not implement an algorithm the platform already has.</Description>
+    <PackageTags>crypto x509 certificate tls pkcs dotnet</PackageTags>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <!-- RS0026: preserve published optional-parameter overloads for callers. -->
+    <NoWarn>$(NoWarn);CA1707;CA1859;RS0026</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Crypto/src/Neotales.Crypto.csproj" />
+    <InternalsVisibleTo Include="Neotales.Crypto.X509.Tests" />
+  </ItemGroup>
+  <Target Name="RejectThirdPartyCryptoDependencies" BeforeTargets="CollectPackageReferences">
+    <ItemGroup>
+      <_DisallowedPackageReference Include="@(PackageReference)" Exclude="StyleCop.Analyzers;Microsoft.CodeAnalysis.NetAnalyzers;Microsoft.CodeAnalysis.PublicApiAnalyzers;Microsoft.SourceLink.GitHub;MinVer" />
+    </ItemGroup>
+    <Error
+      Condition="'@(_DisallowedPackageReference)' != ''"
+      Text="Neotales.Crypto.X509 must not reference third-party packages." />
+  </Target>
+</Project>

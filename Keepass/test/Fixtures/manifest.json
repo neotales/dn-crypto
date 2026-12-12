@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "schemas": [
+    {
+      "id": "kdbx-4.1-xml",
+      "path": "schema/KDBX_XML.xsd",
+      "source": "https://keepass.info/help/download/KDBX_XML.xsd",
+      "sha256": "be59310463b6388e7253c26a65d7c7ea8742f6419062dbc3fea4f530ad0790e5"
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "xml-minimal",
+      "path": "xml/minimal.xml",
+      "kind": "xml",
+      "source": "Neotales canonical fixture",
+      "license": "MIT",
+      "features": ["meta", "root-group"]
+    },
+    {
+      "id": "xml-entry-history",
+      "path": "xml/entry-history.xml",
+      "kind": "xml",
+      "source": "Neotales canonical fixture",
+      "license": "MIT",
+      "features": ["custom-fields", "auto-type", "history", "deleted-objects"]
+    },
+    {
+      "id": "keepassxc-minimal-kdbx4",
+      "path": "kdbx/keepassxc-minimal.kdbx.base64",
+      "kind": "kdbx-base64",
+      "source": "Generated with KeePassXC CLI 2.7.12",
+      "license": "MIT",
+      "password": "fixture-password",
+      "kdbxVersion": "3.1",
+      "cipher": "AES-256-CBC",
+      "kdf": "AES-KDF",
+      "compression": "GZip",
+      "sha256": "4c1ae3d890a68878e29b4367b93420193a6ea2320a4d0599ad0c8452c5c49153",
+      "features": ["external-client", "empty-root"]
+    },
+    {
+      "id": "keepass-rs-kdbx4-aes-kdf",
+      "path": "kdbx/keepass-rs-kdbx4-aes-kdf.kdbx",
+      "kind": "kdbx",
+      "source": "https://raw.githubusercontent.com/sseemayer/keepass-rs/5fb4f30bbe1403b0bc4218d91dab3bc90216615d/tests/resources/test_db_kdbx4_with_password_aes.kdbx",
+      "sourceCommit": "5fb4f30bbe1403b0bc4218d91dab3bc90216615d",
+      "license": "MIT; see kdbx/keepass-rs-LICENSE",
+      "password": "demopass",
+      "kdbxVersion": "4.1",
+      "cipher": "AES-256-CBC",
+      "kdf": "AES-KDF",
+      "sha256": "9e54a163185cc03e27fe1a5003d3c638195cf962dba0b67e0f0e28af3296833e",
+      "features": ["external-client", "kdbx-4", "aes-kdf"]
+    },
+    {
+      "id": "keepass-rs-kdbx4-argon2d",
+      "path": "kdbx/keepass-rs-kdbx4-argon2d.kdbx",
+      "kind": "kdbx",
+      "source": "https://raw.githubusercontent.com/sseemayer/keepass-rs/5fb4f30bbe1403b0bc4218d91dab3bc90216615d/tests/resources/test_db_kdbx4_with_password_argon2.kdbx",
+      "sourceCommit": "5fb4f30bbe1403b0bc4218d91dab3bc90216615d",
+      "license": "MIT; see kdbx/keepass-rs-LICENSE",
+      "password": "demopass",
+      "kdbxVersion": "4.0",
+      "cipher": "AES-256-CBC",
+      "kdf": "Argon2d",
+      "sha256": "4c8c11173f1f5894d6ba606e2f58da07b50a66d79486bac2daa1f23b7e3ca3cf",
+      "features": ["external-client", "kdbx-4", "argon2d"]
+    },
+    {
+      "id": "keepass-rs-kdbx4-argon2id",
+      "path": "kdbx/keepass-rs-kdbx4-argon2id.kdbx",
+      "kind": "kdbx",
+      "source": "https://raw.githubusercontent.com/sseemayer/keepass-rs/5fb4f30bbe1403b0bc4218d91dab3bc90216615d/tests/resources/test_db_kdbx4_with_password_argon2id.kdbx",
+      "sourceCommit": "5fb4f30bbe1403b0bc4218d91dab3bc90216615d",
+      "license": "MIT; see kdbx/keepass-rs-LICENSE",
+      "password": "demopass",
+      "kdbxVersion": "4.0",
+      "cipher": "AES-256-CBC",
+      "kdf": "Argon2id",
+      "sha256": "1b40d7ac45bcba6051cd7380b2eace7de5e55be400b84e76123f6d36bc69fdb8",
+      "features": ["external-client", "kdbx-4", "argon2id"]
+    },
+    {
+      "id": "keepass-rs-kdbx4-argon2d-chacha20",
+      "path": "kdbx/keepass-rs-kdbx4-argon2d-chacha20.kdbx",
+      "kind": "kdbx",
+      "source": "https://raw.githubusercontent.com/sseemayer/keepass-rs/5fb4f30bbe1403b0bc4218d91dab3bc90216615d/tests/resources/test_db_kdbx4_with_password_argon2_chacha20.kdbx",
+      "sourceCommit": "5fb4f30bbe1403b0bc4218d91dab3bc90216615d",
+      "license": "MIT; see kdbx/keepass-rs-LICENSE",
+      "password": "demopass",
+      "kdbxVersion": "4.0",
+      "cipher": "ChaCha20",
+      "kdf": "Argon2d",
+      "sha256": "ba445a2db3d363358f7d3cf336d2a2e446c7a4140d4515398a44245caee6a94f",
+      "features": ["external-client", "kdbx-4", "argon2d", "outer-chacha20"]
+    }
+  ]
+}

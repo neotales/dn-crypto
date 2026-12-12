@@ -1,0 +1,565 @@
+#nullable enable
+
+Neotales.KeePass.IKdbxCredentialProvider
+Neotales.KeePass.IKdbxCredentialProvider.GetKeyComponentAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<byte[]!>
+Neotales.KeePass.IKdbxInnerStream
+Neotales.KeePass.IKdbxInnerStream.Transform(System.Span<byte> data) -> void
+Neotales.KeePass.KdbxAes
+Neotales.KeePass.KdbxArgon2
+Neotales.KeePass.KdbxArgon2Options
+Neotales.KeePass.KdbxArgon2Options.Iterations.get -> int
+Neotales.KeePass.KdbxArgon2Options.Iterations.init -> void
+Neotales.KeePass.KdbxArgon2Options.KdbxArgon2Options() -> void
+Neotales.KeePass.KdbxArgon2Options.MemoryKiB.get -> int
+Neotales.KeePass.KdbxArgon2Options.MemoryKiB.init -> void
+Neotales.KeePass.KdbxArgon2Options.Parallelism.get -> int
+Neotales.KeePass.KdbxArgon2Options.Parallelism.init -> void
+Neotales.KeePass.KdbxArgon2Options.Variant.get -> Neotales.KeePass.KdbxArgon2Variant
+Neotales.KeePass.KdbxArgon2Options.Variant.init -> void
+Neotales.KeePass.KdbxArgon2Options.Version.get -> uint
+Neotales.KeePass.KdbxArgon2Options.Version.init -> void
+Neotales.KeePass.KdbxArgon2Variant
+Neotales.KeePass.KdbxArgon2Variant.Argon2d = 0 -> Neotales.KeePass.KdbxArgon2Variant
+Neotales.KeePass.KdbxArgon2Variant.Argon2id = 1 -> Neotales.KeePass.KdbxArgon2Variant
+Neotales.KeePass.KdbxBoolean
+Neotales.KeePass.KdbxChaCha20
+Neotales.KeePass.KdbxChaCha20.Dispose() -> void
+Neotales.KeePass.KdbxChaCha20.KdbxChaCha20(System.ReadOnlySpan<byte> protectedStreamKey) -> void
+Neotales.KeePass.KdbxChaCha20.Transform(System.Span<byte> data) -> void
+Neotales.KeePass.KdbxColor
+Neotales.KeePass.KdbxColor.Blue.get -> byte
+Neotales.KeePass.KdbxColor.Equals(Neotales.KeePass.KdbxColor other) -> bool
+Neotales.KeePass.KdbxColor.Green.get -> byte
+Neotales.KeePass.KdbxColor.IsEmpty.get -> bool
+Neotales.KeePass.KdbxColor.KdbxColor() -> void
+Neotales.KeePass.KdbxColor.Red.get -> byte
+Neotales.KeePass.KdbxCompositeKey
+Neotales.KeePass.KdbxCompression
+Neotales.KeePass.KdbxCompression.GZip = 1 -> Neotales.KeePass.KdbxCompression
+Neotales.KeePass.KdbxCompression.None = 0 -> Neotales.KeePass.KdbxCompression
+Neotales.KeePass.KdbxCredentials
+Neotales.KeePass.KdbxCredentials.CreateCompositeKeyAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<byte[]!>
+Neotales.KeePass.KdbxCredentials.Dispose() -> void
+Neotales.KeePass.KdbxCredentials.KdbxCredentials(Neotales.KeePass.KdbxPasswordCredential? password, params Neotales.KeePass.IKdbxCredentialProvider![]! providers) -> void
+Neotales.KeePass.KdbxFailureKind
+Neotales.KeePass.KdbxFailureKind.Malformed = 0 -> Neotales.KeePass.KdbxFailureKind
+Neotales.KeePass.KdbxFailureKind.ResourceLimit = 2 -> Neotales.KeePass.KdbxFailureKind
+Neotales.KeePass.KdbxFailureKind.Unsupported = 1 -> Neotales.KeePass.KdbxFailureKind
+Neotales.KeePass.KdbxFile
+Neotales.KeePass.KdbxFormatException
+Neotales.KeePass.KdbxFormatException.KdbxFormatException(Neotales.KeePass.KdbxFailureKind kind, string! message) -> void
+Neotales.KeePass.KdbxFormatException.Kind.get -> Neotales.KeePass.KdbxFailureKind
+Neotales.KeePass.KdbxHashedBlocks
+Neotales.KeePass.KdbxHmacBlocks
+Neotales.KeePass.KdbxInnerHeader
+Neotales.KeePass.KdbxInnerHeader.BinaryPool.get -> Neotales.KeePass.KeePassBinaryPool!
+Neotales.KeePass.KdbxInnerHeader.Dispose() -> void
+Neotales.KeePass.KdbxInnerHeader.KdbxInnerHeader(Neotales.KeePass.KdbxInnerRandomStreamId randomStreamId, System.ReadOnlySpan<byte> randomStreamKey) -> void
+Neotales.KeePass.KdbxInnerHeader.RandomStreamId.get -> Neotales.KeePass.KdbxInnerRandomStreamId
+Neotales.KeePass.KdbxInnerHeader.RandomStreamKey.get -> System.ReadOnlyMemory<byte>
+Neotales.KeePass.KdbxInnerHeader.Write() -> byte[]!
+Neotales.KeePass.KdbxInnerRandomStreamId
+Neotales.KeePass.KdbxInnerRandomStreamId.ChaCha20 = 3 -> Neotales.KeePass.KdbxInnerRandomStreamId
+Neotales.KeePass.KdbxInnerRandomStreamId.Salsa20 = 2 -> Neotales.KeePass.KdbxInnerRandomStreamId
+Neotales.KeePass.KdbxInnerStream
+Neotales.KeePass.KdbxKdf
+Neotales.KeePass.KdbxKdf.Aes = 0 -> Neotales.KeePass.KdbxKdf
+Neotales.KeePass.KdbxKdf.Argon2 = 1 -> Neotales.KeePass.KdbxKdf
+Neotales.KeePass.KdbxKeyFileCredential
+Neotales.KeePass.KdbxKeyFileCredential.Dispose() -> void
+Neotales.KeePass.KdbxKeyFileCredential.GetKeyComponentAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<byte[]!>
+Neotales.KeePass.KdbxOuterCipher
+Neotales.KeePass.KdbxOuterCipher.Aes = 0 -> Neotales.KeePass.KdbxOuterCipher
+Neotales.KeePass.KdbxOuterCipher.ChaCha20 = 1 -> Neotales.KeePass.KdbxOuterCipher
+Neotales.KeePass.KdbxOuterHeader
+Neotales.KeePass.KdbxOuterHeader.CipherId.get -> byte[]!
+Neotales.KeePass.KdbxOuterHeader.CipherId.init -> void
+Neotales.KeePass.KdbxOuterHeader.CompressionFlags.get -> uint
+Neotales.KeePass.KdbxOuterHeader.CompressionFlags.init -> void
+Neotales.KeePass.KdbxOuterHeader.EncryptionIv.get -> byte[]!
+Neotales.KeePass.KdbxOuterHeader.EncryptionIv.init -> void
+Neotales.KeePass.KdbxOuterHeader.InnerRandomStreamId.get -> uint?
+Neotales.KeePass.KdbxOuterHeader.InnerRandomStreamId.init -> void
+Neotales.KeePass.KdbxOuterHeader.IsHashedBlockFormat.get -> bool
+Neotales.KeePass.KdbxOuterHeader.KdbxOuterHeader() -> void
+Neotales.KeePass.KdbxOuterHeader.KdfParameters.get -> byte[]!
+Neotales.KeePass.KdbxOuterHeader.KdfParameters.init -> void
+Neotales.KeePass.KdbxOuterHeader.MasterSeed.get -> byte[]!
+Neotales.KeePass.KdbxOuterHeader.MasterSeed.init -> void
+Neotales.KeePass.KdbxOuterHeader.ProtectedStreamKey.get -> byte[]?
+Neotales.KeePass.KdbxOuterHeader.ProtectedStreamKey.init -> void
+Neotales.KeePass.KdbxOuterHeader.PublicCustomData.get -> byte[]?
+Neotales.KeePass.KdbxOuterHeader.PublicCustomData.init -> void
+Neotales.KeePass.KdbxOuterHeader.RawBytes.get -> byte[]!
+Neotales.KeePass.KdbxOuterHeader.RawBytes.init -> void
+Neotales.KeePass.KdbxOuterHeader.StreamStartBytes.get -> byte[]?
+Neotales.KeePass.KdbxOuterHeader.StreamStartBytes.init -> void
+Neotales.KeePass.KdbxOuterHeader.TransformRounds.get -> ulong
+Neotales.KeePass.KdbxOuterHeader.TransformRounds.init -> void
+Neotales.KeePass.KdbxOuterHeader.TransformSeed.get -> byte[]?
+Neotales.KeePass.KdbxOuterHeader.TransformSeed.init -> void
+Neotales.KeePass.KdbxOuterHeader.Version.get -> uint
+Neotales.KeePass.KdbxPasswordCredential
+Neotales.KeePass.KdbxPasswordCredential.Dispose() -> void
+Neotales.KeePass.KdbxPasswordCredential.GetKeyComponent() -> byte[]!
+Neotales.KeePass.KdbxPasswordCredential.KdbxPasswordCredential(System.ReadOnlySpan<char> password) -> void
+Neotales.KeePass.KdbxReadOptions
+Neotales.KeePass.KdbxReadOptions.KdbxReadOptions() -> void
+Neotales.KeePass.KdbxReadOptions.MaxArgon2Iterations.get -> ulong
+Neotales.KeePass.KdbxReadOptions.MaxArgon2Iterations.init -> void
+Neotales.KeePass.KdbxReadOptions.MaxAttachmentBytes.get -> int
+Neotales.KeePass.KdbxReadOptions.MaxAttachmentBytes.init -> void
+Neotales.KeePass.KdbxReadOptions.MaxBlockBytes.get -> int
+Neotales.KeePass.KdbxReadOptions.MaxBlockBytes.init -> void
+Neotales.KeePass.KdbxReadOptions.MaxDecompressedBytes.get -> int
+Neotales.KeePass.KdbxReadOptions.MaxDecompressedBytes.init -> void
+Neotales.KeePass.KdbxReadOptions.MaxHeaderBytes.get -> int
+Neotales.KeePass.KdbxReadOptions.MaxHeaderBytes.init -> void
+Neotales.KeePass.KdbxReadOptions.MaxInputBytes.get -> int
+Neotales.KeePass.KdbxReadOptions.MaxInputBytes.init -> void
+Neotales.KeePass.KdbxReadOptions.MaxKdfRounds.get -> ulong
+Neotales.KeePass.KdbxReadOptions.MaxKdfRounds.init -> void
+Neotales.KeePass.KdbxReadOptions.MaxTotalBinaryBytes.get -> int
+Neotales.KeePass.KdbxReadOptions.MaxTotalBinaryBytes.init -> void
+Neotales.KeePass.KdbxReadOptions.MaxXmlBytes.get -> int
+Neotales.KeePass.KdbxReadOptions.MaxXmlBytes.init -> void
+Neotales.KeePass.KdbxSalsa20
+Neotales.KeePass.KdbxSalsa20.Dispose() -> void
+Neotales.KeePass.KdbxSalsa20.KdbxSalsa20(System.ReadOnlySpan<byte> protectedStreamKey) -> void
+Neotales.KeePass.KdbxSalsa20.Transform(System.Span<byte> data) -> void
+Neotales.KeePass.KdbxTags
+Neotales.KeePass.KdbxTimestamp
+Neotales.KeePass.KdbxUuid
+Neotales.KeePass.KdbxUuid.Equals(Neotales.KeePass.KdbxUuid other) -> bool
+Neotales.KeePass.KdbxUuid.KdbxUuid() -> void
+Neotales.KeePass.KdbxUuid.ToBase64String() -> string!
+Neotales.KeePass.KdbxUuid.TryWriteBytes(System.Span<byte> destination) -> bool
+Neotales.KeePass.KdbxVariantDictionary
+Neotales.KeePass.KdbxVariantDictionary.KdbxVariantDictionary() -> void
+Neotales.KeePass.KdbxVariantDictionary.Write() -> byte[]!
+Neotales.KeePass.KdbxVariantValue
+Neotales.KeePass.KdbxVariantValue.<Clone>$() -> Neotales.KeePass.KdbxVariantValue!
+Neotales.KeePass.KdbxVariantValue.Data.get -> byte[]!
+Neotales.KeePass.KdbxVariantValue.Data.init -> void
+Neotales.KeePass.KdbxVariantValue.Deconstruct(out byte Type, out byte[]! Data) -> void
+Neotales.KeePass.KdbxVariantValue.Equals(Neotales.KeePass.KdbxVariantValue? other) -> bool
+Neotales.KeePass.KdbxVariantValue.KdbxVariantValue(byte Type, byte[]! Data) -> void
+Neotales.KeePass.KdbxVariantValue.Type.get -> byte
+Neotales.KeePass.KdbxVariantValue.Type.init -> void
+Neotales.KeePass.KdbxWriteOptions
+Neotales.KeePass.KdbxWriteOptions.AesKdfRounds.get -> int
+Neotales.KeePass.KdbxWriteOptions.AesKdfRounds.init -> void
+Neotales.KeePass.KdbxWriteOptions.Argon2.get -> Neotales.KeePass.KdbxArgon2Options?
+Neotales.KeePass.KdbxWriteOptions.Argon2.init -> void
+Neotales.KeePass.KdbxWriteOptions.Cipher.get -> Neotales.KeePass.KdbxOuterCipher
+Neotales.KeePass.KdbxWriteOptions.Cipher.init -> void
+Neotales.KeePass.KdbxWriteOptions.Compression.get -> Neotales.KeePass.KdbxCompression
+Neotales.KeePass.KdbxWriteOptions.Compression.init -> void
+Neotales.KeePass.KdbxWriteOptions.HmacBlockBytes.get -> int
+Neotales.KeePass.KdbxWriteOptions.HmacBlockBytes.init -> void
+Neotales.KeePass.KdbxWriteOptions.KdbxWriteOptions() -> void
+Neotales.KeePass.KdbxWriteOptions.Kdf.get -> Neotales.KeePass.KdbxKdf
+Neotales.KeePass.KdbxWriteOptions.Kdf.init -> void
+Neotales.KeePass.KdbxXml
+Neotales.KeePass.KdbxXmlContext
+Neotales.KeePass.KdbxXmlContext.BinaryRecords.get -> System.Collections.Generic.IReadOnlyList<Neotales.KeePass.KeePassBinaryRecord!>!
+Neotales.KeePass.KdbxXmlContext.HandleUnknownExtension(Neotales.KeePass.KeePassDatabase! database, string! location) -> void
+Neotales.KeePass.KdbxXmlContext.KdbxXmlContext(Neotales.KeePass.KdbxReadOptions! readOptions, System.Collections.Generic.IReadOnlyList<Neotales.KeePass.KeePassBinaryRecord!>? binaryRecords = null, Neotales.KeePass.KdbxXmlReadOptions? xmlOptions = null) -> void
+Neotales.KeePass.KdbxXmlContext.ReadOptions.get -> Neotales.KeePass.KdbxReadOptions!
+Neotales.KeePass.KdbxXmlContext.XmlOptions.get -> Neotales.KeePass.KdbxXmlReadOptions!
+Neotales.KeePass.KdbxXmlExtensionPolicy
+Neotales.KeePass.KdbxXmlExtensionPolicy.PreserveForLosslessSave = 1 -> Neotales.KeePass.KdbxXmlExtensionPolicy
+Neotales.KeePass.KdbxXmlExtensionPolicy.Reject = 0 -> Neotales.KeePass.KdbxXmlExtensionPolicy
+Neotales.KeePass.KdbxXmlMetaCodec
+Neotales.KeePass.KdbxXmlReadOptions
+Neotales.KeePass.KdbxXmlReadOptions.ExtensionPolicy.get -> Neotales.KeePass.KdbxXmlExtensionPolicy
+Neotales.KeePass.KdbxXmlReadOptions.ExtensionPolicy.init -> void
+Neotales.KeePass.KdbxXmlReadOptions.KdbxXmlReadOptions() -> void
+Neotales.KeePass.KdbxXmlTreeCodec
+Neotales.KeePass.KeePassAttachment
+Neotales.KeePass.KeePassAttachment.Binary.get -> Neotales.KeePass.KeePassBinaryRecord?
+Neotales.KeePass.KeePassAttachment.BinaryReference.get -> int?
+Neotales.KeePass.KeePassAttachment.KeePassAttachment(string! name, Neotales.KeePass.KeePassBinaryRecord! binary) -> void
+Neotales.KeePass.KeePassAttachment.KeePassAttachment(string! name, int binaryReference) -> void
+Neotales.KeePass.KeePassAttachment.Name.get -> string!
+Neotales.KeePass.KeePassAttachment.Name.set -> void
+Neotales.KeePass.KeePassAutoType
+Neotales.KeePass.KeePassAutoType.AddAssociation(string! window, string! keystrokeSequence) -> Neotales.KeePass.KeePassAutoTypeAssociation!
+Neotales.KeePass.KeePassAutoType.Associations.get -> System.Collections.Generic.IReadOnlyList<Neotales.KeePass.KeePassAutoTypeAssociation!>!
+Neotales.KeePass.KeePassAutoType.DataTransferObfuscation.get -> int
+Neotales.KeePass.KeePassAutoType.DataTransferObfuscation.set -> void
+Neotales.KeePass.KeePassAutoType.DefaultSequence.get -> string!
+Neotales.KeePass.KeePassAutoType.DefaultSequence.set -> void
+Neotales.KeePass.KeePassAutoType.Enabled.get -> bool
+Neotales.KeePass.KeePassAutoType.Enabled.set -> void
+Neotales.KeePass.KeePassAutoType.KeePassAutoType() -> void
+Neotales.KeePass.KeePassAutoTypeAssociation
+Neotales.KeePass.KeePassAutoTypeAssociation.<Clone>$() -> Neotales.KeePass.KeePassAutoTypeAssociation!
+Neotales.KeePass.KeePassAutoTypeAssociation.Deconstruct(out string! Window, out string! KeystrokeSequence) -> void
+Neotales.KeePass.KeePassAutoTypeAssociation.Equals(Neotales.KeePass.KeePassAutoTypeAssociation? other) -> bool
+Neotales.KeePass.KeePassAutoTypeAssociation.KeePassAutoTypeAssociation(string! Window, string! KeystrokeSequence) -> void
+Neotales.KeePass.KeePassAutoTypeAssociation.KeystrokeSequence.get -> string!
+Neotales.KeePass.KeePassAutoTypeAssociation.KeystrokeSequence.init -> void
+Neotales.KeePass.KeePassAutoTypeAssociation.Window.get -> string!
+Neotales.KeePass.KeePassAutoTypeAssociation.Window.init -> void
+Neotales.KeePass.KeePassBinaryPool
+Neotales.KeePass.KeePassBinaryPool.Add(System.ReadOnlySpan<byte> data, bool isProtected = false) -> Neotales.KeePass.KeePassBinaryRecord!
+Neotales.KeePass.KeePassBinaryPool.Dispose() -> void
+Neotales.KeePass.KeePassBinaryPool.KeePassBinaryPool() -> void
+Neotales.KeePass.KeePassBinaryPool.Records.get -> System.Collections.Generic.IReadOnlyList<Neotales.KeePass.KeePassBinaryRecord!>!
+Neotales.KeePass.KeePassBinaryRecord
+Neotales.KeePass.KeePassBinaryRecord.Clone() -> Neotales.KeePass.KeePassBinaryRecord!
+Neotales.KeePass.KeePassBinaryRecord.CopyTo(System.Span<byte> destination) -> void
+Neotales.KeePass.KeePassBinaryRecord.Dispose() -> void
+Neotales.KeePass.KeePassBinaryRecord.IsDisposed.get -> bool
+Neotales.KeePass.KeePassBinaryRecord.IsProtected.get -> bool
+Neotales.KeePass.KeePassBinaryRecord.Length.get -> int
+Neotales.KeePass.KeePassCustomData
+Neotales.KeePass.KeePassCustomData.Items.get -> System.Collections.Generic.IReadOnlyList<Neotales.KeePass.KeePassCustomDataItem!>!
+Neotales.KeePass.KeePassCustomData.KeePassCustomData() -> void
+Neotales.KeePass.KeePassCustomData.Set(string! key, string! value, System.DateTimeOffset? lastModificationTime = null) -> void
+Neotales.KeePass.KeePassCustomData.TryGetValue(string! key, out string? value) -> bool
+Neotales.KeePass.KeePassCustomDataItem
+Neotales.KeePass.KeePassCustomDataItem.<Clone>$() -> Neotales.KeePass.KeePassCustomDataItem!
+Neotales.KeePass.KeePassCustomDataItem.Deconstruct(out string! Key, out string! Value, out System.DateTimeOffset? LastModificationTime) -> void
+Neotales.KeePass.KeePassCustomDataItem.Equals(Neotales.KeePass.KeePassCustomDataItem? other) -> bool
+Neotales.KeePass.KeePassCustomDataItem.KeePassCustomDataItem(string! Key, string! Value, System.DateTimeOffset? LastModificationTime) -> void
+Neotales.KeePass.KeePassCustomDataItem.Key.get -> string!
+Neotales.KeePass.KeePassCustomDataItem.Key.init -> void
+Neotales.KeePass.KeePassCustomDataItem.LastModificationTime.get -> System.DateTimeOffset?
+Neotales.KeePass.KeePassCustomDataItem.LastModificationTime.init -> void
+Neotales.KeePass.KeePassCustomDataItem.Value.get -> string!
+Neotales.KeePass.KeePassCustomDataItem.Value.init -> void
+Neotales.KeePass.KeePassCustomIcon
+Neotales.KeePass.KeePassCustomIcon.Data.get -> System.ReadOnlyMemory<byte>
+Neotales.KeePass.KeePassCustomIcon.Id.get -> Neotales.KeePass.KdbxUuid
+Neotales.KeePass.KeePassCustomIcon.LastModificationTime.get -> System.DateTimeOffset?
+Neotales.KeePass.KeePassCustomIcon.LastModificationTime.set -> void
+Neotales.KeePass.KeePassCustomIcon.Name.get -> string?
+Neotales.KeePass.KeePassCustomIcon.Name.set -> void
+Neotales.KeePass.KeePassDatabase
+Neotales.KeePass.KeePassDatabase.AddDeletedObject(Neotales.KeePass.KdbxUuid id, System.DateTimeOffset deletionTime) -> void
+Neotales.KeePass.KeePassDatabase.AddEntry(string! title) -> Neotales.KeePass.KeePassEntry!
+Neotales.KeePass.KeePassDatabase.AddGroup(string! name) -> Neotales.KeePass.KeePassGroup!
+Neotales.KeePass.KeePassDatabase.BinaryPool.get -> Neotales.KeePass.KeePassBinaryPool!
+Neotales.KeePass.KeePassDatabase.DeletedObjects.get -> System.Collections.Generic.IReadOnlyList<Neotales.KeePass.KeePassDeletedObject!>!
+Neotales.KeePass.KeePassDatabase.Dispose() -> void
+Neotales.KeePass.KeePassDatabase.FindEntries(System.Func<Neotales.KeePass.KeePassEntry!, bool>! predicate) -> System.Collections.Generic.IEnumerable<Neotales.KeePass.KeePassEntry!>!
+Neotales.KeePass.KeePassDatabase.FindEntriesByPathPrefix(string! path, Neotales.KeePass.KeePassPathOptions? options = null) -> System.Collections.Generic.IEnumerable<Neotales.KeePass.KeePassEntry!>!
+Neotales.KeePass.KeePassDatabase.FindEntry(Neotales.KeePass.KdbxUuid id) -> Neotales.KeePass.KeePassEntry?
+Neotales.KeePass.KeePassDatabase.FindEntry(System.Func<Neotales.KeePass.KeePassEntry!, bool>! predicate) -> Neotales.KeePass.KeePassEntry?
+Neotales.KeePass.KeePassDatabase.FindEntryByPath(string! path, Neotales.KeePass.KeePassPathOptions? options = null) -> Neotales.KeePass.KeePassEntry?
+Neotales.KeePass.KeePassDatabase.FindGroup(Neotales.KeePass.KdbxUuid id) -> Neotales.KeePass.KeePassGroup?
+Neotales.KeePass.KeePassDatabase.FindGroup(System.Func<Neotales.KeePass.KeePassGroup!, bool>! predicate) -> Neotales.KeePass.KeePassGroup?
+Neotales.KeePass.KeePassDatabase.FindGroupByPath(string! path, Neotales.KeePass.KeePassPathOptions? options = null) -> Neotales.KeePass.KeePassGroup?
+Neotales.KeePass.KeePassDatabase.FindGroups(System.Func<Neotales.KeePass.KeePassGroup!, bool>! predicate) -> System.Collections.Generic.IEnumerable<Neotales.KeePass.KeePassGroup!>!
+Neotales.KeePass.KeePassDatabase.FormatState.get -> Neotales.KeePass.KeePassFormatState!
+Neotales.KeePass.KeePassDatabase.KeePassDatabase(string! rootName = "Root") -> void
+Neotales.KeePass.KeePassDatabase.MergeFrom(Neotales.KeePass.KeePassDatabase! source, Neotales.KeePass.KeePassMergeStrategy strategy = Neotales.KeePass.KeePassMergeStrategy.NewestModification) -> void
+Neotales.KeePass.KeePassDatabase.Meta.get -> Neotales.KeePass.KeePassMeta!
+Neotales.KeePass.KeePassDatabase.PublicCustomData.get -> Neotales.KeePass.KeePassCustomData!
+Neotales.KeePass.KeePassDatabase.Root.get -> Neotales.KeePass.KeePassGroup!
+Neotales.KeePass.KeePassDatabase.SourceWriteOptions.get -> Neotales.KeePass.KdbxWriteOptions?
+Neotales.KeePass.KeePassDatabase.Walk(System.Action<Neotales.KeePass.KeePassGroup!>? onGroup = null, System.Action<Neotales.KeePass.KeePassEntry!>? onEntry = null) -> void
+Neotales.KeePass.KeePassDeletedObject
+Neotales.KeePass.KeePassDeletedObject.<Clone>$() -> Neotales.KeePass.KeePassDeletedObject!
+Neotales.KeePass.KeePassDeletedObject.Deconstruct(out Neotales.KeePass.KdbxUuid Id, out System.DateTimeOffset DeletionTime) -> void
+Neotales.KeePass.KeePassDeletedObject.DeletionTime.get -> System.DateTimeOffset
+Neotales.KeePass.KeePassDeletedObject.DeletionTime.init -> void
+Neotales.KeePass.KeePassDeletedObject.Equals(Neotales.KeePass.KeePassDeletedObject? other) -> bool
+Neotales.KeePass.KeePassDeletedObject.Id.get -> Neotales.KeePass.KdbxUuid
+Neotales.KeePass.KeePassDeletedObject.Id.init -> void
+Neotales.KeePass.KeePassDeletedObject.KeePassDeletedObject(Neotales.KeePass.KdbxUuid Id, System.DateTimeOffset DeletionTime) -> void
+Neotales.KeePass.KeePassEntry
+Neotales.KeePass.KeePassEntry.AddAttachment(string! name, Neotales.KeePass.KeePassBinaryRecord! binary) -> Neotales.KeePass.KeePassAttachment!
+Neotales.KeePass.KeePassEntry.AddAttachmentReference(string! name, int binaryReference) -> Neotales.KeePass.KeePassAttachment!
+Neotales.KeePass.KeePassEntry.AddHistorySnapshot() -> Neotales.KeePass.KeePassEntry!
+Neotales.KeePass.KeePassEntry.AddHistorySnapshot(Neotales.KeePass.KeePassEntry! snapshot) -> void
+Neotales.KeePass.KeePassEntry.Attachments.get -> System.Collections.Generic.IReadOnlyList<Neotales.KeePass.KeePassAttachment!>!
+Neotales.KeePass.KeePassEntry.AutoType.get -> Neotales.KeePass.KeePassAutoType!
+Neotales.KeePass.KeePassEntry.BackgroundColor.get -> Neotales.KeePass.KdbxColor
+Neotales.KeePass.KeePassEntry.BackgroundColor.set -> void
+Neotales.KeePass.KeePassEntry.CustomData.get -> Neotales.KeePass.KeePassCustomData!
+Neotales.KeePass.KeePassEntry.CustomIconId.get -> Neotales.KeePass.KdbxUuid
+Neotales.KeePass.KeePassEntry.CustomIconId.set -> void
+Neotales.KeePass.KeePassEntry.Dispose() -> void
+Neotales.KeePass.KeePassEntry.Fields.get -> System.Collections.Generic.IReadOnlyList<Neotales.KeePass.KeePassEntryField!>!
+Neotales.KeePass.KeePassEntry.ForegroundColor.get -> Neotales.KeePass.KdbxColor
+Neotales.KeePass.KeePassEntry.ForegroundColor.set -> void
+Neotales.KeePass.KeePassEntry.Get(string! key) -> string!
+Neotales.KeePass.KeePassEntry.GetProtected(string! key) -> Neotales.KeePass.ProtectedValue?
+Neotales.KeePass.KeePassEntry.History.get -> System.Collections.Generic.IReadOnlyList<Neotales.KeePass.KeePassEntry!>!
+Neotales.KeePass.KeePassEntry.IconId.get -> int
+Neotales.KeePass.KeePassEntry.IconId.set -> void
+Neotales.KeePass.KeePassEntry.Id.get -> Neotales.KeePass.KdbxUuid
+Neotales.KeePass.KeePassEntry.KeePassEntry() -> void
+Neotales.KeePass.KeePassEntry.OverrideUrl.get -> string!
+Neotales.KeePass.KeePassEntry.OverrideUrl.set -> void
+Neotales.KeePass.KeePassEntry.Password.get -> string!
+Neotales.KeePass.KeePassEntry.Password.set -> void
+Neotales.KeePass.KeePassEntry.PreviousParentGroupId.get -> Neotales.KeePass.KdbxUuid
+Neotales.KeePass.KeePassEntry.PreviousParentGroupId.set -> void
+Neotales.KeePass.KeePassEntry.QualityCheck.get -> bool
+Neotales.KeePass.KeePassEntry.QualityCheck.set -> void
+Neotales.KeePass.KeePassEntry.Remove(string! key) -> bool
+Neotales.KeePass.KeePassEntry.Set(string! key, Neotales.KeePass.ProtectedValue! value) -> void
+Neotales.KeePass.KeePassEntry.Set(string! key, string! value) -> void
+Neotales.KeePass.KeePassEntry.Tags.get -> System.Collections.Generic.IList<string!>!
+Neotales.KeePass.KeePassEntry.Times.get -> Neotales.KeePass.KeePassTimes!
+Neotales.KeePass.KeePassEntry.Title.get -> string!
+Neotales.KeePass.KeePassEntry.Title.set -> void
+Neotales.KeePass.KeePassEntry.Url.get -> string!
+Neotales.KeePass.KeePassEntry.Url.set -> void
+Neotales.KeePass.KeePassEntry.UserName.get -> string!
+Neotales.KeePass.KeePassEntry.UserName.set -> void
+Neotales.KeePass.KeePassEntryField
+Neotales.KeePass.KeePassEntryField.Clone() -> Neotales.KeePass.KeePassEntryField!
+Neotales.KeePass.KeePassEntryField.Dispose() -> void
+Neotales.KeePass.KeePassEntryField.KeePassEntryField(string! key, Neotales.KeePass.ProtectedValue! value) -> void
+Neotales.KeePass.KeePassEntryField.Key.get -> string!
+Neotales.KeePass.KeePassEntryField.Replace(string! value) -> void
+Neotales.KeePass.KeePassEntryField.Value.get -> Neotales.KeePass.ProtectedValue!
+Neotales.KeePass.KeePassFormatState
+Neotales.KeePass.KeePassFormatState.CanSaveLosslessly.get -> bool
+Neotales.KeePass.KeePassFormatState.InnerRandomStreamId.get -> Neotales.KeePass.KdbxInnerRandomStreamId
+Neotales.KeePass.KeePassFormatState.InnerRandomStreamId.set -> void
+Neotales.KeePass.KeePassFormatState.KeePassFormatState() -> void
+Neotales.KeePass.KeePassFormatState.RequireLosslessPreservation(string! reason) -> void
+Neotales.KeePass.KeePassFormatState.SaveBlockers.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.KeePass.KeePassGroup
+Neotales.KeePass.KeePassGroup.Add(Neotales.KeePass.KeePassEntry! entry) -> Neotales.KeePass.KeePassEntry!
+Neotales.KeePass.KeePassGroup.Add(Neotales.KeePass.KeePassGroup! group) -> Neotales.KeePass.KeePassGroup!
+Neotales.KeePass.KeePassGroup.AddEntry(string! title) -> Neotales.KeePass.KeePassEntry!
+Neotales.KeePass.KeePassGroup.AddGroup(string! name) -> Neotales.KeePass.KeePassGroup!
+Neotales.KeePass.KeePassGroup.CustomData.get -> Neotales.KeePass.KeePassCustomData!
+Neotales.KeePass.KeePassGroup.CustomIconId.get -> Neotales.KeePass.KdbxUuid
+Neotales.KeePass.KeePassGroup.CustomIconId.set -> void
+Neotales.KeePass.KeePassGroup.DefaultAutoTypeSequence.get -> string!
+Neotales.KeePass.KeePassGroup.DefaultAutoTypeSequence.set -> void
+Neotales.KeePass.KeePassGroup.Dispose() -> void
+Neotales.KeePass.KeePassGroup.EnableAutoType.get -> bool?
+Neotales.KeePass.KeePassGroup.EnableAutoType.set -> void
+Neotales.KeePass.KeePassGroup.EnableSearching.get -> bool?
+Neotales.KeePass.KeePassGroup.EnableSearching.set -> void
+Neotales.KeePass.KeePassGroup.Entries.get -> System.Collections.Generic.IReadOnlyList<Neotales.KeePass.KeePassEntry!>!
+Neotales.KeePass.KeePassGroup.EntryCount.get -> int
+Neotales.KeePass.KeePassGroup.FindEntry(Neotales.KeePass.KdbxUuid id) -> Neotales.KeePass.KeePassEntry?
+Neotales.KeePass.KeePassGroup.FindEntry(System.Func<Neotales.KeePass.KeePassEntry!, bool>! predicate) -> Neotales.KeePass.KeePassEntry?
+Neotales.KeePass.KeePassGroup.FindGroup(Neotales.KeePass.KdbxUuid id) -> Neotales.KeePass.KeePassGroup?
+Neotales.KeePass.KeePassGroup.FindGroup(System.Func<Neotales.KeePass.KeePassGroup!, bool>! predicate) -> Neotales.KeePass.KeePassGroup?
+Neotales.KeePass.KeePassGroup.GetEnumerator() -> System.Collections.Generic.IEnumerator<object!>!
+Neotales.KeePass.KeePassGroup.GroupCount.get -> int
+Neotales.KeePass.KeePassGroup.Groups.get -> System.Collections.Generic.IReadOnlyList<Neotales.KeePass.KeePassGroup!>!
+Neotales.KeePass.KeePassGroup.IconId.get -> int
+Neotales.KeePass.KeePassGroup.IconId.set -> void
+Neotales.KeePass.KeePassGroup.Id.get -> Neotales.KeePass.KdbxUuid
+Neotales.KeePass.KeePassGroup.IsExpanded.get -> bool
+Neotales.KeePass.KeePassGroup.IsExpanded.set -> void
+Neotales.KeePass.KeePassGroup.KeePassGroup(string! name) -> void
+Neotales.KeePass.KeePassGroup.LastTopVisibleEntryId.get -> Neotales.KeePass.KdbxUuid
+Neotales.KeePass.KeePassGroup.LastTopVisibleEntryId.set -> void
+Neotales.KeePass.KeePassGroup.Name.get -> string!
+Neotales.KeePass.KeePassGroup.Name.set -> void
+Neotales.KeePass.KeePassGroup.Notes.get -> string!
+Neotales.KeePass.KeePassGroup.Notes.set -> void
+Neotales.KeePass.KeePassGroup.PreviousParentGroupId.get -> Neotales.KeePass.KdbxUuid
+Neotales.KeePass.KeePassGroup.PreviousParentGroupId.set -> void
+Neotales.KeePass.KeePassGroup.RemoveEntry(Neotales.KeePass.KeePassEntry! entry) -> bool
+Neotales.KeePass.KeePassGroup.Tags.get -> System.Collections.Generic.IList<string!>!
+Neotales.KeePass.KeePassGroup.Times.get -> Neotales.KeePass.KeePassTimes!
+Neotales.KeePass.KeePassMemoryProtection
+Neotales.KeePass.KeePassMemoryProtection.KeePassMemoryProtection() -> void
+Neotales.KeePass.KeePassMemoryProtection.ProtectNotes.get -> bool
+Neotales.KeePass.KeePassMemoryProtection.ProtectNotes.set -> void
+Neotales.KeePass.KeePassMemoryProtection.ProtectPassword.get -> bool
+Neotales.KeePass.KeePassMemoryProtection.ProtectPassword.set -> void
+Neotales.KeePass.KeePassMemoryProtection.ProtectTitle.get -> bool
+Neotales.KeePass.KeePassMemoryProtection.ProtectTitle.set -> void
+Neotales.KeePass.KeePassMemoryProtection.ProtectUrl.get -> bool
+Neotales.KeePass.KeePassMemoryProtection.ProtectUrl.set -> void
+Neotales.KeePass.KeePassMemoryProtection.ProtectUserName.get -> bool
+Neotales.KeePass.KeePassMemoryProtection.ProtectUserName.set -> void
+Neotales.KeePass.KeePassMergeStrategy
+Neotales.KeePass.KeePassMergeStrategy.KeepTarget = 0 -> Neotales.KeePass.KeePassMergeStrategy
+Neotales.KeePass.KeePassMergeStrategy.NewestModification = 2 -> Neotales.KeePass.KeePassMergeStrategy
+Neotales.KeePass.KeePassMergeStrategy.PreferSource = 1 -> Neotales.KeePass.KeePassMergeStrategy
+Neotales.KeePass.KeePassMeta
+Neotales.KeePass.KeePassMeta.AddCustomIcon(Neotales.KeePass.KdbxUuid id, System.ReadOnlySpan<byte> data, string? name = null, System.DateTimeOffset? lastModificationTime = null) -> Neotales.KeePass.KeePassCustomIcon!
+Neotales.KeePass.KeePassMeta.AddLegacyBinary(System.ReadOnlySpan<byte> data) -> void
+Neotales.KeePass.KeePassMeta.Color.get -> Neotales.KeePass.KdbxColor
+Neotales.KeePass.KeePassMeta.Color.set -> void
+Neotales.KeePass.KeePassMeta.CustomData.get -> Neotales.KeePass.KeePassCustomData!
+Neotales.KeePass.KeePassMeta.CustomIcons.get -> System.Collections.Generic.IReadOnlyList<Neotales.KeePass.KeePassCustomIcon!>!
+Neotales.KeePass.KeePassMeta.DatabaseDescription.get -> string!
+Neotales.KeePass.KeePassMeta.DatabaseDescription.set -> void
+Neotales.KeePass.KeePassMeta.DatabaseDescriptionChanged.get -> System.DateTimeOffset?
+Neotales.KeePass.KeePassMeta.DatabaseDescriptionChanged.set -> void
+Neotales.KeePass.KeePassMeta.DatabaseName.get -> string!
+Neotales.KeePass.KeePassMeta.DatabaseName.set -> void
+Neotales.KeePass.KeePassMeta.DatabaseNameChanged.get -> System.DateTimeOffset?
+Neotales.KeePass.KeePassMeta.DatabaseNameChanged.set -> void
+Neotales.KeePass.KeePassMeta.DefaultUserName.get -> string!
+Neotales.KeePass.KeePassMeta.DefaultUserName.set -> void
+Neotales.KeePass.KeePassMeta.DefaultUserNameChanged.get -> System.DateTimeOffset?
+Neotales.KeePass.KeePassMeta.DefaultUserNameChanged.set -> void
+Neotales.KeePass.KeePassMeta.EntryTemplatesGroupChanged.get -> System.DateTimeOffset?
+Neotales.KeePass.KeePassMeta.EntryTemplatesGroupChanged.set -> void
+Neotales.KeePass.KeePassMeta.EntryTemplatesGroupUuid.get -> Neotales.KeePass.KdbxUuid
+Neotales.KeePass.KeePassMeta.EntryTemplatesGroupUuid.set -> void
+Neotales.KeePass.KeePassMeta.Generator.get -> string!
+Neotales.KeePass.KeePassMeta.Generator.set -> void
+Neotales.KeePass.KeePassMeta.HeaderHash.get -> string?
+Neotales.KeePass.KeePassMeta.HeaderHash.set -> void
+Neotales.KeePass.KeePassMeta.HistoryMaxItems.get -> int
+Neotales.KeePass.KeePassMeta.HistoryMaxItems.set -> void
+Neotales.KeePass.KeePassMeta.HistoryMaxSize.get -> long
+Neotales.KeePass.KeePassMeta.HistoryMaxSize.set -> void
+Neotales.KeePass.KeePassMeta.KeePassMeta() -> void
+Neotales.KeePass.KeePassMeta.LastSelectedGroupUuid.get -> Neotales.KeePass.KdbxUuid
+Neotales.KeePass.KeePassMeta.LastSelectedGroupUuid.set -> void
+Neotales.KeePass.KeePassMeta.LastTopVisibleGroupUuid.get -> Neotales.KeePass.KdbxUuid
+Neotales.KeePass.KeePassMeta.LastTopVisibleGroupUuid.set -> void
+Neotales.KeePass.KeePassMeta.LegacyBinaries.get -> System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<byte>>!
+Neotales.KeePass.KeePassMeta.MaintenanceHistoryDays.get -> int
+Neotales.KeePass.KeePassMeta.MaintenanceHistoryDays.set -> void
+Neotales.KeePass.KeePassMeta.MasterKeyChangeForce.get -> int
+Neotales.KeePass.KeePassMeta.MasterKeyChangeForce.set -> void
+Neotales.KeePass.KeePassMeta.MasterKeyChangeForceOnce.get -> bool
+Neotales.KeePass.KeePassMeta.MasterKeyChangeForceOnce.set -> void
+Neotales.KeePass.KeePassMeta.MasterKeyChangeRec.get -> int
+Neotales.KeePass.KeePassMeta.MasterKeyChangeRec.set -> void
+Neotales.KeePass.KeePassMeta.MasterKeyChanged.get -> System.DateTimeOffset?
+Neotales.KeePass.KeePassMeta.MasterKeyChanged.set -> void
+Neotales.KeePass.KeePassMeta.MemoryProtection.get -> Neotales.KeePass.KeePassMemoryProtection!
+Neotales.KeePass.KeePassMeta.RecycleBinChanged.get -> System.DateTimeOffset?
+Neotales.KeePass.KeePassMeta.RecycleBinChanged.set -> void
+Neotales.KeePass.KeePassMeta.RecycleBinEnabled.get -> bool
+Neotales.KeePass.KeePassMeta.RecycleBinEnabled.set -> void
+Neotales.KeePass.KeePassMeta.RecycleBinUuid.get -> Neotales.KeePass.KdbxUuid
+Neotales.KeePass.KeePassMeta.RecycleBinUuid.set -> void
+Neotales.KeePass.KeePassMeta.SettingsChanged.get -> System.DateTimeOffset?
+Neotales.KeePass.KeePassMeta.SettingsChanged.set -> void
+Neotales.KeePass.KeePassPathOptions
+Neotales.KeePass.KeePassPathOptions.Comparison.get -> System.StringComparison
+Neotales.KeePass.KeePassPathOptions.Comparison.init -> void
+Neotales.KeePass.KeePassPathOptions.Delimiter.get -> char
+Neotales.KeePass.KeePassPathOptions.Delimiter.init -> void
+Neotales.KeePass.KeePassPathOptions.KeePassPathOptions() -> void
+Neotales.KeePass.KeePassTimes
+Neotales.KeePass.KeePassTimes.CreationTime.get -> System.DateTimeOffset?
+Neotales.KeePass.KeePassTimes.CreationTime.set -> void
+Neotales.KeePass.KeePassTimes.Expires.get -> bool
+Neotales.KeePass.KeePassTimes.Expires.set -> void
+Neotales.KeePass.KeePassTimes.ExpiryTime.get -> System.DateTimeOffset?
+Neotales.KeePass.KeePassTimes.ExpiryTime.set -> void
+Neotales.KeePass.KeePassTimes.KeePassTimes() -> void
+Neotales.KeePass.KeePassTimes.LastAccessTime.get -> System.DateTimeOffset?
+Neotales.KeePass.KeePassTimes.LastAccessTime.set -> void
+Neotales.KeePass.KeePassTimes.LastModificationTime.get -> System.DateTimeOffset?
+Neotales.KeePass.KeePassTimes.LastModificationTime.set -> void
+Neotales.KeePass.KeePassTimes.LocationChanged.get -> System.DateTimeOffset?
+Neotales.KeePass.KeePassTimes.LocationChanged.set -> void
+Neotales.KeePass.KeePassTimes.UsageCount.get -> ulong
+Neotales.KeePass.KeePassTimes.UsageCount.set -> void
+Neotales.KeePass.ProtectedValue
+Neotales.KeePass.ProtectedValue.Clone() -> Neotales.KeePass.ProtectedValue!
+Neotales.KeePass.ProtectedValue.CopyTo(System.Span<byte> destination) -> void
+Neotales.KeePass.ProtectedValue.Dispose() -> void
+Neotales.KeePass.ProtectedValue.IsDisposed.get -> bool
+Neotales.KeePass.ProtectedValue.IsProtected.get -> bool
+Neotales.KeePass.ProtectedValue.Length.get -> int
+Neotales.KeePass.ProtectedValue.ReadBytes(System.Span<byte> destination) -> int
+Neotales.KeePass.ProtectedValue.ReadChars(System.Span<char> destination) -> int
+Neotales.KeePass.ProtectedValue.RevealBytes() -> byte[]!
+Neotales.KeePass.ProtectedValue.RevealChars() -> char[]!
+Neotales.KeePass.ProtectedValue.RevealText() -> string!
+const Neotales.KeePass.KdbxVariantDictionary.Version = 256 -> ushort
+override Neotales.KeePass.KdbxColor.Equals(object? obj) -> bool
+override Neotales.KeePass.KdbxColor.GetHashCode() -> int
+override Neotales.KeePass.KdbxColor.ToString() -> string!
+override Neotales.KeePass.KdbxUuid.Equals(object? obj) -> bool
+override Neotales.KeePass.KdbxUuid.GetHashCode() -> int
+override Neotales.KeePass.KdbxUuid.ToString() -> string!
+override Neotales.KeePass.KdbxVariantValue.Equals(object? obj) -> bool
+override Neotales.KeePass.KdbxVariantValue.GetHashCode() -> int
+override Neotales.KeePass.KdbxVariantValue.ToString() -> string!
+override Neotales.KeePass.KeePassAutoTypeAssociation.Equals(object? obj) -> bool
+override Neotales.KeePass.KeePassAutoTypeAssociation.GetHashCode() -> int
+override Neotales.KeePass.KeePassAutoTypeAssociation.ToString() -> string!
+override Neotales.KeePass.KeePassCustomDataItem.Equals(object? obj) -> bool
+override Neotales.KeePass.KeePassCustomDataItem.GetHashCode() -> int
+override Neotales.KeePass.KeePassCustomDataItem.ToString() -> string!
+override Neotales.KeePass.KeePassDeletedObject.Equals(object? obj) -> bool
+override Neotales.KeePass.KeePassDeletedObject.GetHashCode() -> int
+override Neotales.KeePass.KeePassDeletedObject.ToString() -> string!
+static Neotales.KeePass.KdbxAes.DecryptCbc(System.ReadOnlySpan<byte> ciphertext, System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> iv) -> byte[]!
+static Neotales.KeePass.KdbxAes.EncryptCbc(System.ReadOnlySpan<byte> plaintext, System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> iv) -> byte[]!
+static Neotales.KeePass.KdbxAes.TransformKey(System.ReadOnlySpan<byte> compositeKey, System.ReadOnlySpan<byte> seed, ulong rounds) -> byte[]!
+static Neotales.KeePass.KdbxArgon2.Derive(Neotales.KeePass.KdbxVariantDictionary! parameters, System.ReadOnlySpan<byte> password, Neotales.KeePass.KdbxReadOptions! options) -> byte[]!
+static Neotales.KeePass.KdbxArgon2.Derive(bool useArgon2id, System.ReadOnlySpan<byte> password, System.ReadOnlySpan<byte> salt, ulong iterations, uint memoryKiB, uint parallelism, Neotales.KeePass.KdbxReadOptions! options) -> byte[]!
+static Neotales.KeePass.KdbxBoolean.FormatNullable(bool? value) -> string!
+static Neotales.KeePass.KdbxBoolean.ParseNullable(string! value) -> bool?
+static Neotales.KeePass.KdbxChaCha20.CreateOuter(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> nonce) -> Neotales.KeePass.KdbxChaCha20!
+static Neotales.KeePass.KdbxColor.Empty.get -> Neotales.KeePass.KdbxColor
+static Neotales.KeePass.KdbxColor.Parse(string! value) -> Neotales.KeePass.KdbxColor
+static Neotales.KeePass.KdbxColor.TryParse(string? value, out Neotales.KeePass.KdbxColor color) -> bool
+static Neotales.KeePass.KdbxCompositeKey.CreateAsync(Neotales.KeePass.KdbxPasswordCredential? password, System.Collections.Generic.IEnumerable<Neotales.KeePass.IKdbxCredentialProvider!>? providers = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<byte[]!>
+static Neotales.KeePass.KdbxFile.LoadAsync(System.IO.Stream! source, Neotales.KeePass.KdbxCredentials! credentials, Neotales.KeePass.KdbxReadOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.KeePass.KeePassDatabase!>!
+static Neotales.KeePass.KdbxFile.LoadAsync(System.IO.Stream! source, Neotales.KeePass.KdbxCredentials! credentials, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.KeePass.KeePassDatabase!>!
+static Neotales.KeePass.KdbxFile.LoadAsync(System.IO.Stream! source, System.ReadOnlyMemory<char> password, Neotales.KeePass.KdbxReadOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.KeePass.KeePassDatabase!>!
+static Neotales.KeePass.KdbxFile.LoadAsync(System.IO.Stream! source, System.ReadOnlyMemory<char> password, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.KeePass.KeePassDatabase!>!
+static Neotales.KeePass.KdbxFile.SaveAsync(Neotales.KeePass.KeePassDatabase! database, System.IO.Stream! destination, Neotales.KeePass.KdbxCredentials! credentials, Neotales.KeePass.KdbxWriteOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Neotales.KeePass.KdbxFile.SaveAsync(Neotales.KeePass.KeePassDatabase! database, System.IO.Stream! destination, Neotales.KeePass.KdbxCredentials! credentials, int transformRounds = 600000, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Neotales.KeePass.KdbxFile.SaveAsync(Neotales.KeePass.KeePassDatabase! database, System.IO.Stream! destination, System.ReadOnlyMemory<char> password, Neotales.KeePass.KdbxWriteOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Neotales.KeePass.KdbxFile.SaveAsync(Neotales.KeePass.KeePassDatabase! database, System.IO.Stream! destination, System.ReadOnlyMemory<char> password, int transformRounds = 600000, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Neotales.KeePass.KdbxHashedBlocks.CreateReadStream(System.IO.Stream! source, Neotales.KeePass.KdbxReadOptions! options) -> System.IO.Stream!
+static Neotales.KeePass.KdbxHashedBlocks.WriteAsync(System.IO.Stream! destination, System.IO.Stream! source, int blockSize, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Neotales.KeePass.KdbxHmacBlocks.Read(System.ReadOnlySpan<byte> input, System.ReadOnlySpan<byte> baseKey, Neotales.KeePass.KdbxReadOptions! options) -> byte[]!
+static Neotales.KeePass.KdbxHmacBlocks.ReadAsync(System.IO.Stream! source, System.IO.Stream! destination, System.ReadOnlyMemory<byte> baseKey, Neotales.KeePass.KdbxReadOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Neotales.KeePass.KdbxHmacBlocks.Write(System.ReadOnlySpan<byte> input, System.ReadOnlySpan<byte> baseKey, int blockSize) -> byte[]!
+static Neotales.KeePass.KdbxHmacBlocks.WriteAsync(System.IO.Stream! destination, System.IO.Stream! source, System.ReadOnlyMemory<byte> baseKey, int blockSize, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Neotales.KeePass.KdbxInnerHeader.Read(System.ReadOnlySpan<byte> data, Neotales.KeePass.KdbxReadOptions! options, out int consumed) -> Neotales.KeePass.KdbxInnerHeader!
+static Neotales.KeePass.KdbxInnerHeader.ReadAsync(System.IO.Stream! stream, Neotales.KeePass.KdbxReadOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.KeePass.KdbxInnerHeader!>!
+static Neotales.KeePass.KdbxInnerStream.Create(Neotales.KeePass.KdbxInnerRandomStreamId id, System.ReadOnlySpan<byte> key) -> Neotales.KeePass.IKdbxInnerStream!
+static Neotales.KeePass.KdbxKeyFileCredential.FromBytes(System.ReadOnlySpan<byte> data) -> Neotales.KeePass.KdbxKeyFileCredential!
+static Neotales.KeePass.KdbxKeyFileCredential.FromXml(System.ReadOnlySpan<byte> data) -> Neotales.KeePass.KdbxKeyFileCredential!
+static Neotales.KeePass.KdbxOuterHeader.Read(System.ReadOnlySpan<byte> data, Neotales.KeePass.KdbxReadOptions! options, out int consumed) -> Neotales.KeePass.KdbxOuterHeader!
+static Neotales.KeePass.KdbxReadOptions.Default.get -> Neotales.KeePass.KdbxReadOptions!
+static Neotales.KeePass.KdbxTags.Format(System.Collections.Generic.IEnumerable<string!>! tags) -> string!
+static Neotales.KeePass.KdbxTags.Parse(string! value) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Neotales.KeePass.KdbxTimestamp.FromBytes(System.ReadOnlySpan<byte> bytes) -> System.DateTimeOffset
+static Neotales.KeePass.KdbxTimestamp.WriteBytes(System.DateTimeOffset value, System.Span<byte> destination) -> void
+static Neotales.KeePass.KdbxUuid.FromBytes(System.ReadOnlySpan<byte> bytes) -> Neotales.KeePass.KdbxUuid
+static Neotales.KeePass.KdbxUuid.NewRandom() -> Neotales.KeePass.KdbxUuid
+static Neotales.KeePass.KdbxUuid.ParseBase64(string! value) -> Neotales.KeePass.KdbxUuid
+static Neotales.KeePass.KdbxUuid.Zero.get -> Neotales.KeePass.KdbxUuid
+static Neotales.KeePass.KdbxUuid.operator !=(Neotales.KeePass.KdbxUuid left, Neotales.KeePass.KdbxUuid right) -> bool
+static Neotales.KeePass.KdbxUuid.operator ==(Neotales.KeePass.KdbxUuid left, Neotales.KeePass.KdbxUuid right) -> bool
+static Neotales.KeePass.KdbxVariantDictionary.Read(System.ReadOnlySpan<byte> data, Neotales.KeePass.KdbxReadOptions! options) -> Neotales.KeePass.KdbxVariantDictionary!
+static Neotales.KeePass.KdbxVariantValue.operator !=(Neotales.KeePass.KdbxVariantValue? left, Neotales.KeePass.KdbxVariantValue? right) -> bool
+static Neotales.KeePass.KdbxVariantValue.operator ==(Neotales.KeePass.KdbxVariantValue? left, Neotales.KeePass.KdbxVariantValue? right) -> bool
+static Neotales.KeePass.KdbxWriteOptions.Default.get -> Neotales.KeePass.KdbxWriteOptions!
+static Neotales.KeePass.KdbxWriteOptions.From(Neotales.KeePass.KdbxOuterHeader! header) -> Neotales.KeePass.KdbxWriteOptions!
+static Neotales.KeePass.KdbxXml.CreateReader(System.IO.Stream! source, Neotales.KeePass.KdbxReadOptions? options = null) -> System.Xml.XmlReader!
+static Neotales.KeePass.KdbxXml.CreateWriter(System.IO.Stream! destination) -> System.Xml.XmlWriter!
+static Neotales.KeePass.KdbxXml.ExportAsync(Neotales.KeePass.KeePassDatabase! database, System.IO.Stream! destination, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Neotales.KeePass.KdbxXml.ImportAsync(System.IO.Stream! source, Neotales.KeePass.KdbxReadOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.KeePass.KeePassDatabase!>!
+static Neotales.KeePass.KdbxXml.MoveToRootAsync(System.Xml.XmlReader! reader, string! expectedRoot, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+static Neotales.KeePass.KdbxXml.ReadRequiredElementTextAsync(System.Xml.XmlReader! reader, string! elementName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string!>
+static Neotales.KeePass.KdbxXml.ValidateAsync(System.IO.Stream! xml, System.IO.Stream! schema, Neotales.KeePass.KdbxReadOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+static Neotales.KeePass.KdbxXmlMetaCodec.ReadAsync(System.Xml.XmlReader! reader, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.KeePass.KeePassMeta!>
+static Neotales.KeePass.KdbxXmlMetaCodec.WriteAsync(System.Xml.XmlWriter! writer, Neotales.KeePass.KeePassMeta! meta, bool base64Timestamps = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+static Neotales.KeePass.KdbxXmlTreeCodec.ReadRootAsync(System.Xml.XmlReader! reader, Neotales.KeePass.KeePassDatabase! database, Neotales.KeePass.IKdbxInnerStream? innerStream = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+static Neotales.KeePass.KdbxXmlTreeCodec.ResolveAttachmentReferences(Neotales.KeePass.KeePassDatabase! database) -> void
+static Neotales.KeePass.KdbxXmlTreeCodec.WriteEntryAsync(System.Xml.XmlWriter! writer, Neotales.KeePass.KeePassEntry! entry, Neotales.KeePass.IKdbxInnerStream? innerStream = null, bool base64Timestamps = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+static Neotales.KeePass.KdbxXmlTreeCodec.WriteGroupAsync(System.Xml.XmlWriter! writer, Neotales.KeePass.KeePassGroup! group, Neotales.KeePass.IKdbxInnerStream? innerStream = null, bool base64Timestamps = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+static Neotales.KeePass.KdbxXmlTreeCodec.WriteRootAsync(System.Xml.XmlWriter! writer, Neotales.KeePass.KeePassDatabase! database, Neotales.KeePass.IKdbxInnerStream? innerStream = null, bool base64Timestamps = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+static Neotales.KeePass.KeePassAutoTypeAssociation.operator !=(Neotales.KeePass.KeePassAutoTypeAssociation? left, Neotales.KeePass.KeePassAutoTypeAssociation? right) -> bool
+static Neotales.KeePass.KeePassAutoTypeAssociation.operator ==(Neotales.KeePass.KeePassAutoTypeAssociation? left, Neotales.KeePass.KeePassAutoTypeAssociation? right) -> bool
+static Neotales.KeePass.KeePassCustomDataItem.operator !=(Neotales.KeePass.KeePassCustomDataItem? left, Neotales.KeePass.KeePassCustomDataItem? right) -> bool
+static Neotales.KeePass.KeePassCustomDataItem.operator ==(Neotales.KeePass.KeePassCustomDataItem? left, Neotales.KeePass.KeePassCustomDataItem? right) -> bool
+static Neotales.KeePass.KeePassDeletedObject.operator !=(Neotales.KeePass.KeePassDeletedObject? left, Neotales.KeePass.KeePassDeletedObject? right) -> bool
+static Neotales.KeePass.KeePassDeletedObject.operator ==(Neotales.KeePass.KeePassDeletedObject? left, Neotales.KeePass.KeePassDeletedObject? right) -> bool
+static Neotales.KeePass.KeePassPathOptions.Default.get -> Neotales.KeePass.KeePassPathOptions!
+static Neotales.KeePass.ProtectedValue.FromBytes(System.ReadOnlySpan<byte> value, bool isProtected = false) -> Neotales.KeePass.ProtectedValue!
+static Neotales.KeePass.ProtectedValue.FromText(string! value, bool isProtected = false) -> Neotales.KeePass.ProtectedValue!

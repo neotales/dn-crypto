@@ -1,0 +1,394 @@
+#nullable enable
+abstract Neotales.Age.AgeIdentity.Kind.get -> string!
+abstract Neotales.Age.AgeIdentity.Unwrap(System.Collections.Generic.IReadOnlyList<Neotales.Age.Stanza!>! stanzas) -> byte[]?
+abstract Neotales.Age.AgeRecipient.Kind.get -> string!
+abstract Neotales.Age.AgeRecipient.Wrap(byte[]! fileKey) -> System.Collections.Generic.IReadOnlyList<Neotales.Age.Stanza!>!
+const Neotales.Age.AgeArmor.Begin = "-----BEGIN AGE ENCRYPTED FILE-----" -> string!
+const Neotales.Age.AgeArmor.End = "-----END AGE ENCRYPTED FILE-----" -> string!
+Neotales.Age.AgeArmor
+Neotales.Age.AgeArmorReader
+Neotales.Age.AgeArmorReader.AgeArmorReader(System.IO.Stream! source, Neotales.Age.AgeReadOptions? options = null) -> void
+Neotales.Age.AgeArmorWriter
+Neotales.Age.AgeArmorWriter.AgeArmorWriter(System.IO.Stream! destination) -> void
+Neotales.Age.AgeArmorWriter.Complete() -> void
+Neotales.Age.AgeDecryptionReaderAt
+Neotales.Age.AgeDecryptionReaderAt.Deconstruct(out System.IO.Stream! reader, out long length) -> void
+Neotales.Age.AgeDecryptionReaderAt.PlaintextSize.get -> long
+Neotales.Age.AgeDecryptionReaderAt.ReadAt(byte[]! buffer, int offset, int count, long position) -> int
+Neotales.Age.AgeDecryptionReaderAt.ReadAt(System.Span<byte> buffer, long offset) -> int
+Neotales.Age.AgeDecryptionReaderAt.Reader.get -> Neotales.Age.AgeDecryptionReaderAt!
+Neotales.Age.AgeDecryptionStream
+Neotales.Age.AgeEncryptionReader
+Neotales.Age.AgeEncryptionStream
+Neotales.Age.AgeEncryptionStream.Complete() -> void
+Neotales.Age.AgeException
+Neotales.Age.AgeException.AgeException() -> void
+Neotales.Age.AgeException.AgeException(string? message) -> void
+Neotales.Age.AgeException.AgeException(string? message, System.Exception? innerException) -> void
+Neotales.Age.AgeFile
+Neotales.Age.AgeIdentity
+Neotales.Age.AgeIdentity.AgeIdentity() -> void
+Neotales.Age.AgeIdentity.Dispose() -> void
+Neotales.Age.AgeKey
+Neotales.Age.AgeKey.<Clone>$() -> Neotales.Age.AgeKey!
+Neotales.Age.AgeKey.AgeKey(string! publicKey, string! privateKey) -> void
+Neotales.Age.AgeKey.Equals(Neotales.Age.AgeKey? other) -> bool
+Neotales.Age.AgeKey.PrivateKey.get -> string!
+Neotales.Age.AgeKey.PublicKey.get -> string!
+Neotales.Age.AgeNoIdentityMatchException
+Neotales.Age.AgeNoIdentityMatchException.AgeNoIdentityMatchException(System.Collections.Generic.IReadOnlyList<string!>! stanzaTypes, System.Collections.Generic.IReadOnlyList<System.Exception!>! errors) -> void
+Neotales.Age.AgeNoIdentityMatchException.Errors.get -> System.Collections.Generic.IReadOnlyList<System.Exception!>!
+Neotales.Age.AgeNoIdentityMatchException.StanzaTypes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Age.AgeParser
+Neotales.Age.AgePlugin
+Neotales.Age.AgePluginClientOptions
+Neotales.Age.AgePluginClientOptions.AgePluginClientOptions() -> void
+Neotales.Age.AgePluginClientOptions.PluginDirectory.get -> string?
+Neotales.Age.AgePluginClientOptions.PluginDirectory.init -> void
+Neotales.Age.AgePluginClientOptions.WorkingDirectory.get -> string?
+Neotales.Age.AgePluginClientOptions.WorkingDirectory.init -> void
+Neotales.Age.AgePluginClientUI
+Neotales.Age.AgePluginClientUI.AgePluginClientUI() -> void
+Neotales.Age.AgePluginClientUI.Confirm.get -> System.Func<string!, string!, string!, string!, bool>?
+Neotales.Age.AgePluginClientUI.Confirm.init -> void
+Neotales.Age.AgePluginClientUI.DisplayMessage.get -> System.Action<string!, string!>?
+Neotales.Age.AgePluginClientUI.DisplayMessage.init -> void
+Neotales.Age.AgePluginClientUI.RequestValue.get -> System.Func<string!, string!, bool, string!>?
+Neotales.Age.AgePluginClientUI.RequestValue.init -> void
+Neotales.Age.AgePluginClientUI.WaitTimer.get -> System.Action<string!>?
+Neotales.Age.AgePluginClientUI.WaitTimer.init -> void
+Neotales.Age.AgePluginEncoding
+Neotales.Age.AgePluginException
+Neotales.Age.AgePluginException.AgePluginException(string? message) -> void
+Neotales.Age.AgePluginException.AgePluginException(string? message, System.Exception? innerException) -> void
+Neotales.Age.AgePluginException.PluginName.get -> string!
+Neotales.Age.AgePluginIdentity
+Neotales.Age.AgePluginIdentity.AgePluginIdentity(string! encoding, Neotales.Age.AgePluginClientUI? ui = null, Neotales.Age.AgePluginClientOptions? options = null) -> void
+Neotales.Age.AgePluginIdentity.Encoding.get -> string!
+Neotales.Age.AgePluginIdentity.Name.get -> string!
+Neotales.Age.AgePluginIdentity.Recipient() -> Neotales.Age.AgePluginRecipient!
+Neotales.Age.AgePluginNoMatchException
+Neotales.Age.AgePluginNoMatchException.AgePluginNoMatchException(string! pluginName, System.Collections.Generic.IReadOnlyList<string!>? stanzaTypes = null) -> void
+Neotales.Age.AgePluginNoMatchException.StanzaTypes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Age.AgePluginNotFoundException
+Neotales.Age.AgePluginNotFoundException.AgePluginNotFoundException(string! pluginName, System.Exception? innerException = null) -> void
+Neotales.Age.AgePluginProcessException
+Neotales.Age.AgePluginProcessException.AgePluginProcessException(string! pluginName, string! message, System.Exception? innerException = null) -> void
+Neotales.Age.AgePluginProtocolException
+Neotales.Age.AgePluginProtocolException.AgePluginProtocolException(string! pluginName, string! message, System.Exception? innerException = null) -> void
+Neotales.Age.AgePluginRecipient
+Neotales.Age.AgePluginRecipient.AgePluginRecipient(string! encoding, Neotales.Age.AgePluginClientUI? ui = null, Neotales.Age.AgePluginClientOptions? options = null) -> void
+Neotales.Age.AgePluginRecipient.Encoding.get -> string!
+Neotales.Age.AgePluginRecipient.Name.get -> string!
+Neotales.Age.AgePluginRecipient.WrapWithLabels(byte[]! fileKey, out System.Collections.Generic.IReadOnlyList<string!>! labels) -> System.Collections.Generic.IReadOnlyList<Neotales.Age.Stanza!>!
+Neotales.Age.AgePluginServer
+Neotales.Age.AgePluginServer.AgePluginServer(string! name) -> void
+Neotales.Age.AgePluginServer.Confirm(string! prompt, string! yes, string! no = "") -> bool
+Neotales.Age.AgePluginServer.DisplayMessage(string! message) -> void
+Neotales.Age.AgePluginServer.HandleIdentity(System.Func<byte[]!, Neotales.Age.AgeIdentity?>! handler) -> void
+Neotales.Age.AgePluginServer.HandleIdentityAsRecipient(System.Func<byte[]!, Neotales.Age.AgeRecipient?>! handler) -> void
+Neotales.Age.AgePluginServer.HandleIdentityEncoding(System.Func<string!, Neotales.Age.AgeIdentity?>! handler) -> void
+Neotales.Age.AgePluginServer.HandleIdentityEncodingAsRecipient(System.Func<string!, Neotales.Age.AgeRecipient?>! handler) -> void
+Neotales.Age.AgePluginServer.HandleRecipient(System.Func<byte[]!, Neotales.Age.AgeRecipient?>! handler) -> void
+Neotales.Age.AgePluginServer.HandleRecipientEncoding(System.Func<string!, Neotales.Age.AgeRecipient?>! handler) -> void
+Neotales.Age.AgePluginServer.IdentityV1() -> int
+Neotales.Age.AgePluginServer.Main() -> int
+Neotales.Age.AgePluginServer.Main(string? stateMachine) -> int
+Neotales.Age.AgePluginServer.Name.get -> string!
+Neotales.Age.AgePluginServer.RecipientV1() -> int
+Neotales.Age.AgePluginServer.RequestValue(string! prompt, bool secret) -> string!
+Neotales.Age.AgePluginServer.Run() -> int
+Neotales.Age.AgePluginServer.Run(string? stateMachine) -> int
+Neotales.Age.AgePluginServer.SetIO(System.IO.Stream! input, System.IO.Stream! output, System.IO.Stream! error) -> void
+Neotales.Age.AgePluginServer.SetIO(System.IO.Stream! input, System.IO.TextWriter! output, System.IO.TextWriter! error) -> void
+Neotales.Age.AgePluginServerInteractionException
+Neotales.Age.AgePluginServerInteractionException.AgePluginServerInteractionException(string! message) -> void
+Neotales.Age.AgePluginServerInteractionException.AgePluginServerInteractionException(string! message, System.Exception? innerException) -> void
+Neotales.Age.AgeReadOptions
+Neotales.Age.AgeReadOptions.AgeReadOptions() -> void
+Neotales.Age.AgeReadOptions.MaxHeaderBytes.get -> int
+Neotales.Age.AgeReadOptions.MaxHeaderBytes.init -> void
+Neotales.Age.AgeReadOptions.MaxPayloadBytes.get -> int
+Neotales.Age.AgeReadOptions.MaxPayloadBytes.init -> void
+Neotales.Age.AgeReadOptions.MaxStanzaArguments.get -> int
+Neotales.Age.AgeReadOptions.MaxStanzaArguments.init -> void
+Neotales.Age.AgeReadOptions.MaxStanzaBodyBytes.get -> int
+Neotales.Age.AgeReadOptions.MaxStanzaBodyBytes.init -> void
+Neotales.Age.AgeReadOptions.MaxStanzas.get -> int
+Neotales.Age.AgeReadOptions.MaxStanzas.init -> void
+Neotales.Age.AgeRecipient
+Neotales.Age.AgeRecipient.AgeRecipient() -> void
+Neotales.Age.AgeRecipient.Dispose() -> void
+Neotales.Age.EncryptedSshIdentity
+Neotales.Age.EncryptedSshIdentity.EncryptedSshIdentity(string! publicKey, byte[]! encryptedPrivateKey, System.Func<byte[]?>! passphraseCallback) -> void
+Neotales.Age.EncryptedSshIdentity.EncryptedSshIdentity(string! publicKey, string! encryptedPrivateKey, System.Func<byte[]?>! passphraseCallback) -> void
+Neotales.Age.EncryptedSshIdentity.EncryptedSshIdentity(string! publicKey, string! encryptedPrivateKey, System.Func<string?>! passphraseCallback) -> void
+Neotales.Age.EncryptedSshIdentity.Recipient() -> Neotales.Age.AgeRecipient!
+Neotales.Age.IAgePluginServerRecipientLabels
+Neotales.Age.IAgePluginServerRecipientLabels.Labels.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Age.IAgeRecipientWithLabels
+Neotales.Age.IAgeRecipientWithLabels.WrapWithLabels(byte[]! fileKey, out System.Collections.Generic.IReadOnlyList<string!>! labels) -> System.Collections.Generic.IReadOnlyList<Neotales.Age.Stanza!>!
+Neotales.Age.MlKem768P256TagAgeRecipient
+Neotales.Age.MlKem768P256TagAgeRecipient.MlKem768P256TagAgeRecipient(string! publicKey) -> void
+Neotales.Age.MlKem768P256TagAgeRecipient.MlKem768P256TagAgeRecipient(System.ReadOnlySpan<byte> publicKey) -> void
+Neotales.Age.MlKem768X25519AgeIdentity
+Neotales.Age.MlKem768X25519AgeIdentity.MlKem768X25519AgeIdentity(string! privateKey) -> void
+Neotales.Age.MlKem768X25519AgeIdentity.MlKem768X25519AgeIdentity(System.ReadOnlySpan<byte> seed) -> void
+Neotales.Age.MlKem768X25519AgeIdentity.PrivateKey.get -> string!
+Neotales.Age.MlKem768X25519AgeIdentity.PublicKey.get -> string!
+Neotales.Age.MlKem768X25519AgeIdentity.PublicRecipient.get -> Neotales.Age.MlKem768X25519AgeRecipient!
+Neotales.Age.MlKem768X25519AgeIdentity.Recipient() -> Neotales.Age.MlKem768X25519AgeRecipient!
+Neotales.Age.MlKem768X25519AgeKey
+Neotales.Age.MlKem768X25519AgeKey.<Clone>$() -> Neotales.Age.MlKem768X25519AgeKey!
+Neotales.Age.MlKem768X25519AgeKey.Equals(Neotales.Age.MlKem768X25519AgeKey? other) -> bool
+Neotales.Age.MlKem768X25519AgeKey.Identity() -> Neotales.Age.MlKem768X25519AgeIdentity!
+Neotales.Age.MlKem768X25519AgeKey.MlKem768X25519AgeKey(string! publicKey, string! privateKey) -> void
+Neotales.Age.MlKem768X25519AgeKey.PrivateKey.get -> string!
+Neotales.Age.MlKem768X25519AgeKey.PublicKey.get -> string!
+Neotales.Age.MlKem768X25519AgeKey.Recipient() -> Neotales.Age.MlKem768X25519AgeRecipient!
+Neotales.Age.MlKem768X25519AgeRecipient
+Neotales.Age.MlKem768X25519AgeRecipient.MlKem768X25519AgeRecipient(string! publicKey) -> void
+Neotales.Age.MlKem768X25519AgeRecipient.MlKem768X25519AgeRecipient(System.ReadOnlySpan<byte> publicKey) -> void
+Neotales.Age.MlKem768X25519AgeRecipient.PostQuantum.get -> bool
+Neotales.Age.MlKem768X25519AgeRecipient.PublicKey.get -> string!
+Neotales.Age.MlKem768X25519AgeRecipient.WrapWithLabels(byte[]! fileKey, out System.Collections.Generic.IReadOnlyList<string!>! labels) -> System.Collections.Generic.IReadOnlyList<Neotales.Age.Stanza!>!
+Neotales.Age.P256TagAgeRecipient
+Neotales.Age.P256TagAgeRecipient.P256TagAgeRecipient(string! publicKey) -> void
+Neotales.Age.P256TagAgeRecipient.P256TagAgeRecipient(System.ReadOnlySpan<byte> publicKey) -> void
+Neotales.Age.SshEd25519Key
+Neotales.Age.SshRsaKey
+Neotales.Age.Stanza
+Neotales.Age.Stanza.<Clone>$() -> Neotales.Age.Stanza!
+Neotales.Age.Stanza.Args.get -> string![]!
+Neotales.Age.Stanza.Body.get -> byte[]!
+Neotales.Age.Stanza.Equals(Neotales.Age.Stanza? other) -> bool
+Neotales.Age.Stanza.Stanza(string! type, string![]! args, byte[]! body) -> void
+Neotales.Age.Stanza.Type.get -> string!
+Neotales.Age.TagAgeRecipient
+Neotales.Age.TagAgeRecipient.Hybrid.get -> bool
+Neotales.Age.TagAgeRecipient.PostQuantum.get -> bool
+Neotales.Age.TagAgeRecipient.PublicKey.get -> string!
+Neotales.Age.TagAgeRecipient.Tag(System.ReadOnlySpan<byte> encapsulatedKey) -> byte[]!
+Neotales.Age.TagAgeRecipient.TagAgeRecipient(string! publicKey) -> void
+Neotales.Age.TagAgeRecipient.TagAgeRecipient(System.ReadOnlySpan<byte> publicKey) -> void
+Neotales.Age.TagAgeRecipient.TagAgeRecipient(System.ReadOnlySpan<byte> publicKey, bool hybrid) -> void
+Neotales.Age.TagAgeRecipient.WrapWithLabels(byte[]! fileKey, out System.Collections.Generic.IReadOnlyList<string!>! labels) -> System.Collections.Generic.IReadOnlyList<Neotales.Age.Stanza!>!
+virtual Neotales.Age.AgeIdentity.Dispose(bool disposing) -> void
+virtual Neotales.Age.AgeRecipient.Dispose(bool disposing) -> void
+override Neotales.Age.AgeArmorReader.CanRead.get -> bool
+override Neotales.Age.AgeArmorReader.CanSeek.get -> bool
+override Neotales.Age.AgeArmorReader.CanWrite.get -> bool
+override Neotales.Age.AgeArmorReader.Flush() -> void
+override Neotales.Age.AgeArmorReader.FlushAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+override Neotales.Age.AgeArmorReader.Length.get -> long
+override Neotales.Age.AgeArmorReader.Position.get -> long
+override Neotales.Age.AgeArmorReader.Position.set -> void
+override Neotales.Age.AgeArmorReader.Read(byte[]! buffer, int offset, int count) -> int
+override Neotales.Age.AgeArmorReader.Read(System.Span<byte> buffer) -> int
+override Neotales.Age.AgeArmorReader.ReadAsync(byte[]! buffer, int offset, int count, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+override Neotales.Age.AgeArmorReader.ReadAsync(System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<int>
+override Neotales.Age.AgeArmorReader.Seek(long offset, System.IO.SeekOrigin origin) -> long
+override Neotales.Age.AgeArmorReader.SetLength(long value) -> void
+override Neotales.Age.AgeArmorReader.Write(byte[]! buffer, int offset, int count) -> void
+override Neotales.Age.AgeArmorReader.Write(System.ReadOnlySpan<byte> buffer) -> void
+override Neotales.Age.AgeArmorWriter.CanRead.get -> bool
+override Neotales.Age.AgeArmorWriter.CanSeek.get -> bool
+override Neotales.Age.AgeArmorWriter.CanWrite.get -> bool
+override Neotales.Age.AgeArmorWriter.Flush() -> void
+override Neotales.Age.AgeArmorWriter.FlushAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+override Neotales.Age.AgeArmorWriter.Length.get -> long
+override Neotales.Age.AgeArmorWriter.Position.get -> long
+override Neotales.Age.AgeArmorWriter.Position.set -> void
+override Neotales.Age.AgeArmorWriter.Read(byte[]! buffer, int offset, int count) -> int
+override Neotales.Age.AgeArmorWriter.Seek(long offset, System.IO.SeekOrigin origin) -> long
+override Neotales.Age.AgeArmorWriter.SetLength(long value) -> void
+override Neotales.Age.AgeArmorWriter.Write(byte[]! buffer, int offset, int count) -> void
+override Neotales.Age.AgeArmorWriter.Write(System.ReadOnlySpan<byte> buffer) -> void
+override Neotales.Age.AgeArmorWriter.WriteAsync(byte[]! buffer, int offset, int count, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+override Neotales.Age.AgeArmorWriter.WriteAsync(System.ReadOnlyMemory<byte> buffer, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+override Neotales.Age.AgeDecryptionReaderAt.CanRead.get -> bool
+override Neotales.Age.AgeDecryptionReaderAt.CanSeek.get -> bool
+override Neotales.Age.AgeDecryptionReaderAt.CanWrite.get -> bool
+override Neotales.Age.AgeDecryptionReaderAt.Flush() -> void
+override Neotales.Age.AgeDecryptionReaderAt.FlushAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+override Neotales.Age.AgeDecryptionReaderAt.Length.get -> long
+override Neotales.Age.AgeDecryptionReaderAt.Position.get -> long
+override Neotales.Age.AgeDecryptionReaderAt.Position.set -> void
+override Neotales.Age.AgeDecryptionReaderAt.Read(byte[]! buffer, int offset, int count) -> int
+override Neotales.Age.AgeDecryptionReaderAt.Read(System.Span<byte> buffer) -> int
+override Neotales.Age.AgeDecryptionReaderAt.ReadAsync(byte[]! buffer, int offset, int count, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+override Neotales.Age.AgeDecryptionReaderAt.ReadAsync(System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<int>
+override Neotales.Age.AgeDecryptionReaderAt.Seek(long offset, System.IO.SeekOrigin origin) -> long
+override Neotales.Age.AgeDecryptionReaderAt.SetLength(long value) -> void
+override Neotales.Age.AgeDecryptionReaderAt.Write(byte[]! buffer, int offset, int count) -> void
+override Neotales.Age.AgeDecryptionReaderAt.Write(System.ReadOnlySpan<byte> buffer) -> void
+override Neotales.Age.AgeDecryptionStream.CanRead.get -> bool
+override Neotales.Age.AgeDecryptionStream.CanSeek.get -> bool
+override Neotales.Age.AgeDecryptionStream.CanWrite.get -> bool
+override Neotales.Age.AgeDecryptionStream.Flush() -> void
+override Neotales.Age.AgeDecryptionStream.FlushAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+override Neotales.Age.AgeDecryptionStream.Length.get -> long
+override Neotales.Age.AgeDecryptionStream.Position.get -> long
+override Neotales.Age.AgeDecryptionStream.Position.set -> void
+override Neotales.Age.AgeDecryptionStream.Read(byte[]! buffer, int offset, int count) -> int
+override Neotales.Age.AgeDecryptionStream.Read(System.Span<byte> buffer) -> int
+override Neotales.Age.AgeDecryptionStream.ReadAsync(byte[]! buffer, int offset, int count, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+override Neotales.Age.AgeDecryptionStream.ReadAsync(System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<int>
+override Neotales.Age.AgeDecryptionStream.Seek(long offset, System.IO.SeekOrigin origin) -> long
+override Neotales.Age.AgeDecryptionStream.SetLength(long value) -> void
+override Neotales.Age.AgeDecryptionStream.Write(byte[]! buffer, int offset, int count) -> void
+override Neotales.Age.AgeDecryptionStream.Write(System.ReadOnlySpan<byte> buffer) -> void
+override Neotales.Age.AgeEncryptionReader.CanRead.get -> bool
+override Neotales.Age.AgeEncryptionReader.CanSeek.get -> bool
+override Neotales.Age.AgeEncryptionReader.CanWrite.get -> bool
+override Neotales.Age.AgeEncryptionReader.Flush() -> void
+override Neotales.Age.AgeEncryptionReader.FlushAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+override Neotales.Age.AgeEncryptionReader.Length.get -> long
+override Neotales.Age.AgeEncryptionReader.Position.get -> long
+override Neotales.Age.AgeEncryptionReader.Position.set -> void
+override Neotales.Age.AgeEncryptionReader.Read(byte[]! buffer, int offset, int count) -> int
+override Neotales.Age.AgeEncryptionReader.Read(System.Span<byte> buffer) -> int
+override Neotales.Age.AgeEncryptionReader.ReadAsync(byte[]! buffer, int offset, int count, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+override Neotales.Age.AgeEncryptionReader.ReadAsync(System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<int>
+override Neotales.Age.AgeEncryptionReader.Seek(long offset, System.IO.SeekOrigin origin) -> long
+override Neotales.Age.AgeEncryptionReader.SetLength(long value) -> void
+override Neotales.Age.AgeEncryptionReader.Write(byte[]! buffer, int offset, int count) -> void
+override Neotales.Age.AgeEncryptionReader.Write(System.ReadOnlySpan<byte> buffer) -> void
+override Neotales.Age.AgeEncryptionStream.CanRead.get -> bool
+override Neotales.Age.AgeEncryptionStream.CanSeek.get -> bool
+override Neotales.Age.AgeEncryptionStream.CanWrite.get -> bool
+override Neotales.Age.AgeEncryptionStream.Flush() -> void
+override Neotales.Age.AgeEncryptionStream.FlushAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+override Neotales.Age.AgeEncryptionStream.Length.get -> long
+override Neotales.Age.AgeEncryptionStream.Position.get -> long
+override Neotales.Age.AgeEncryptionStream.Position.set -> void
+override Neotales.Age.AgeEncryptionStream.Read(byte[]! buffer, int offset, int count) -> int
+override Neotales.Age.AgeEncryptionStream.Seek(long offset, System.IO.SeekOrigin origin) -> long
+override Neotales.Age.AgeEncryptionStream.SetLength(long value) -> void
+override Neotales.Age.AgeEncryptionStream.Write(byte[]! buffer, int offset, int count) -> void
+override Neotales.Age.AgeEncryptionStream.Write(System.ReadOnlySpan<byte> buffer) -> void
+override Neotales.Age.AgeEncryptionStream.WriteAsync(byte[]! buffer, int offset, int count, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+override Neotales.Age.AgeEncryptionStream.WriteAsync(System.ReadOnlyMemory<byte> buffer, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+override Neotales.Age.AgeKey.Equals(object? obj) -> bool
+override Neotales.Age.AgeKey.GetHashCode() -> int
+override Neotales.Age.AgeKey.ToString() -> string!
+override Neotales.Age.AgePluginIdentity.Kind.get -> string!
+override Neotales.Age.AgePluginIdentity.ToString() -> string!
+override Neotales.Age.AgePluginIdentity.Unwrap(System.Collections.Generic.IReadOnlyList<Neotales.Age.Stanza!>! stanzas) -> byte[]?
+override Neotales.Age.AgePluginRecipient.Kind.get -> string!
+override Neotales.Age.AgePluginRecipient.Labels.get -> System.Collections.Generic.IReadOnlyList<string!>!
+override Neotales.Age.AgePluginRecipient.ToString() -> string!
+override Neotales.Age.AgePluginRecipient.Wrap(byte[]! fileKey) -> System.Collections.Generic.IReadOnlyList<Neotales.Age.Stanza!>!
+override Neotales.Age.EncryptedSshIdentity.Dispose(bool disposing) -> void
+override Neotales.Age.EncryptedSshIdentity.Kind.get -> string!
+override Neotales.Age.EncryptedSshIdentity.Unwrap(System.Collections.Generic.IReadOnlyList<Neotales.Age.Stanza!>! stanzas) -> byte[]?
+override Neotales.Age.MlKem768X25519AgeIdentity.Kind.get -> string!
+override Neotales.Age.MlKem768X25519AgeIdentity.ToString() -> string!
+override Neotales.Age.MlKem768X25519AgeIdentity.Unwrap(System.Collections.Generic.IReadOnlyList<Neotales.Age.Stanza!>! stanzas) -> byte[]?
+override Neotales.Age.MlKem768X25519AgeKey.Equals(object? obj) -> bool
+override Neotales.Age.MlKem768X25519AgeKey.GetHashCode() -> int
+override Neotales.Age.MlKem768X25519AgeKey.ToString() -> string!
+override Neotales.Age.MlKem768X25519AgeRecipient.Kind.get -> string!
+override Neotales.Age.MlKem768X25519AgeRecipient.Labels.get -> System.Collections.Generic.IReadOnlyList<string!>!
+override Neotales.Age.MlKem768X25519AgeRecipient.ToString() -> string!
+override Neotales.Age.MlKem768X25519AgeRecipient.Wrap(byte[]! fileKey) -> System.Collections.Generic.IReadOnlyList<Neotales.Age.Stanza!>!
+override Neotales.Age.Stanza.Equals(object? obj) -> bool
+override Neotales.Age.Stanza.GetHashCode() -> int
+override Neotales.Age.Stanza.ToString() -> string!
+override Neotales.Age.TagAgeRecipient.Kind.get -> string!
+override Neotales.Age.TagAgeRecipient.Labels.get -> System.Collections.Generic.IReadOnlyList<string!>!
+override Neotales.Age.TagAgeRecipient.ToString() -> string!
+override Neotales.Age.TagAgeRecipient.Wrap(byte[]! fileKey) -> System.Collections.Generic.IReadOnlyList<Neotales.Age.Stanza!>!
+static Neotales.Age.AgeArmor.CreateReader(System.IO.Stream! input, Neotales.Age.AgeReadOptions? options = null) -> Neotales.Age.AgeArmorReader!
+static Neotales.Age.AgeArmor.CreateWriter(System.IO.Stream! output) -> Neotales.Age.AgeArmorWriter!
+static Neotales.Age.AgeArmor.Decode(System.IO.Stream! input, System.IO.Stream! output, Neotales.Age.AgeReadOptions? options = null) -> void
+static Neotales.Age.AgeArmor.Decode(System.ReadOnlySpan<char> armored) -> byte[]!
+static Neotales.Age.AgeArmor.Decode(System.ReadOnlySpan<char> armored, Neotales.Age.AgeReadOptions! options) -> byte[]!
+static Neotales.Age.AgeArmor.Encode(System.IO.Stream! input, System.IO.Stream! output) -> void
+static Neotales.Age.AgeArmor.Encode(System.ReadOnlySpan<byte> binary) -> string!
+static Neotales.Age.AgeArmor.NewReader(System.IO.Stream! input, Neotales.Age.AgeReadOptions? options = null) -> Neotales.Age.AgeArmorReader!
+static Neotales.Age.AgeArmor.NewWriter(System.IO.Stream! output) -> Neotales.Age.AgeArmorWriter!
+static Neotales.Age.AgeArmor.Reader(System.IO.Stream! input, Neotales.Age.AgeReadOptions? options = null) -> Neotales.Age.AgeArmorReader!
+static Neotales.Age.AgeArmor.Writer(System.IO.Stream! output) -> Neotales.Age.AgeArmorWriter!
+static Neotales.Age.AgeFile.CreateDecryptor(System.IO.Stream! input, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeIdentity!>! identities, Neotales.Age.AgeReadOptions? options = null) -> Neotales.Age.AgeDecryptionStream!
+static Neotales.Age.AgeFile.CreateDecryptReader(System.IO.Stream! input, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeIdentity!>! identities, Neotales.Age.AgeReadOptions? options = null) -> Neotales.Age.AgeDecryptionStream!
+static Neotales.Age.AgeFile.CreateEncryptionStream(System.IO.Stream! output, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeRecipient!>! recipients, bool armored = false) -> Neotales.Age.AgeEncryptionStream!
+static Neotales.Age.AgeFile.CreateEncryptor(System.IO.Stream! output, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeRecipient!>! recipients, bool armored = false) -> Neotales.Age.AgeEncryptionStream!
+static Neotales.Age.AgeFile.CreateReaderAt(System.IO.Stream! input, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeIdentity!>! identities, Neotales.Age.AgeReadOptions? options = null) -> Neotales.Age.AgeDecryptionReaderAt!
+static Neotales.Age.AgeFile.CreateWriteStream(System.IO.Stream! output, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeRecipient!>! recipients, bool armored = false) -> Neotales.Age.AgeEncryptionStream!
+static Neotales.Age.AgeFile.Decrypt(System.IO.Stream! input, System.IO.Stream! output, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeIdentity!>! identities, Neotales.Age.AgeReadOptions? options = null) -> void
+static Neotales.Age.AgeFile.DecryptFile(string! inputPath, string! outputPath, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeIdentity!>! identities) -> void
+static Neotales.Age.AgeFile.DecryptHeader(System.IO.Stream! header, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeIdentity!>! identities, Neotales.Age.AgeReadOptions? options = null) -> byte[]!
+static Neotales.Age.AgeFile.DecryptHeader(System.ReadOnlySpan<byte> header, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeIdentity!>! identities, Neotales.Age.AgeReadOptions? options = null) -> byte[]!
+static Neotales.Age.AgeFile.DecryptReader(System.IO.Stream! input, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeIdentity!>! identities, Neotales.Age.AgeReadOptions? options = null) -> Neotales.Age.AgeDecryptionStream!
+static Neotales.Age.AgeFile.DecryptReaderAt(System.IO.Stream! input, long encryptedSize, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeIdentity!>! identities, Neotales.Age.AgeReadOptions? options = null) -> Neotales.Age.AgeDecryptionReaderAt!
+static Neotales.Age.AgeFile.DecryptReaderAt(System.IO.Stream! input, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeIdentity!>! identities, Neotales.Age.AgeReadOptions? options = null) -> Neotales.Age.AgeDecryptionReaderAt!
+static Neotales.Age.AgeFile.Encrypt(System.IO.Stream! input, System.IO.Stream! output, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeRecipient!>! recipients, bool armored = false) -> void
+static Neotales.Age.AgeFile.EncryptFile(string! inputPath, string! outputPath, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeRecipient!>! recipients) -> void
+static Neotales.Age.AgeFile.EncryptReader(System.IO.Stream! input, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeRecipient!>! recipients) -> Neotales.Age.AgeEncryptionReader!
+static Neotales.Age.AgeFile.EncryptWriter(System.IO.Stream! output, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeRecipient!>! recipients, bool armored = false) -> Neotales.Age.AgeEncryptionStream!
+static Neotales.Age.AgeFile.ExtractHeader(System.IO.Stream! input, Neotales.Age.AgeReadOptions? options = null) -> byte[]!
+static Neotales.Age.AgeFile.NewInjectedFileKeyIdentity(System.ReadOnlySpan<byte> fileKey) -> Neotales.Age.AgeIdentity!
+static Neotales.Age.AgeFile.OpenDecryptReaderAt(System.IO.Stream! input, long encryptedSize, System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeIdentity!>! identities, Neotales.Age.AgeReadOptions? options = null) -> (System.IO.Stream! reader, long length)
+static Neotales.Age.AgeIdentity.FromEncryptedSshPrivateKey(string! publicKey, byte[]! encryptedPrivateKey, System.Func<byte[]?>! passphraseCallback) -> Neotales.Age.AgeIdentity!
+static Neotales.Age.AgeIdentity.FromEncryptedSshPrivateKey(string! publicKey, string! encryptedPrivateKey, System.Func<byte[]?>! passphraseCallback) -> Neotales.Age.AgeIdentity!
+static Neotales.Age.AgeIdentity.FromEncryptedSshPrivateKey(string! publicKey, string! encryptedPrivateKey, System.Func<string?>! passphraseCallback) -> Neotales.Age.AgeIdentity!
+static Neotales.Age.AgeIdentity.FromFileKey(System.ReadOnlySpan<byte> fileKey) -> Neotales.Age.AgeIdentity!
+static Neotales.Age.AgeIdentity.FromInjectedFileKey(System.ReadOnlySpan<byte> fileKey) -> Neotales.Age.AgeIdentity!
+static Neotales.Age.AgeIdentity.FromPassphrase(string! passphrase, int maxWorkFactor = 22) -> Neotales.Age.AgeIdentity!
+static Neotales.Age.AgeIdentity.FromPrivateKey(string! privateKey) -> Neotales.Age.AgeIdentity!
+static Neotales.Age.AgeIdentity.FromSshPrivateKey(string! pem) -> Neotales.Age.AgeIdentity!
+static Neotales.Age.AgeIdentity.FromSshPrivateKey(string! pem, string! passphrase) -> Neotales.Age.AgeIdentity!
+static Neotales.Age.AgeIdentity.FromSshPrivateKey(string! pem, System.ReadOnlySpan<byte> passphrase) -> Neotales.Age.AgeIdentity!
+static Neotales.Age.AgeIdentity.FromSshPrivateKey(System.Security.Cryptography.RSA! rsa) -> Neotales.Age.AgeIdentity!
+static Neotales.Age.AgeKey.Create() -> Neotales.Age.AgeKey!
+static Neotales.Age.AgeKey.operator !=(Neotales.Age.AgeKey? left, Neotales.Age.AgeKey? right) -> bool
+static Neotales.Age.AgeKey.operator ==(Neotales.Age.AgeKey? left, Neotales.Age.AgeKey? right) -> bool
+static Neotales.Age.AgeParser.ParseIdentities(System.IO.Stream! input) -> System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeIdentity!>!
+static Neotales.Age.AgeParser.ParseRecipients(System.IO.Stream! input) -> System.Collections.Generic.IReadOnlyList<Neotales.Age.AgeRecipient!>!
+static Neotales.Age.AgePlugin.EncodeIdentity(string! name, byte[]? data) -> string!
+static Neotales.Age.AgePlugin.EncodeRecipient(string! name, byte[]? data) -> string!
+static Neotales.Age.AgePlugin.NewIdentity(string! encoding, Neotales.Age.AgePluginClientUI? ui = null, Neotales.Age.AgePluginClientOptions? options = null) -> Neotales.Age.AgePluginIdentity!
+static Neotales.Age.AgePlugin.NewIdentityWithoutData(string! name, Neotales.Age.AgePluginClientUI? ui = null, Neotales.Age.AgePluginClientOptions? options = null) -> Neotales.Age.AgePluginIdentity!
+static Neotales.Age.AgePlugin.NewRecipient(string! encoding, Neotales.Age.AgePluginClientUI? ui = null, Neotales.Age.AgePluginClientOptions? options = null) -> Neotales.Age.AgePluginRecipient!
+static Neotales.Age.AgePlugin.NewServer(string! name) -> Neotales.Age.AgePluginServer!
+static Neotales.Age.AgePlugin.ParseIdentity(string! encoding, Neotales.Age.AgePluginClientUI? ui = null, Neotales.Age.AgePluginClientOptions? options = null) -> Neotales.Age.AgePluginIdentity!
+static Neotales.Age.AgePlugin.ParseRecipient(string! encoding, Neotales.Age.AgePluginClientUI? ui = null, Neotales.Age.AgePluginClientOptions? options = null) -> Neotales.Age.AgePluginRecipient!
+static Neotales.Age.AgePlugin.TryParseIdentity(string? encoding, out string! name, out byte[]! data) -> bool
+static Neotales.Age.AgePlugin.TryParseRecipient(string? encoding, out string! name, out byte[]! data) -> bool
+static Neotales.Age.AgePluginEncoding.EncodeIdentity(string! name, byte[]? data) -> string!
+static Neotales.Age.AgePluginEncoding.EncodeRecipient(string! name, byte[]? data) -> string!
+static Neotales.Age.AgePluginEncoding.IsValidName(string? name) -> bool
+static Neotales.Age.AgePluginEncoding.ParseIdentity(string! encoding) -> (string! name, byte[]! data)
+static Neotales.Age.AgePluginEncoding.ParseRecipient(string! encoding) -> (string! name, byte[]! data)
+static Neotales.Age.AgePluginEncoding.TryParseIdentity(string? encoding, out string! name, out byte[]! data) -> bool
+static Neotales.Age.AgePluginEncoding.TryParseRecipient(string? encoding, out string! name, out byte[]! data) -> bool
+static Neotales.Age.AgePluginIdentity.Encode(string! name, byte[]? data) -> string!
+static Neotales.Age.AgePluginIdentity.Parse(string! encoding, Neotales.Age.AgePluginClientUI? ui = null, Neotales.Age.AgePluginClientOptions? options = null) -> Neotales.Age.AgePluginIdentity!
+static Neotales.Age.AgePluginRecipient.Encode(string! name, byte[]? data) -> string!
+static Neotales.Age.AgePluginRecipient.Parse(string! encoding, Neotales.Age.AgePluginClientUI? ui = null, Neotales.Age.AgePluginClientOptions? options = null) -> Neotales.Age.AgePluginRecipient!
+static Neotales.Age.AgeReadOptions.Default.get -> Neotales.Age.AgeReadOptions!
+static Neotales.Age.AgeRecipient.FromPassphrase(string! passphrase, int workFactor = 18) -> Neotales.Age.AgeRecipient!
+static Neotales.Age.AgeRecipient.FromPublicKey(string! publicKey) -> Neotales.Age.AgeRecipient!
+static Neotales.Age.AgeRecipient.FromSshPublicKey(string! authorizedKey) -> Neotales.Age.AgeRecipient!
+static Neotales.Age.MlKem768P256TagAgeRecipient.FromPublicKey(string! publicKey) -> Neotales.Age.MlKem768P256TagAgeRecipient!
+static Neotales.Age.MlKem768P256TagAgeRecipient.Parse(string! publicKey) -> Neotales.Age.MlKem768P256TagAgeRecipient!
+static Neotales.Age.MlKem768X25519AgeIdentity.Create() -> Neotales.Age.MlKem768X25519AgeIdentity!
+static Neotales.Age.MlKem768X25519AgeIdentity.FromPrivateKey(string! privateKey) -> Neotales.Age.MlKem768X25519AgeIdentity!
+static Neotales.Age.MlKem768X25519AgeIdentity.Generate() -> Neotales.Age.MlKem768X25519AgeIdentity!
+static Neotales.Age.MlKem768X25519AgeIdentity.Parse(string! privateKey) -> Neotales.Age.MlKem768X25519AgeIdentity!
+static Neotales.Age.MlKem768X25519AgeKey.Create() -> Neotales.Age.MlKem768X25519AgeKey!
+static Neotales.Age.MlKem768X25519AgeKey.operator !=(Neotales.Age.MlKem768X25519AgeKey? left, Neotales.Age.MlKem768X25519AgeKey? right) -> bool
+static Neotales.Age.MlKem768X25519AgeKey.operator ==(Neotales.Age.MlKem768X25519AgeKey? left, Neotales.Age.MlKem768X25519AgeKey? right) -> bool
+static Neotales.Age.MlKem768X25519AgeRecipient.FromPrivateKey(string! privateKey) -> Neotales.Age.MlKem768X25519AgeRecipient!
+static Neotales.Age.MlKem768X25519AgeRecipient.FromPublicKey(string! publicKey) -> Neotales.Age.MlKem768X25519AgeRecipient!
+static Neotales.Age.MlKem768X25519AgeRecipient.Parse(string! publicKey) -> Neotales.Age.MlKem768X25519AgeRecipient!
+static Neotales.Age.P256TagAgeRecipient.FromPublicKey(string! publicKey) -> Neotales.Age.P256TagAgeRecipient!
+static Neotales.Age.P256TagAgeRecipient.Parse(string! publicKey) -> Neotales.Age.P256TagAgeRecipient!
+static Neotales.Age.SshEd25519Key.ExportPublicKey(System.ReadOnlySpan<byte> seed) -> string!
+static Neotales.Age.SshRsaKey.ExportPublicKey(System.Security.Cryptography.RSA! rsa) -> string!
+static Neotales.Age.Stanza.operator !=(Neotales.Age.Stanza? left, Neotales.Age.Stanza? right) -> bool
+static Neotales.Age.Stanza.operator ==(Neotales.Age.Stanza? left, Neotales.Age.Stanza? right) -> bool
+static Neotales.Age.TagAgeRecipient.FromPublicKey(string! publicKey) -> Neotales.Age.TagAgeRecipient!
+static Neotales.Age.TagAgeRecipient.Parse(string! publicKey) -> Neotales.Age.TagAgeRecipient!
+virtual Neotales.Age.AgeRecipient.Labels.get -> System.Collections.Generic.IReadOnlyList<string!>!

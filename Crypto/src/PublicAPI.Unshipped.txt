@@ -1,0 +1,703 @@
+#nullable enable
+Neotales.Crypto.AeadAlgorithm
+Neotales.Crypto.AeadAlgorithm.AesGcm = 0 -> Neotales.Crypto.AeadAlgorithm
+Neotales.Crypto.AeadAlgorithm.ChaCha20Poly1305 = 1 -> Neotales.Crypto.AeadAlgorithm
+Neotales.Crypto.AeadAlgorithm.XChaCha20Poly1305 = 2 -> Neotales.Crypto.AeadAlgorithm
+Neotales.Crypto.AeadCipher
+Neotales.Crypto.AesCbc
+Neotales.Crypto.AesCbcEncryptionProvider
+Neotales.Crypto.AesCbcEncryptionProvider.AesCbcEncryptionProvider() -> void
+Neotales.Crypto.AesCbcEncryptionProvider.Decrypt(System.ReadOnlySpan<byte> ciphertext, System.ReadOnlySpan<byte> key, out System.ReadOnlySpan<byte> metadata) -> byte[]!
+Neotales.Crypto.AesCbcEncryptionProvider.Decrypt(System.ReadOnlySpan<byte> data) -> System.ReadOnlySpan<byte>
+Neotales.Crypto.AesCbcEncryptionProvider.Decrypt(byte[]! encryptedData) -> byte[]!
+Neotales.Crypto.AesCbcEncryptionProvider.Encrypt(System.ReadOnlySpan<byte> data) -> System.ReadOnlySpan<byte>
+Neotales.Crypto.AesCbcEncryptionProvider.Encrypt(System.ReadOnlySpan<byte> plaintext, System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> metadata) -> byte[]!
+Neotales.Crypto.AesCbcEncryptionProvider.Encrypt(byte[]! data) -> byte[]!
+Neotales.Crypto.AesCbcEncryptionProvider.HmacHash.get -> Neotales.Crypto.HashType
+Neotales.Crypto.AesCbcEncryptionProvider.HmacHash.init -> void
+Neotales.Crypto.AesCbcEncryptionProvider.Iterations.get -> int
+Neotales.Crypto.AesCbcEncryptionProvider.Iterations.init -> void
+Neotales.Crypto.AesCbcEncryptionProvider.KdfHash.get -> Neotales.Crypto.HashType
+Neotales.Crypto.AesCbcEncryptionProvider.KdfHash.init -> void
+Neotales.Crypto.AesCbcEncryptionProvider.KeySize.get -> int
+Neotales.Crypto.AesCbcEncryptionProvider.KeySize.init -> void
+Neotales.Crypto.AesCbcEncryptionProvider.SaltSize.get -> short
+Neotales.Crypto.AesCbcEncryptionProvider.SaltSize.init -> void
+Neotales.Crypto.AesCtrStreamCipher
+Neotales.Crypto.AesCtrStreamCipher.AesCtrStreamCipher(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> initialCounter) -> void
+Neotales.Crypto.AesCtrStreamCipher.Dispose() -> void
+Neotales.Crypto.AesCtrStreamCipher.Transform(System.Span<byte> data) -> void
+Neotales.Crypto.AesDeriveBytes
+Neotales.Crypto.AesDeriveBytes.AesDeriveBytes(byte[]! password) -> void
+Neotales.Crypto.AesDeriveBytes.AesDeriveBytes(byte[]! password, byte[]! key) -> void
+Neotales.Crypto.AesDeriveBytes.AesDeriveBytes(byte[]! password, byte[]! key, long iterations) -> void
+Neotales.Crypto.AesDeriveBytes.AesDeriveBytes(byte[]! password, byte[]? key, byte[]? iv, long iterations, System.Security.Cryptography.HashAlgorithmName hashAlgorithm) -> void
+Neotales.Crypto.AesDeriveBytes.AesDeriveBytes(byte[]! password, long iterations, System.Security.Cryptography.HashAlgorithmName hashAlgorithm) -> void
+Neotales.Crypto.AesDeriveBytes.GetBytes() -> byte[]!
+Neotales.Crypto.AesDeriveBytes.HashAlgorithm.get -> System.Security.Cryptography.HashAlgorithmName
+Neotales.Crypto.AesDeriveBytes.IV.get -> byte[]!
+Neotales.Crypto.AesDeriveBytes.IV.set -> void
+Neotales.Crypto.AesDeriveBytes.Iterations.get -> long
+Neotales.Crypto.AesDeriveBytes.Iterations.set -> void
+Neotales.Crypto.AesDeriveBytes.Key.get -> byte[]!
+Neotales.Crypto.AesDeriveBytes.Key.set -> void
+Neotales.Crypto.AesDeriveBytes.KeySize.get -> int
+Neotales.Crypto.AesDeriveBytes.KeySize.set -> void
+Neotales.Crypto.AesGcmEncryptionProvider
+Neotales.Crypto.AesGcmEncryptionProvider.AesGcmEncryptionProvider(Neotales.Crypto.AesGcmEncryptionProviderOptions! options) -> void
+Neotales.Crypto.AesGcmEncryptionProvider.Decrypt(System.ReadOnlySpan<byte> data) -> System.ReadOnlySpan<byte>
+Neotales.Crypto.AesGcmEncryptionProvider.Decrypt(byte[]! encryptedData) -> byte[]!
+Neotales.Crypto.AesGcmEncryptionProvider.Encrypt(System.ReadOnlySpan<byte> data) -> System.ReadOnlySpan<byte>
+Neotales.Crypto.AesGcmEncryptionProvider.Encrypt(byte[]! data) -> byte[]!
+Neotales.Crypto.AesGcmEncryptionProviderOptions
+Neotales.Crypto.AesGcmEncryptionProviderOptions.AesGcmEncryptionProviderOptions() -> void
+Neotales.Crypto.AesGcmEncryptionProviderOptions.Hash.get -> Neotales.Crypto.HashType
+Neotales.Crypto.AesGcmEncryptionProviderOptions.Hash.set -> void
+Neotales.Crypto.AesGcmEncryptionProviderOptions.Iterations.get -> int
+Neotales.Crypto.AesGcmEncryptionProviderOptions.Iterations.set -> void
+Neotales.Crypto.AesGcmEncryptionProviderOptions.Key.get -> byte[]!
+Neotales.Crypto.AesGcmEncryptionProviderOptions.Key.set -> void
+Neotales.Crypto.AesGcmEncryptionProviderOptions.KeyByteSize.get -> int
+Neotales.Crypto.AesGcmEncryptionProviderOptions.KeyByteSize.set -> void
+Neotales.Crypto.AesGcmEncryptionProviderOptions.SaltSize.get -> short
+Neotales.Crypto.AesGcmEncryptionProviderOptions.SaltSize.set -> void
+Neotales.Crypto.AesGcmEncryptionProviderOptions.Version.get -> short
+Neotales.Crypto.AesGcmEncryptionProviderOptions.Version.set -> void
+Neotales.Crypto.AesGcmEncryptionProviderOptions.WithKey(System.ReadOnlySpan<char> key, System.Text.Encoding? encoding = null) -> Neotales.Crypto.AesGcmEncryptionProviderOptions!
+Neotales.Crypto.AesSiv
+Neotales.Crypto.Argon2
+Neotales.Crypto.Argon2Id
+Neotales.Crypto.Argon2Parameters
+Neotales.Crypto.Argon2Parameters.Argon2Parameters() -> void
+Neotales.Crypto.Argon2Parameters.AssociatedData.get -> byte[]!
+Neotales.Crypto.Argon2Parameters.AssociatedData.set -> void
+Neotales.Crypto.Argon2Parameters.DegreeOfParallelism.get -> int
+Neotales.Crypto.Argon2Parameters.DegreeOfParallelism.set -> void
+Neotales.Crypto.Argon2Parameters.Dispose() -> void
+Neotales.Crypto.Argon2Parameters.Iterations.get -> int
+Neotales.Crypto.Argon2Parameters.Iterations.set -> void
+Neotales.Crypto.Argon2Parameters.KnownSecret.get -> byte[]!
+Neotales.Crypto.Argon2Parameters.KnownSecret.set -> void
+Neotales.Crypto.Argon2Parameters.MaximumInputBytes.get -> int
+Neotales.Crypto.Argon2Parameters.MaximumInputBytes.set -> void
+Neotales.Crypto.Argon2Parameters.MaximumIterations.get -> int
+Neotales.Crypto.Argon2Parameters.MaximumIterations.set -> void
+Neotales.Crypto.Argon2Parameters.MaximumMemorySizeKiB.get -> int
+Neotales.Crypto.Argon2Parameters.MaximumMemorySizeKiB.set -> void
+Neotales.Crypto.Argon2Parameters.MaximumTagLength.get -> int
+Neotales.Crypto.Argon2Parameters.MaximumTagLength.set -> void
+Neotales.Crypto.Argon2Parameters.MemorySizeKiB.get -> int
+Neotales.Crypto.Argon2Parameters.MemorySizeKiB.set -> void
+Neotales.Crypto.Argon2Parameters.TagLength.get -> int
+Neotales.Crypto.Argon2Parameters.TagLength.set -> void
+Neotales.Crypto.Argon2Parameters.Variant.get -> Neotales.Crypto.Argon2Variant
+Neotales.Crypto.Argon2Parameters.Variant.set -> void
+Neotales.Crypto.Argon2Variant
+Neotales.Crypto.Argon2Variant.Argon2d = 0 -> Neotales.Crypto.Argon2Variant
+Neotales.Crypto.Argon2Variant.Argon2i = 1 -> Neotales.Crypto.Argon2Variant
+Neotales.Crypto.Argon2Variant.Argon2id = 2 -> Neotales.Crypto.Argon2Variant
+Neotales.Crypto.BcryptPasswordHash
+Neotales.Crypto.Blake2B
+Neotales.Crypto.Blake2B.Blake2B() -> void
+Neotales.Crypto.Blake2B.Blake2B(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> salt, System.ReadOnlySpan<byte> personalization, int hashLength = 64) -> void
+Neotales.Crypto.Blake2B.Blake2B(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> salt, System.ReadOnlySpan<byte> personalization, int hashLength, Neotales.Crypto.Blake2BTreeConfig treeConfig) -> void
+Neotales.Crypto.Blake2B.Blake2B(int hashLength) -> void
+Neotales.Crypto.Blake2B.Key.get -> byte[]!
+Neotales.Crypto.Blake2B.Key.set -> void
+Neotales.Crypto.Blake2B.Personalization.get -> byte[]!
+Neotales.Crypto.Blake2B.Personalization.set -> void
+Neotales.Crypto.Blake2B.Salt.get -> byte[]!
+Neotales.Crypto.Blake2B.Salt.set -> void
+Neotales.Crypto.Blake2BTreeConfig
+Neotales.Crypto.Blake2BTreeConfig.Blake2BTreeConfig() -> void
+Neotales.Crypto.Blake2BTreeConfig.Blake2BTreeConfig(byte fanOut, byte depth, int leafLength, long nodeOffset, byte nodeDepth, int innerHashLength, bool isLastNode) -> void
+Neotales.Crypto.Blake2BTreeConfig.Depth.get -> byte
+Neotales.Crypto.Blake2BTreeConfig.Equals(Neotales.Crypto.Blake2BTreeConfig other) -> bool
+Neotales.Crypto.Blake2BTreeConfig.FanOut.get -> byte
+Neotales.Crypto.Blake2BTreeConfig.InnerHashLength.get -> int
+Neotales.Crypto.Blake2BTreeConfig.IsLastNode.get -> bool
+Neotales.Crypto.Blake2BTreeConfig.LeafLength.get -> int
+Neotales.Crypto.Blake2BTreeConfig.NodeDepth.get -> byte
+Neotales.Crypto.Blake2BTreeConfig.NodeOffset.get -> long
+Neotales.Crypto.Blake2Bp
+Neotales.Crypto.Blake2Bp.Blake2Bp() -> void
+Neotales.Crypto.Blake2Bp.Blake2Bp(int hashLength) -> void
+Neotales.Crypto.Blake2S
+Neotales.Crypto.Blake2S.Blake2S() -> void
+Neotales.Crypto.Blake2S.Blake2S(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> salt, System.ReadOnlySpan<byte> personalization, int hashLength = 32) -> void
+Neotales.Crypto.Blake2S.Blake2S(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> salt, System.ReadOnlySpan<byte> personalization, int hashLength, Neotales.Crypto.Blake2STreeConfig treeConfig) -> void
+Neotales.Crypto.Blake2S.Blake2S(int hashLength) -> void
+Neotales.Crypto.Blake2S.Key.get -> byte[]!
+Neotales.Crypto.Blake2S.Key.set -> void
+Neotales.Crypto.Blake2S.Personalization.get -> byte[]!
+Neotales.Crypto.Blake2S.Personalization.set -> void
+Neotales.Crypto.Blake2S.Salt.get -> byte[]!
+Neotales.Crypto.Blake2S.Salt.set -> void
+Neotales.Crypto.Blake2STreeConfig
+Neotales.Crypto.Blake2STreeConfig.Blake2STreeConfig() -> void
+Neotales.Crypto.Blake2STreeConfig.Blake2STreeConfig(byte fanOut, byte depth, int leafLength, long nodeOffset, byte nodeDepth, int innerHashLength, bool isLastNode) -> void
+Neotales.Crypto.Blake2STreeConfig.Depth.get -> byte
+Neotales.Crypto.Blake2STreeConfig.Equals(Neotales.Crypto.Blake2STreeConfig other) -> bool
+Neotales.Crypto.Blake2STreeConfig.FanOut.get -> byte
+Neotales.Crypto.Blake2STreeConfig.InnerHashLength.get -> int
+Neotales.Crypto.Blake2STreeConfig.IsLastNode.get -> bool
+Neotales.Crypto.Blake2STreeConfig.LeafLength.get -> int
+Neotales.Crypto.Blake2STreeConfig.NodeDepth.get -> byte
+Neotales.Crypto.Blake2STreeConfig.NodeOffset.get -> long
+Neotales.Crypto.Blake2Sp
+Neotales.Crypto.Blake2Sp.Blake2Sp() -> void
+Neotales.Crypto.Blake2Sp.Blake2Sp(int hashLength) -> void
+Neotales.Crypto.Blake3
+Neotales.Crypto.Blake3.Blake3() -> void
+Neotales.Crypto.ChaCha20
+Neotales.Crypto.ChaCha20.ChaCha20() -> void
+Neotales.Crypto.ChaCha20.Counter.get -> int
+Neotales.Crypto.ChaCha20.Counter.set -> void
+Neotales.Crypto.ChaCha20.Rounds.get -> Neotales.Crypto.ChaChaRound
+Neotales.Crypto.ChaCha20.Rounds.set -> void
+Neotales.Crypto.ChaCha20.SkipXor.get -> bool
+Neotales.Crypto.ChaCha20.SkipXor.set -> void
+Neotales.Crypto.ChaCha20Csrng
+Neotales.Crypto.ChaCha20Csrng.ChaCha20Csrng(byte[]! key, byte[]! iv) -> void
+Neotales.Crypto.ChaCha20Poly1305Managed
+Neotales.Crypto.ChaCha20StreamCipher
+Neotales.Crypto.ChaCha20StreamCipher.ChaCha20StreamCipher(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> nonce, uint initialCounter = 0) -> void
+Neotales.Crypto.ChaCha20StreamCipher.Dispose() -> void
+Neotales.Crypto.ChaCha20StreamCipher.Transform(System.Span<byte> data) -> void
+Neotales.Crypto.ChaChaRound
+Neotales.Crypto.ChaChaRound.Eight = 8 -> Neotales.Crypto.ChaChaRound
+Neotales.Crypto.ChaChaRound.Twelve = 12 -> Neotales.Crypto.ChaChaRound
+Neotales.Crypto.ChaChaRound.Twenty = 20 -> Neotales.Crypto.ChaChaRound
+Neotales.Crypto.CompositeKey
+Neotales.Crypto.CompositeKey.Add(Neotales.Crypto.ICompositeKeyFragment! fragment) -> void
+Neotales.Crypto.CompositeKey.Clear() -> void
+Neotales.Crypto.CompositeKey.CompositeKey() -> void
+Neotales.Crypto.CompositeKey.CompositeKey(System.Security.Cryptography.HashAlgorithmName name) -> void
+Neotales.Crypto.CompositeKey.Count.get -> int
+Neotales.Crypto.CompositeKey.Dispose() -> void
+Neotales.Crypto.CompositeKey.Fragments.get -> System.Collections.Generic.IList<Neotales.Crypto.ICompositeKeyFragment!>!
+Neotales.Crypto.CompositeKey.GetEnumerator() -> System.Collections.Generic.IEnumerator<Neotales.Crypto.ICompositeKeyFragment!>!
+Neotales.Crypto.CompositeKey.HashAlgorithm.get -> System.Security.Cryptography.HashAlgorithmName
+Neotales.Crypto.CompositeKey.Remove(Neotales.Crypto.ICompositeKeyFragment! fragment) -> void
+Neotales.Crypto.Csrng
+Neotales.Crypto.Csrng.Csrng() -> void
+Neotales.Crypto.Csrng.NextBytes(int length) -> byte[]!
+Neotales.Crypto.Csrng.NextInt16() -> short
+Neotales.Crypto.Csrng.NextInt32() -> int
+Neotales.Crypto.Csrng.NextInt64() -> long
+Neotales.Crypto.Csrng.NextMemory(int count) -> System.ReadOnlyMemory<byte>
+Neotales.Crypto.Csrng.NextSpan(int count) -> System.ReadOnlySpan<byte>
+Neotales.Crypto.Csrng.NextUInt16() -> ushort
+Neotales.Crypto.Csrng.NextUInt64() -> ulong
+Neotales.Crypto.Csrng.NextUInt64(ulong max) -> ulong
+Neotales.Crypto.DigitalSignature
+Neotales.Crypto.DigitalSignatureAlgorithm
+Neotales.Crypto.DigitalSignatureAlgorithm.Ed25519 = 0 -> Neotales.Crypto.DigitalSignatureAlgorithm
+Neotales.Crypto.EcdsaPrivateKey
+Neotales.Crypto.EcdsaPublicKey
+Neotales.Crypto.Ed25519PrivateKey
+Neotales.Crypto.Ed25519PublicKey
+Neotales.Crypto.EncryptionExtensions
+Neotales.Crypto.EncryptionUtil
+Neotales.Crypto.HashExtensions
+Neotales.Crypto.HashType
+Neotales.Crypto.HashType.ComputeHmac(byte[]! key, byte[]! data) -> byte[]!
+Neotales.Crypto.HashType.CreateHmac(byte[]! key) -> object!
+Neotales.Crypto.HashType.Equals(Neotales.Crypto.HashType other) -> bool
+Neotales.Crypto.HashType.HashType() -> void
+Neotales.Crypto.HashType.Id.get -> short
+Neotales.Crypto.HashType.IsUnknown() -> bool
+Neotales.Crypto.HashType.IsValid() -> bool
+Neotales.Crypto.HashType.Name.get -> string!
+Neotales.Crypto.HashType.Size.get -> int
+Neotales.Crypto.HashType.SupportsHmac() -> bool
+Neotales.Crypto.HashType.SupportsPbkdf2() -> bool
+Neotales.Crypto.HashType.ToHashAlgorithmName() -> System.Security.Cryptography.HashAlgorithmName
+Neotales.Crypto.HashType.TryComputeHmac(byte[]! key, System.ReadOnlySpan<byte> data, System.Span<byte> destination, out int bytesWritten) -> bool
+Neotales.Crypto.Hkdf
+Neotales.Crypto.HmacSha224
+Neotales.Crypto.HmacSha224.HmacSha224(System.ReadOnlySpan<byte> key) -> void
+Neotales.Crypto.HmacSha3_224
+Neotales.Crypto.HmacSha3_224.HmacSha3_224(System.ReadOnlySpan<byte> key) -> void
+Neotales.Crypto.HmacSha512Truncated
+Neotales.Crypto.HmacSha512Truncated.HmacSha512Truncated(System.ReadOnlySpan<byte> key, System.Func<Neotales.Crypto.Sha512Truncated!>! createHash) -> void
+Neotales.Crypto.HmacSha512_224
+Neotales.Crypto.HmacSha512_224.HmacSha512_224(System.ReadOnlySpan<byte> key) -> void
+Neotales.Crypto.HmacSha512_256
+Neotales.Crypto.HmacSha512_256.HmacSha512_256(System.ReadOnlySpan<byte> key) -> void
+Neotales.Crypto.HmacStream
+Neotales.Crypto.HmacStream.HmacStream(System.IO.Stream! innerStream) -> void
+Neotales.Crypto.HmacStream.HmacStream(System.IO.Stream! innerStream, bool write) -> void
+Neotales.Crypto.HmacStream.HmacStream(System.IO.Stream! innerStream, bool write, System.Text.Encoding! encoding, Neotales.Crypto.HashType keyedHashAlgorithmType, byte[]! key) -> void
+Neotales.Crypto.HmacStream.HmacStream(System.IO.Stream! innerStream, bool write, System.Text.Encoding! encoding, System.Security.Cryptography.HashAlgorithmName hashAlgorithm) -> void
+Neotales.Crypto.ICompositeKey
+Neotales.Crypto.ICompositeKey.Add(Neotales.Crypto.ICompositeKeyFragment! fragment) -> void
+Neotales.Crypto.ICompositeKey.AssembleKey() -> System.ReadOnlySpan<byte>
+Neotales.Crypto.ICompositeKey.Clear() -> void
+Neotales.Crypto.ICompositeKey.Count.get -> int
+Neotales.Crypto.ICompositeKey.Remove(Neotales.Crypto.ICompositeKeyFragment! fragment) -> void
+Neotales.Crypto.ICompositeKeyFragment
+Neotales.Crypto.ICompositeKeyFragment.ToReadOnlySpan() -> System.ReadOnlySpan<byte>
+Neotales.Crypto.ICsrng
+Neotales.Crypto.ICsrng.GetBytes(System.Span<byte> bytes) -> void
+Neotales.Crypto.ICsrng.GetBytes(byte[]! bytes) -> void
+Neotales.Crypto.ICsrng.NextBytes(int length) -> byte[]!
+Neotales.Crypto.ICsrng.NextInt16() -> short
+Neotales.Crypto.ICsrng.NextInt32() -> int
+Neotales.Crypto.ICsrng.NextInt64() -> long
+Neotales.Crypto.IEncryptionProvider
+Neotales.Crypto.IEncryptionProvider.Decrypt(System.ReadOnlySpan<byte> data) -> System.ReadOnlySpan<byte>
+Neotales.Crypto.IEncryptionProvider.Decrypt(byte[]! encryptedData) -> byte[]!
+Neotales.Crypto.IEncryptionProvider.Encrypt(System.ReadOnlySpan<byte> data) -> System.ReadOnlySpan<byte>
+Neotales.Crypto.IEncryptionProvider.Encrypt(byte[]! data) -> byte[]!
+Neotales.Crypto.IEncryptionStreamProvider
+Neotales.Crypto.IEncryptionStreamProvider.Decrypt(System.IO.Stream! input) -> System.IO.Stream!
+Neotales.Crypto.IEncryptionStreamProvider.Decrypt(System.IO.Stream! input, System.IO.Stream! output) -> void
+Neotales.Crypto.IEncryptionStreamProvider.Encrypt(System.IO.Stream! input) -> System.IO.Stream!
+Neotales.Crypto.IEncryptionStreamProvider.Encrypt(System.IO.Stream! input, System.IO.Stream! output) -> void
+Neotales.Crypto.IKeyDeriver
+Neotales.Crypto.IKeyDeriver.Algorithm.get -> Neotales.Crypto.KeyDerivationAlgorithm
+Neotales.Crypto.IKeyDeriver.DeriveKey(System.ReadOnlySpan<byte> secret, System.ReadOnlySpan<byte> salt, System.Span<byte> destination, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+Neotales.Crypto.IPasswordHasher
+Neotales.Crypto.IPasswordHasher.Hash(System.ReadOnlySpan<byte> password) -> string!
+Neotales.Crypto.IPasswordHasher.Hash(string! password) -> string!
+Neotales.Crypto.IPasswordHasher.Verify(System.ReadOnlySpan<byte> password, System.ReadOnlySpan<byte> hash) -> Neotales.Crypto.PasswordHashResult
+Neotales.Crypto.IPasswordHasher.Verify(string! password, string! hash) -> Neotales.Crypto.PasswordHashResult
+Neotales.Crypto.IUnsignedCsrng
+Neotales.Crypto.IUnsignedCsrng.NextUInt16() -> ushort
+Neotales.Crypto.IUnsignedCsrng.NextUInt32() -> uint
+Neotales.Crypto.IUnsignedCsrng.NextUInt64() -> long
+Neotales.Crypto.KeyAgreement
+Neotales.Crypto.KeyAgreementAlgorithm
+Neotales.Crypto.KeyAgreementAlgorithm.X25519 = 0 -> Neotales.Crypto.KeyAgreementAlgorithm
+Neotales.Crypto.KeyDerivationAlgorithm
+Neotales.Crypto.KeyDerivationAlgorithm.Argon2id = 1 -> Neotales.Crypto.KeyDerivationAlgorithm
+Neotales.Crypto.KeyDerivationAlgorithm.None = 0 -> Neotales.Crypto.KeyDerivationAlgorithm
+Neotales.Crypto.KeyDerivationAlgorithm.OpenSshBcryptPbkdf = 3 -> Neotales.Crypto.KeyDerivationAlgorithm
+Neotales.Crypto.KeyDerivationAlgorithm.Scrypt = 2 -> Neotales.Crypto.KeyDerivationAlgorithm
+Neotales.Crypto.KeyWrap
+Neotales.Crypto.KeyWrapAlgorithm
+Neotales.Crypto.KeyWrapAlgorithm.AesKeyWrap = 0 -> Neotales.Crypto.KeyWrapAlgorithm
+Neotales.Crypto.KeyWrapAlgorithm.AesKeyWrapWithPadding = 1 -> Neotales.Crypto.KeyWrapAlgorithm
+Neotales.Crypto.LegacyDsaPrivateKey
+Neotales.Crypto.MemoryProtectedBytes
+Neotales.Crypto.MemoryProtectedBytes.CopyTo(System.Span<byte> destination) -> void
+Neotales.Crypto.MemoryProtectedBytes.CopyTo(byte[]! array) -> void
+Neotales.Crypto.MemoryProtectedBytes.Dispose() -> void
+Neotales.Crypto.MemoryProtectedBytes.Equals(Neotales.Crypto.MemoryProtectedBytes? other) -> bool
+Neotales.Crypto.MemoryProtectedBytes.Equals(System.ReadOnlySpan<byte> bytes) -> bool
+Neotales.Crypto.MemoryProtectedBytes.Id.get -> long
+Neotales.Crypto.MemoryProtectedBytes.Init(System.ReadOnlySpan<byte> bytes, bool encrypt = true) -> void
+Neotales.Crypto.MemoryProtectedBytes.IsProtected.get -> bool
+Neotales.Crypto.MemoryProtectedBytes.IsProtected.set -> void
+Neotales.Crypto.MemoryProtectedBytes.IsReadOnly.get -> bool
+Neotales.Crypto.MemoryProtectedBytes.IsReadOnly.set -> void
+Neotales.Crypto.MemoryProtectedBytes.Length.get -> int
+Neotales.Crypto.MemoryProtectedBytes.Length.set -> void
+Neotales.Crypto.MemoryProtectedBytes.MemoryProtectedBytes() -> void
+Neotales.Crypto.MemoryProtectedBytes.MemoryProtectedBytes(System.ReadOnlySpan<byte> bytes, bool encrypt = true) -> void
+Neotales.Crypto.MemoryProtectedBytes.~MemoryProtectedBytes() -> void
+Neotales.Crypto.MemoryProtectedText
+Neotales.Crypto.MemoryProtectedText.CompareTo(Neotales.Crypto.MemoryProtectedText? other) -> int
+Neotales.Crypto.MemoryProtectedText.CopyTo(char[]! array) -> void
+Neotales.Crypto.MemoryProtectedText.Encoding.get -> System.Text.Encoding!
+Neotales.Crypto.MemoryProtectedText.Equals(Neotales.Crypto.MemoryProtectedText? other) -> bool
+Neotales.Crypto.MemoryProtectedText.Equals(byte[]? other) -> bool
+Neotales.Crypto.MemoryProtectedText.Equals(string? other) -> bool
+Neotales.Crypto.MemoryProtectedText.MemoryProtectedText() -> void
+Neotales.Crypto.MemoryProtectedText.MemoryProtectedText(System.ReadOnlySpan<byte> bytes, System.Text.Encoding! encoding, bool encrypt) -> void
+Neotales.Crypto.MemoryProtectedText.MemoryProtectedText(System.Security.SecureString! secureString) -> void
+Neotales.Crypto.MemoryProtectedText.MemoryProtectedText(System.Security.SecureString! secureString, System.Text.Encoding! encoding) -> void
+Neotales.Crypto.MemoryProtectedText.MemoryProtectedText(byte[]! bytes, System.Text.Encoding! encoding, bool encrypt) -> void
+Neotales.Crypto.MemoryProtectedText.MemoryProtectedText(char[]! chars, System.Text.Encoding! encoding, bool encrypt) -> void
+Neotales.Crypto.MemoryProtectedText.MemoryProtectedText(string! value) -> void
+Neotales.Crypto.MemoryProtectedText.MemoryProtectedText(string! value, System.Text.Encoding! encoding) -> void
+Neotales.Crypto.MemoryProtectedText.ToByteSpan() -> System.ReadOnlySpan<byte>
+Neotales.Crypto.MemoryProtectedText.ToCharSpan() -> System.ReadOnlySpan<char>
+Neotales.Crypto.MemoryProtectedText.ToCharSpan(System.Text.Encoding! encoding) -> System.ReadOnlySpan<char>
+Neotales.Crypto.MemoryProtectedText.ToSecureString() -> System.Security.SecureString!
+Neotales.Crypto.MemoryProtectedText.ToString(bool unprotect) -> string!
+Neotales.Crypto.MemoryProtectedText.ToString(bool unprotect, System.Text.Encoding! encoding) -> string!
+Neotales.Crypto.MemoryProtectionAction
+Neotales.Crypto.MemoryProtectionActionType
+Neotales.Crypto.MemoryProtectionActionType.Decrypt = 1 -> Neotales.Crypto.MemoryProtectionActionType
+Neotales.Crypto.MemoryProtectionActionType.Encrypt = 0 -> Neotales.Crypto.MemoryProtectionActionType
+Neotales.Crypto.NonceFactory
+Neotales.Crypto.OpenSshBcryptPbkdf
+Neotales.Crypto.OpenSshBcryptPbkdfKeyDeriver
+Neotales.Crypto.OpenSshBcryptPbkdfKeyDeriver.Algorithm.get -> Neotales.Crypto.KeyDerivationAlgorithm
+Neotales.Crypto.OpenSshBcryptPbkdfKeyDeriver.DeriveKey(System.ReadOnlySpan<byte> secret, System.ReadOnlySpan<byte> salt, System.Span<byte> destination, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+Neotales.Crypto.OpenSshBcryptPbkdfKeyDeriver.OpenSshBcryptPbkdfKeyDeriver(int rounds) -> void
+Neotales.Crypto.PasswordHashAlgorithm
+Neotales.Crypto.PasswordHashAlgorithm.Argon2Id = 1 -> Neotales.Crypto.PasswordHashAlgorithm
+Neotales.Crypto.PasswordHashAlgorithm.Pbkdf2 = 2 -> Neotales.Crypto.PasswordHashAlgorithm
+Neotales.Crypto.PasswordHashResult
+Neotales.Crypto.PasswordHashResult.Failed = 0 -> Neotales.Crypto.PasswordHashResult
+Neotales.Crypto.PasswordHashResult.NeedsRehash = 2 -> Neotales.Crypto.PasswordHashResult
+Neotales.Crypto.PasswordHashResult.Success = 1 -> Neotales.Crypto.PasswordHashResult
+Neotales.Crypto.PasswordHasher
+Neotales.Crypto.PasswordHasher.Hash(System.ReadOnlySpan<byte> password) -> string!
+Neotales.Crypto.PasswordHasher.Hash(System.ReadOnlySpan<byte> password, Neotales.Crypto.PasswordHashAlgorithm algorithm) -> string!
+Neotales.Crypto.PasswordHasher.Hash(string! password) -> string!
+Neotales.Crypto.PasswordHasher.PasswordHasher() -> void
+Neotales.Crypto.PasswordHasher.PasswordHasher(Neotales.Crypto.PasswordHashAlgorithm preferredAlgorithm) -> void
+Neotales.Crypto.PasswordHasher.PasswordHasher(Neotales.Crypto.PasswordHasherOptions! options) -> void
+Neotales.Crypto.PasswordHasher.PreferredAlgorithm.get -> Neotales.Crypto.PasswordHashAlgorithm
+Neotales.Crypto.PasswordHasher.Verify(System.ReadOnlySpan<byte> password, System.ReadOnlySpan<byte> hash) -> Neotales.Crypto.PasswordHashResult
+Neotales.Crypto.PasswordHasher.Verify(string! password, string! hash) -> Neotales.Crypto.PasswordHashResult
+Neotales.Crypto.PasswordHasherOptions
+Neotales.Crypto.PasswordHasherOptions.Argon2Parameters.get -> Neotales.Crypto.Argon2Parameters!
+Neotales.Crypto.PasswordHasherOptions.Argon2Parameters.set -> void
+Neotales.Crypto.PasswordHasherOptions.HashLength.get -> int
+Neotales.Crypto.PasswordHasherOptions.HashLength.set -> void
+Neotales.Crypto.PasswordHasherOptions.IvLength.get -> int
+Neotales.Crypto.PasswordHasherOptions.IvLength.set -> void
+Neotales.Crypto.PasswordHasherOptions.MaximumVerifyIterations.get -> int
+Neotales.Crypto.PasswordHasherOptions.MaximumVerifyIterations.set -> void
+Neotales.Crypto.PasswordHasherOptions.MaximumVerifyMemoryKiB.get -> int
+Neotales.Crypto.PasswordHasherOptions.MaximumVerifyMemoryKiB.set -> void
+Neotales.Crypto.PasswordHasherOptions.MaximumVerifyParallelism.get -> int
+Neotales.Crypto.PasswordHasherOptions.MaximumVerifyParallelism.set -> void
+Neotales.Crypto.PasswordHasherOptions.PasswordHasherOptions() -> void
+Neotales.Crypto.PasswordHasherOptions.Pbkdf2HashAlgorithm.get -> Neotales.Crypto.PasswordPbkdf2Algorithm
+Neotales.Crypto.PasswordHasherOptions.Pbkdf2HashAlgorithm.set -> void
+Neotales.Crypto.PasswordHasherOptions.Pbkdf2Iterations.get -> int
+Neotales.Crypto.PasswordHasherOptions.Pbkdf2Iterations.set -> void
+Neotales.Crypto.PasswordHasherOptions.PreferredAlgorithm.get -> Neotales.Crypto.PasswordHashAlgorithm
+Neotales.Crypto.PasswordHasherOptions.PreferredAlgorithm.set -> void
+Neotales.Crypto.PasswordHasherOptions.SaltLength.get -> int
+Neotales.Crypto.PasswordHasherOptions.SaltLength.set -> void
+Neotales.Crypto.PasswordPbkdf2Algorithm
+Neotales.Crypto.PasswordPbkdf2Algorithm.SHA1 = 1 -> Neotales.Crypto.PasswordPbkdf2Algorithm
+Neotales.Crypto.PasswordPbkdf2Algorithm.SHA256 = 2 -> Neotales.Crypto.PasswordPbkdf2Algorithm
+Neotales.Crypto.PasswordPbkdf2Algorithm.SHA384 = 3 -> Neotales.Crypto.PasswordPbkdf2Algorithm
+Neotales.Crypto.PasswordPbkdf2Algorithm.SHA512 = 4 -> Neotales.Crypto.PasswordPbkdf2Algorithm
+Neotales.Crypto.PemCodec
+Neotales.Crypto.Poly1305
+Neotales.Crypto.PrivateKeyAlgorithm
+Neotales.Crypto.PrivateKeyAlgorithm.Ecdsa = 1 -> Neotales.Crypto.PrivateKeyAlgorithm
+Neotales.Crypto.PrivateKeyAlgorithm.Ed25519 = 2 -> Neotales.Crypto.PrivateKeyAlgorithm
+Neotales.Crypto.PrivateKeyAlgorithm.Rsa = 0 -> Neotales.Crypto.PrivateKeyAlgorithm
+Neotales.Crypto.PrivateKeyPem
+Neotales.Crypto.PublicKeyAlgorithm
+Neotales.Crypto.PublicKeyAlgorithm.Ecdsa = 1 -> Neotales.Crypto.PublicKeyAlgorithm
+Neotales.Crypto.PublicKeyAlgorithm.Ed25519 = 2 -> Neotales.Crypto.PublicKeyAlgorithm
+Neotales.Crypto.PublicKeyAlgorithm.Rsa = 0 -> Neotales.Crypto.PublicKeyAlgorithm
+Neotales.Crypto.PublicKeyPem
+Neotales.Crypto.RsaOaep
+Neotales.Crypto.RsaPrivateKey
+Neotales.Crypto.RsaPublicKey
+Neotales.Crypto.Salsa20
+Neotales.Crypto.Salsa20.Rounds.get -> Neotales.Crypto.SalsaRounds
+Neotales.Crypto.Salsa20.Rounds.set -> void
+Neotales.Crypto.Salsa20.SkipXor.get -> bool
+Neotales.Crypto.Salsa20.SkipXor.set -> void
+Neotales.Crypto.Salsa20Csrng
+Neotales.Crypto.Salsa20Csrng.Salsa20Csrng(byte[]! key, byte[]! iv) -> void
+Neotales.Crypto.Salsa20StreamCipher
+Neotales.Crypto.Salsa20StreamCipher.Dispose() -> void
+Neotales.Crypto.Salsa20StreamCipher.Salsa20StreamCipher(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> nonce, ulong initialCounter = 0) -> void
+Neotales.Crypto.Salsa20StreamCipher.Transform(System.Span<byte> data) -> void
+Neotales.Crypto.SalsaRounds
+Neotales.Crypto.SalsaRounds.Eight = 8 -> Neotales.Crypto.SalsaRounds
+Neotales.Crypto.SalsaRounds.Ten = 10 -> Neotales.Crypto.SalsaRounds
+Neotales.Crypto.SalsaRounds.Twelve = 12 -> Neotales.Crypto.SalsaRounds
+Neotales.Crypto.SalsaRounds.Twenty = 20 -> Neotales.Crypto.SalsaRounds
+Neotales.Crypto.Scrypt
+Neotales.Crypto.ScryptKeyDeriver
+Neotales.Crypto.ScryptKeyDeriver.Algorithm.get -> Neotales.Crypto.KeyDerivationAlgorithm
+Neotales.Crypto.ScryptKeyDeriver.DeriveKey(System.ReadOnlySpan<byte> secret, System.ReadOnlySpan<byte> salt, System.Span<byte> destination, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+Neotales.Crypto.ScryptKeyDeriver.ScryptKeyDeriver(Neotales.Crypto.ScryptParameters! parameters) -> void
+Neotales.Crypto.ScryptParameters
+Neotales.Crypto.ScryptParameters.BlockSize.get -> int
+Neotales.Crypto.ScryptParameters.BlockSize.set -> void
+Neotales.Crypto.ScryptParameters.Cost.get -> int
+Neotales.Crypto.ScryptParameters.Cost.set -> void
+Neotales.Crypto.ScryptParameters.MaximumInputBytes.get -> int
+Neotales.Crypto.ScryptParameters.MaximumInputBytes.set -> void
+Neotales.Crypto.ScryptParameters.MaximumMemoryBytes.get -> long
+Neotales.Crypto.ScryptParameters.MaximumMemoryBytes.set -> void
+Neotales.Crypto.ScryptParameters.MaximumOutputBytes.get -> int
+Neotales.Crypto.ScryptParameters.MaximumOutputBytes.set -> void
+Neotales.Crypto.ScryptParameters.Parallelization.get -> int
+Neotales.Crypto.ScryptParameters.Parallelization.set -> void
+Neotales.Crypto.ScryptParameters.ScryptParameters() -> void
+Neotales.Crypto.Sha224
+Neotales.Crypto.Sha224.Sha224() -> void
+Neotales.Crypto.Sha3_224
+Neotales.Crypto.Sha3_224.Sha3_224() -> void
+Neotales.Crypto.Sha512Truncated
+Neotales.Crypto.Sha512Truncated.Sha512Truncated(System.ReadOnlySpan<ulong> initialState, int digestSize) -> void
+Neotales.Crypto.Sha512_224
+Neotales.Crypto.Sha512_224.Sha512_224() -> void
+Neotales.Crypto.Sha512_256
+Neotales.Crypto.Sha512_256.Sha512_256() -> void
+Neotales.Crypto.ShamirSecretSharing
+Neotales.Crypto.ShamirShare
+Neotales.Crypto.ShamirShare.Index.get -> byte
+Neotales.Crypto.ShamirShare.ShamirShare(byte index, byte[]! value) -> void
+Neotales.Crypto.ShamirShare.Value.get -> byte[]!
+Neotales.Crypto.Sntrup761
+const Neotales.Crypto.AeadCipher.TagSizeInBytes = 16 -> int
+const Neotales.Crypto.AesSiv.TagSizeInBytes = 16 -> int
+const Neotales.Crypto.BcryptPasswordHash.DefaultCost = 10 -> int
+const Neotales.Crypto.BcryptPasswordHash.MaxCost = 31 -> int
+const Neotales.Crypto.BcryptPasswordHash.MaxPasswordSizeInBytes = 72 -> int
+const Neotales.Crypto.BcryptPasswordHash.MaxVerificationCost = 16 -> int
+const Neotales.Crypto.BcryptPasswordHash.MinCost = 4 -> int
+const Neotales.Crypto.ChaCha20Poly1305Managed.KeySize = 32 -> int
+const Neotales.Crypto.ChaCha20Poly1305Managed.NonceSize = 12 -> int
+const Neotales.Crypto.ChaCha20Poly1305Managed.TagSize = 16 -> int
+const Neotales.Crypto.Ed25519PrivateKey.PrivateKeySeedSizeInBytes = 32 -> int
+const Neotales.Crypto.Ed25519PublicKey.PublicKeySizeInBytes = 32 -> int
+const Neotales.Crypto.OpenSshBcryptPbkdf.MaximumRounds = 1048576 -> int
+const Neotales.Crypto.PemCodec.MaximumDecodedLength = 1048576 -> int
+const Neotales.Crypto.Poly1305.KeySizeInBytes = 32 -> int
+const Neotales.Crypto.Poly1305.TagSizeInBytes = 16 -> int
+const Neotales.Crypto.Sntrup761.CiphertextSizeInBytes = 1039 -> int
+const Neotales.Crypto.Sntrup761.PublicKeySizeInBytes = 1158 -> int
+const Neotales.Crypto.Sntrup761.SecretKeySizeInBytes = 1763 -> int
+const Neotales.Crypto.Sntrup761.SharedSecretSizeInBytes = 32 -> int
+override Neotales.Crypto.AesDeriveBytes.Dispose(bool disposing) -> void
+override Neotales.Crypto.AesDeriveBytes.GetBytes(int cb) -> byte[]!
+override Neotales.Crypto.AesDeriveBytes.Reset() -> void
+override Neotales.Crypto.Blake2B.Initialize() -> void
+override Neotales.Crypto.Blake2BTreeConfig.Equals(object? obj) -> bool
+override Neotales.Crypto.Blake2BTreeConfig.GetHashCode() -> int
+override Neotales.Crypto.Blake2Bp.Initialize() -> void
+override Neotales.Crypto.Blake2S.Initialize() -> void
+override Neotales.Crypto.Blake2STreeConfig.Equals(object? obj) -> bool
+override Neotales.Crypto.Blake2STreeConfig.GetHashCode() -> int
+override Neotales.Crypto.Blake2Sp.Initialize() -> void
+override Neotales.Crypto.Blake3.Initialize() -> void
+override Neotales.Crypto.ChaCha20.CreateDecryptor(byte[]! rgbKey, byte[]? rgbIV) -> System.Security.Cryptography.ICryptoTransform!
+override Neotales.Crypto.ChaCha20.CreateEncryptor(byte[]! rgbKey, byte[]? rgbIV) -> System.Security.Cryptography.ICryptoTransform!
+override Neotales.Crypto.ChaCha20.GenerateIV() -> void
+override Neotales.Crypto.ChaCha20.GenerateKey() -> void
+override Neotales.Crypto.ChaCha20.LegalBlockSizes.get -> System.Security.Cryptography.KeySizes![]!
+override Neotales.Crypto.ChaCha20.LegalKeySizes.get -> System.Security.Cryptography.KeySizes![]!
+override Neotales.Crypto.ChaCha20Csrng.Dispose(bool disposing) -> void
+override Neotales.Crypto.ChaCha20Csrng.GetBytes(byte[]! data) -> void
+override Neotales.Crypto.Csrng.Dispose(bool disposing) -> void
+override Neotales.Crypto.Csrng.GetBytes(byte[]! data) -> void
+override Neotales.Crypto.Csrng.GetNonZeroBytes(byte[]! data) -> void
+override Neotales.Crypto.HashType.Equals(object? obj) -> bool
+override Neotales.Crypto.HashType.GetHashCode() -> int
+override Neotales.Crypto.HashType.ToString() -> string!
+override Neotales.Crypto.HmacSha224.Initialize() -> void
+override Neotales.Crypto.HmacSha224.Key.get -> byte[]!
+override Neotales.Crypto.HmacSha224.Key.set -> void
+override Neotales.Crypto.HmacSha3_224.Initialize() -> void
+override Neotales.Crypto.HmacSha3_224.Key.get -> byte[]!
+override Neotales.Crypto.HmacSha3_224.Key.set -> void
+override Neotales.Crypto.HmacSha512Truncated.Dispose(bool disposing) -> void
+override Neotales.Crypto.HmacSha512Truncated.HashCore(System.ReadOnlySpan<byte> source) -> void
+override Neotales.Crypto.HmacSha512Truncated.HashCore(byte[]! array, int ibStart, int cbSize) -> void
+override Neotales.Crypto.HmacSha512Truncated.HashFinal() -> byte[]!
+override Neotales.Crypto.HmacSha512Truncated.Initialize() -> void
+override Neotales.Crypto.HmacSha512Truncated.Key.get -> byte[]!
+override Neotales.Crypto.HmacSha512Truncated.Key.set -> void
+override Neotales.Crypto.HmacStream.CanRead.get -> bool
+override Neotales.Crypto.HmacStream.CanSeek.get -> bool
+override Neotales.Crypto.HmacStream.CanWrite.get -> bool
+override Neotales.Crypto.HmacStream.Dispose(bool disposing) -> void
+override Neotales.Crypto.HmacStream.Flush() -> void
+override Neotales.Crypto.HmacStream.Length.get -> long
+override Neotales.Crypto.HmacStream.Position.get -> long
+override Neotales.Crypto.HmacStream.Position.set -> void
+override Neotales.Crypto.HmacStream.Read(byte[]! buffer, int offset, int count) -> int
+override Neotales.Crypto.HmacStream.Seek(long offset, System.IO.SeekOrigin origin) -> long
+override Neotales.Crypto.HmacStream.SetLength(long value) -> void
+override Neotales.Crypto.HmacStream.Write(byte[]! buffer, int offset, int count) -> void
+override Neotales.Crypto.MemoryProtectedBytes.Equals(object? obj) -> bool
+override Neotales.Crypto.MemoryProtectedBytes.GetHashCode() -> int
+override Neotales.Crypto.MemoryProtectedText.CheckDisposed() -> void
+override Neotales.Crypto.MemoryProtectedText.Dispose(bool disposing) -> void
+override Neotales.Crypto.MemoryProtectedText.Equals(object? obj) -> bool
+override Neotales.Crypto.MemoryProtectedText.GetHashCode() -> int
+override Neotales.Crypto.MemoryProtectedText.ToString() -> string!
+override Neotales.Crypto.Salsa20.CreateDecryptor(byte[]! rgbKey, byte[]? rgbIV) -> System.Security.Cryptography.ICryptoTransform!
+override Neotales.Crypto.Salsa20.CreateEncryptor(byte[]! rgbKey, byte[]? rgbIV) -> System.Security.Cryptography.ICryptoTransform!
+override Neotales.Crypto.Salsa20.GenerateIV() -> void
+override Neotales.Crypto.Salsa20.GenerateKey() -> void
+override Neotales.Crypto.Salsa20.LegalBlockSizes.get -> System.Security.Cryptography.KeySizes![]!
+override Neotales.Crypto.Salsa20.LegalKeySizes.get -> System.Security.Cryptography.KeySizes![]!
+override Neotales.Crypto.Salsa20Csrng.Dispose(bool disposing) -> void
+override Neotales.Crypto.Salsa20Csrng.GetBytes(byte[]! data) -> void
+override Neotales.Crypto.Sha224.Initialize() -> void
+override Neotales.Crypto.Sha3_224.Initialize() -> void
+override Neotales.Crypto.Sha512Truncated.Dispose(bool disposing) -> void
+override Neotales.Crypto.Sha512Truncated.HashCore(System.ReadOnlySpan<byte> source) -> void
+override Neotales.Crypto.Sha512Truncated.HashCore(byte[]! array, int ibStart, int cbSize) -> void
+override Neotales.Crypto.Sha512Truncated.HashFinal() -> byte[]!
+override Neotales.Crypto.Sha512Truncated.Initialize() -> void
+static Neotales.Crypto.AeadCipher.Encrypt(Neotales.Crypto.AeadAlgorithm algorithm, System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> nonce, System.ReadOnlySpan<byte> plaintext, System.ReadOnlySpan<byte> associatedData) -> byte[]!
+static Neotales.Crypto.AeadCipher.Encrypt(Neotales.Crypto.AeadAlgorithm algorithm, System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> nonce, System.ReadOnlySpan<byte> plaintext, System.ReadOnlySpan<byte> associatedData, System.Span<byte> ciphertext, System.Span<byte> tag) -> void
+static Neotales.Crypto.AeadCipher.TryDecrypt(Neotales.Crypto.AeadAlgorithm algorithm, System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> nonce, System.ReadOnlySpan<byte> ciphertext, System.ReadOnlySpan<byte> associatedData, System.Span<byte> plaintext) -> bool
+static Neotales.Crypto.AeadCipher.TryDecrypt(Neotales.Crypto.AeadAlgorithm algorithm, System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> nonce, System.ReadOnlySpan<byte> ciphertext, System.ReadOnlySpan<byte> associatedData, out byte[]! plaintext) -> bool
+static Neotales.Crypto.AesCbc.Decrypt(System.ReadOnlySpan<byte> ciphertext, System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> iv, System.Security.Cryptography.PaddingMode padding = System.Security.Cryptography.PaddingMode.PKCS7) -> byte[]!
+static Neotales.Crypto.AesCbc.Decrypt(System.ReadOnlySpan<byte> ciphertext, System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> iv, System.Span<byte> destination, System.Security.Cryptography.PaddingMode padding = System.Security.Cryptography.PaddingMode.PKCS7) -> int
+static Neotales.Crypto.AesCbc.Encrypt(System.ReadOnlySpan<byte> plaintext, System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> iv, System.Security.Cryptography.PaddingMode padding = System.Security.Cryptography.PaddingMode.PKCS7) -> byte[]!
+static Neotales.Crypto.AesCbc.Encrypt(System.ReadOnlySpan<byte> plaintext, System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> iv, System.Span<byte> destination, System.Security.Cryptography.PaddingMode padding = System.Security.Cryptography.PaddingMode.PKCS7) -> int
+static Neotales.Crypto.AesCbcEncryptionProvider.Aes128() -> Neotales.Crypto.AesCbcEncryptionProvider!
+static Neotales.Crypto.AesCbcEncryptionProvider.Aes256() -> Neotales.Crypto.AesCbcEncryptionProvider!
+static Neotales.Crypto.AesSiv.Encrypt(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> plaintext, System.ReadOnlySpan<System.ReadOnlyMemory<byte>> associatedData) -> byte[]!
+static Neotales.Crypto.AesSiv.Encrypt(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> plaintext, System.ReadOnlySpan<System.ReadOnlyMemory<byte>> associatedData, System.Span<byte> output) -> void
+static Neotales.Crypto.AesSiv.Encrypt(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> plaintext, System.ReadOnlySpan<byte> associatedData = default(System.ReadOnlySpan<byte>)) -> byte[]!
+static Neotales.Crypto.AesSiv.Encrypt(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> plaintext, System.ReadOnlySpan<byte> associatedData, System.Span<byte> output) -> void
+static Neotales.Crypto.AesSiv.TryDecrypt(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> ciphertext, System.ReadOnlySpan<System.ReadOnlyMemory<byte>> associatedData, System.Span<byte> plaintext) -> bool
+static Neotales.Crypto.AesSiv.TryDecrypt(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> ciphertext, System.ReadOnlySpan<byte> associatedData, System.Span<byte> plaintext) -> bool
+static Neotales.Crypto.AesSiv.TryDecrypt(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> ciphertext, System.ReadOnlySpan<byte> associatedData, out byte[]! plaintext) -> bool
+static Neotales.Crypto.Argon2.DeriveKey(System.ReadOnlySpan<byte> password, System.ReadOnlySpan<byte> salt, Neotales.Crypto.Argon2Parameters! parameters) -> byte[]!
+static Neotales.Crypto.Argon2Id.DeriveKey(System.ReadOnlySpan<byte> password, System.ReadOnlySpan<byte> salt, System.ReadOnlySpan<byte> iv, Neotales.Crypto.Argon2Parameters? parameters = null) -> byte[]!
+static Neotales.Crypto.Argon2Parameters.SecondRecommended.get -> Neotales.Crypto.Argon2Parameters!
+static Neotales.Crypto.BcryptPasswordHash.GetCost(System.ReadOnlySpan<char> encodedHash) -> int
+static Neotales.Crypto.BcryptPasswordHash.Hash(System.ReadOnlySpan<byte> password, int cost = 10) -> string!
+static Neotales.Crypto.BcryptPasswordHash.NeedsRehash(System.ReadOnlySpan<char> encodedHash, int desiredCost) -> bool
+static Neotales.Crypto.BcryptPasswordHash.Verify(System.ReadOnlySpan<byte> password, System.ReadOnlySpan<char> encodedHash) -> bool
+static Neotales.Crypto.BcryptPasswordHash.Verify(System.ReadOnlySpan<byte> password, System.ReadOnlySpan<char> encodedHash, int maximumCost) -> bool
+static Neotales.Crypto.Blake2B.ComputeTreeHash(System.ReadOnlySpan<byte> data, int hashLength, int leafLength, byte fanOut) -> byte[]!
+static Neotales.Crypto.Blake2BTreeConfig.Sequential.get -> Neotales.Crypto.Blake2BTreeConfig
+static Neotales.Crypto.Blake2BTreeConfig.operator !=(Neotales.Crypto.Blake2BTreeConfig left, Neotales.Crypto.Blake2BTreeConfig right) -> bool
+static Neotales.Crypto.Blake2BTreeConfig.operator ==(Neotales.Crypto.Blake2BTreeConfig left, Neotales.Crypto.Blake2BTreeConfig right) -> bool
+static Neotales.Crypto.Blake2STreeConfig.Sequential.get -> Neotales.Crypto.Blake2STreeConfig
+static Neotales.Crypto.Blake2STreeConfig.operator !=(Neotales.Crypto.Blake2STreeConfig left, Neotales.Crypto.Blake2STreeConfig right) -> bool
+static Neotales.Crypto.Blake2STreeConfig.operator ==(Neotales.Crypto.Blake2STreeConfig left, Neotales.Crypto.Blake2STreeConfig right) -> bool
+static Neotales.Crypto.Blake3.DeriveKey(string! context, System.ReadOnlySpan<byte> keyMaterial, int outputLength = 32) -> byte[]!
+static Neotales.Crypto.Blake3.HashData(System.ReadOnlySpan<byte> data, int outputLength = 32) -> byte[]!
+static Neotales.Crypto.Blake3.KeyedHash(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> data, int outputLength = 32) -> byte[]!
+static Neotales.Crypto.ChaCha20.Create() -> Neotales.Crypto.ChaCha20!
+static Neotales.Crypto.ChaCha20Poly1305Managed.Decrypt(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> nonce, System.ReadOnlySpan<byte> ciphertext, System.ReadOnlySpan<byte> tag, System.Span<byte> plaintext, System.ReadOnlySpan<byte> associatedData = default(System.ReadOnlySpan<byte>)) -> bool
+static Neotales.Crypto.ChaCha20Poly1305Managed.Encrypt(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> nonce, System.ReadOnlySpan<byte> plaintext, System.Span<byte> ciphertext, System.Span<byte> tag, System.ReadOnlySpan<byte> associatedData = default(System.ReadOnlySpan<byte>)) -> void
+static Neotales.Crypto.DigitalSignature.GeneratePrivateKey(Neotales.Crypto.DigitalSignatureAlgorithm algorithm, System.Span<byte> privateKey) -> void
+static Neotales.Crypto.DigitalSignature.GeneratePublicKey(Neotales.Crypto.DigitalSignatureAlgorithm algorithm, System.ReadOnlySpan<byte> privateKey, System.Span<byte> publicKey) -> void
+static Neotales.Crypto.DigitalSignature.GetPrivateKeySize(Neotales.Crypto.DigitalSignatureAlgorithm algorithm) -> int
+static Neotales.Crypto.DigitalSignature.GetPublicKeySize(Neotales.Crypto.DigitalSignatureAlgorithm algorithm) -> int
+static Neotales.Crypto.DigitalSignature.GetSignatureSize(Neotales.Crypto.DigitalSignatureAlgorithm algorithm) -> int
+static Neotales.Crypto.DigitalSignature.Sign(Neotales.Crypto.DigitalSignatureAlgorithm algorithm, System.ReadOnlySpan<byte> message, System.ReadOnlySpan<byte> privateKey, System.Span<byte> signature) -> void
+static Neotales.Crypto.DigitalSignature.Verify(Neotales.Crypto.DigitalSignatureAlgorithm algorithm, System.ReadOnlySpan<byte> message, System.ReadOnlySpan<byte> publicKey, System.ReadOnlySpan<byte> signature) -> bool
+static Neotales.Crypto.EcdsaPrivateKey.GeneratePrivateKeyPem() -> string!
+static Neotales.Crypto.EcdsaPrivateKey.ImportPkcs8PrivateKeyPem(string! pem) -> System.Security.Cryptography.ECDsa!
+static Neotales.Crypto.EcdsaPrivateKey.ImportPrivateKeyPem(string! pem) -> System.Security.Cryptography.ECDsa!
+static Neotales.Crypto.EcdsaPublicKey.GeneratePublicKeyPem() -> string!
+static Neotales.Crypto.EcdsaPublicKey.ImportPublicKeyPem(string! pem) -> System.Security.Cryptography.ECDsa!
+static Neotales.Crypto.Ed25519PrivateKey.GeneratePrivateKeyPem() -> string!
+static Neotales.Crypto.Ed25519PrivateKey.ImportPrivateKeyPem(string! pem) -> byte[]!
+static Neotales.Crypto.Ed25519PublicKey.ExportPublicKeyPem(System.ReadOnlySpan<byte> publicKey) -> string!
+static Neotales.Crypto.Ed25519PublicKey.GeneratePublicKeyPem() -> string!
+static Neotales.Crypto.Ed25519PublicKey.GeneratePublicKeyPem(System.ReadOnlySpan<byte> privateKey) -> string!
+static Neotales.Crypto.Ed25519PublicKey.ImportPublicKeyPem(string! pem) -> byte[]!
+static Neotales.Crypto.EncryptionExtensions.Decrypt(this Neotales.Crypto.IEncryptionProvider! provider, string! encryptedData, System.Text.Encoding? encoding = null) -> string!
+static Neotales.Crypto.EncryptionExtensions.Encrypt(this Neotales.Crypto.IEncryptionProvider! provider, string! data, System.Text.Encoding? encoding = null) -> string!
+static Neotales.Crypto.EncryptionExtensions.SlowEquals(this System.Collections.Generic.IList<byte>! left, System.Collections.Generic.IList<byte>! right) -> bool
+static Neotales.Crypto.EncryptionExtensions.SlowEquals(this System.ReadOnlySpan<byte> left, System.ReadOnlySpan<byte> right) -> bool
+static Neotales.Crypto.EncryptionExtensions.SlowEquals(this System.Span<byte> left, System.Span<byte> right) -> bool
+static Neotales.Crypto.EncryptionUtil.ComputeChecksum(this System.IO.Stream! stream, System.Security.Cryptography.HashAlgorithmName name, bool resetStream) -> System.ReadOnlySpan<byte>
+static Neotales.Crypto.EncryptionUtil.ComputeChecksum(this System.ReadOnlyMemory<byte> bytes, System.Security.Cryptography.HashAlgorithmName name) -> System.ReadOnlyMemory<byte>
+static Neotales.Crypto.EncryptionUtil.ComputeChecksum(this System.ReadOnlySpan<byte> bytes, System.Security.Cryptography.HashAlgorithmName name) -> System.ReadOnlySpan<byte>
+static Neotales.Crypto.EncryptionUtil.ComputeChecksum(this byte[]! bytes, System.Security.Cryptography.HashAlgorithmName name) -> byte[]!
+static Neotales.Crypto.EncryptionUtil.CreateHashAlgorithm(this System.Security.Cryptography.HashAlgorithmName hashAlgorithm) -> System.Security.Cryptography.HashAlgorithm!
+static Neotales.Crypto.EncryptionUtil.CreateHashAlgorithm(this string! hashAlgorithm) -> System.Security.Cryptography.HashAlgorithm!
+static Neotales.Crypto.EncryptionUtil.CreateKeyedHashAlgorithm(string! keyedHashAlgorithm) -> System.Security.Cryptography.KeyedHashAlgorithm!
+static Neotales.Crypto.EncryptionUtil.CreateOutputBuffer(byte[]! inputBuffer, int blockSize) -> byte[]!
+static Neotales.Crypto.EncryptionUtil.CreateSymmetricAlgorithm(string! symmetricAlgorithm) -> System.Security.Cryptography.SymmetricAlgorithm!
+static Neotales.Crypto.EncryptionUtil.DefaultEncoding.get -> System.Text.Encoding!
+static Neotales.Crypto.EncryptionUtil.SlowEquals(System.Collections.Generic.IList<byte>! left, System.Collections.Generic.IList<byte>! right) -> bool
+static Neotales.Crypto.EncryptionUtil.SlowEquals(System.ReadOnlySpan<byte> left, System.ReadOnlySpan<byte> right) -> bool
+static Neotales.Crypto.EncryptionUtil.ToBytes(this System.Security.SecureString! secureString, System.Text.Encoding? encoding = null) -> byte[]!
+static Neotales.Crypto.HashExtensions.HashData(this byte[]! data, System.Security.Cryptography.HashAlgorithmName name) -> byte[]!
+static Neotales.Crypto.HashExtensions.HashSHA256(this byte[]! data) -> byte[]!
+static Neotales.Crypto.HashType.Blake2B_256.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.Blake2B_384.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.Blake2B_512.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.Blake2S_128.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.Blake2S_256.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.FromId(short id) -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.FromName(string! name) -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.MD5.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.SHA1.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.SHA224.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.SHA256.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.SHA384.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.SHA3_224.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.SHA3_256.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.SHA3_384.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.SHA3_512.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.SHA512.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.SHA512_224.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.SHA512_256.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.Unknown.get -> Neotales.Crypto.HashType
+static Neotales.Crypto.HashType.operator !=(Neotales.Crypto.HashType left, Neotales.Crypto.HashType right) -> bool
+static Neotales.Crypto.HashType.operator ==(Neotales.Crypto.HashType left, Neotales.Crypto.HashType right) -> bool
+static Neotales.Crypto.Hkdf.DeriveKey(System.Security.Cryptography.HashAlgorithmName hashAlgorithm, System.ReadOnlySpan<byte> inputKeyMaterial, System.Span<byte> output, System.ReadOnlySpan<byte> salt = default(System.ReadOnlySpan<byte>), System.ReadOnlySpan<byte> info = default(System.ReadOnlySpan<byte>)) -> void
+static Neotales.Crypto.Hkdf.DeriveKey(System.Security.Cryptography.HashAlgorithmName hashAlgorithm, byte[]! inputKeyMaterial, byte[]? salt, byte[]? info, int outputLength) -> byte[]!
+static Neotales.Crypto.KeyAgreement.ConvertPrivateKey(Neotales.Crypto.DigitalSignatureAlgorithm sourceAlgorithm, Neotales.Crypto.KeyAgreementAlgorithm destinationAlgorithm, System.ReadOnlySpan<byte> sourcePrivateKey, System.Span<byte> destinationPrivateKey) -> void
+static Neotales.Crypto.KeyAgreement.DerivePublicKey(Neotales.Crypto.KeyAgreementAlgorithm algorithm, System.ReadOnlySpan<byte> privateKey, System.Span<byte> destination) -> void
+static Neotales.Crypto.KeyAgreement.GeneratePrivateKey(Neotales.Crypto.KeyAgreementAlgorithm algorithm, System.Span<byte> destination) -> void
+static Neotales.Crypto.KeyAgreement.GetPrivateKeySize(Neotales.Crypto.KeyAgreementAlgorithm algorithm) -> int
+static Neotales.Crypto.KeyAgreement.GetPublicKeySize(Neotales.Crypto.KeyAgreementAlgorithm algorithm) -> int
+static Neotales.Crypto.KeyAgreement.TryConvertPublicKey(Neotales.Crypto.DigitalSignatureAlgorithm sourceAlgorithm, Neotales.Crypto.KeyAgreementAlgorithm destinationAlgorithm, System.ReadOnlySpan<byte> sourcePublicKey, System.Span<byte> destinationPublicKey) -> bool
+static Neotales.Crypto.KeyAgreement.TryDeriveSharedSecret(Neotales.Crypto.KeyAgreementAlgorithm algorithm, System.ReadOnlySpan<byte> privateKey, System.ReadOnlySpan<byte> peerPublicKey, System.Span<byte> destination) -> bool
+static Neotales.Crypto.KeyWrap.TryUnwrap(Neotales.Crypto.KeyWrapAlgorithm algorithm, System.ReadOnlySpan<byte> keyEncryptionKey, System.ReadOnlySpan<byte> wrappedKeyData, out byte[]! keyData) -> bool
+static Neotales.Crypto.KeyWrap.Wrap(Neotales.Crypto.KeyWrapAlgorithm algorithm, System.ReadOnlySpan<byte> keyEncryptionKey, System.ReadOnlySpan<byte> keyData) -> byte[]!
+static Neotales.Crypto.LegacyDsaPrivateKey.GeneratePrivateKeyPem(int keySizeInBits = 2048) -> string!
+static Neotales.Crypto.MemoryProtectedBytes.SetDefaultMemoryProtectionAction(Neotales.Crypto.MemoryProtectionAction! action, int blockGrowth = -1) -> void
+static Neotales.Crypto.MemoryProtectedBytes.ZeroTransient(System.ReadOnlySpan<byte> bytes) -> void
+static Neotales.Crypto.MemoryProtectedBytes.operator !=(Neotales.Crypto.MemoryProtectedBytes? left, Neotales.Crypto.MemoryProtectedBytes? right) -> bool
+static Neotales.Crypto.MemoryProtectedBytes.operator ==(Neotales.Crypto.MemoryProtectedBytes? left, Neotales.Crypto.MemoryProtectedBytes? right) -> bool
+static Neotales.Crypto.MemoryProtectedText.operator !=(Neotales.Crypto.MemoryProtectedText! left, Neotales.Crypto.MemoryProtectedText! right) -> bool
+static Neotales.Crypto.MemoryProtectedText.operator <(Neotales.Crypto.MemoryProtectedText! left, Neotales.Crypto.MemoryProtectedText! right) -> bool
+static Neotales.Crypto.MemoryProtectedText.operator <=(Neotales.Crypto.MemoryProtectedText! left, Neotales.Crypto.MemoryProtectedText! right) -> bool
+static Neotales.Crypto.MemoryProtectedText.operator ==(Neotales.Crypto.MemoryProtectedText! left, Neotales.Crypto.MemoryProtectedText! right) -> bool
+static Neotales.Crypto.MemoryProtectedText.operator >(Neotales.Crypto.MemoryProtectedText! left, Neotales.Crypto.MemoryProtectedText! right) -> bool
+static Neotales.Crypto.MemoryProtectedText.operator >=(Neotales.Crypto.MemoryProtectedText! left, Neotales.Crypto.MemoryProtectedText! right) -> bool
+static Neotales.Crypto.NonceFactory.Clear(bool clearArray = false) -> void
+static Neotales.Crypto.NonceFactory.Generate(int size = 8) -> byte[]!
+static Neotales.Crypto.NonceFactory.Remove(byte[]! iv) -> bool
+static Neotales.Crypto.OpenSshBcryptPbkdf.DeriveKey(System.ReadOnlySpan<byte> password, System.ReadOnlySpan<byte> salt, int rounds, int outputLength, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> byte[]!
+static Neotales.Crypto.PemCodec.Decode(System.ReadOnlySpan<char> pem, System.ReadOnlySpan<char> expectedLabel) -> byte[]!
+static Neotales.Crypto.PemCodec.DecodeDer(System.ReadOnlySpan<char> pem, System.ReadOnlySpan<char> expectedLabel) -> byte[]!
+static Neotales.Crypto.PemCodec.Encode(System.ReadOnlySpan<char> label, System.ReadOnlySpan<byte> der) -> string!
+static Neotales.Crypto.PemCodec.ValidateDer(System.ReadOnlySpan<byte> der) -> void
+static Neotales.Crypto.Poly1305.ComputeTag(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> message) -> byte[]!
+static Neotales.Crypto.Poly1305.ComputeTag(System.ReadOnlySpan<byte> key, System.ReadOnlySpan<byte> message, System.Span<byte> tag) -> void
+static Neotales.Crypto.PrivateKeyPem.Generate(Neotales.Crypto.PrivateKeyAlgorithm algorithm) -> string!
+static Neotales.Crypto.PublicKeyPem.Generate(Neotales.Crypto.PublicKeyAlgorithm algorithm) -> string!
+static Neotales.Crypto.RsaOaep.Decrypt(System.ReadOnlySpan<byte> ciphertext, System.Security.Cryptography.RSAParameters key, System.ReadOnlySpan<byte> label) -> byte[]!
+static Neotales.Crypto.RsaOaep.Decrypt(System.ReadOnlySpan<byte> ciphertext, System.Security.Cryptography.RSAParameters key, System.Security.Cryptography.HashAlgorithmName hashAlgorithm, System.ReadOnlySpan<byte> label) -> byte[]!
+static Neotales.Crypto.RsaOaep.Encrypt(System.ReadOnlySpan<byte> plaintext, System.Security.Cryptography.RSAParameters key, System.ReadOnlySpan<byte> label) -> byte[]!
+static Neotales.Crypto.RsaOaep.Encrypt(System.ReadOnlySpan<byte> plaintext, System.Security.Cryptography.RSAParameters key, System.Security.Cryptography.HashAlgorithmName hashAlgorithm, System.ReadOnlySpan<byte> label) -> byte[]!
+static Neotales.Crypto.RsaOaep.TryDecrypt(System.ReadOnlySpan<byte> ciphertext, System.Security.Cryptography.RSAParameters key, System.ReadOnlySpan<byte> label, out byte[]? plaintext) -> bool
+static Neotales.Crypto.RsaOaep.TryDecrypt(System.ReadOnlySpan<byte> ciphertext, System.Security.Cryptography.RSAParameters key, System.Security.Cryptography.HashAlgorithmName hashAlgorithm, System.ReadOnlySpan<byte> label, out byte[]? plaintext) -> bool
+static Neotales.Crypto.RsaPrivateKey.GeneratePrivateKeyPem(int keySizeInBits = 4096) -> string!
+static Neotales.Crypto.RsaPrivateKey.ImportPkcs8PrivateKeyPem(string! pem) -> System.Security.Cryptography.RSA!
+static Neotales.Crypto.RsaPrivateKey.ImportPrivateKeyPem(string! pem) -> System.Security.Cryptography.RSA!
+static Neotales.Crypto.RsaPublicKey.GeneratePublicKeyPem(int keySizeInBits = 2048) -> string!
+static Neotales.Crypto.RsaPublicKey.ImportPublicKeyPem(string! pem) -> System.Security.Cryptography.RSA!
+static Neotales.Crypto.Salsa20.Create() -> Neotales.Crypto.Salsa20!
+static Neotales.Crypto.Scrypt.DeriveKey(System.ReadOnlySpan<byte> secret, System.ReadOnlySpan<byte> salt, System.Span<byte> destination, Neotales.Crypto.ScryptParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+static Neotales.Crypto.Scrypt.DeriveKey(System.ReadOnlySpan<byte> secret, System.ReadOnlySpan<byte> salt, int outputLength, Neotales.Crypto.ScryptParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> byte[]!
+static Neotales.Crypto.Sha224.HashData(System.ReadOnlySpan<byte> source) -> byte[]!
+static Neotales.Crypto.Sha224.TryHashData(System.ReadOnlySpan<byte> source, System.Span<byte> destination, out int bytesWritten) -> bool
+static Neotales.Crypto.Sha3_224.HashData(System.ReadOnlySpan<byte> source) -> byte[]!
+static Neotales.Crypto.Sha3_224.TryHashData(System.ReadOnlySpan<byte> source, System.Span<byte> destination, out int bytesWritten) -> bool
+static Neotales.Crypto.Sha512_224.HashData(System.ReadOnlySpan<byte> source) -> byte[]!
+static Neotales.Crypto.Sha512_224.TryHashData(System.ReadOnlySpan<byte> source, System.Span<byte> destination, out int bytesWritten) -> bool
+static Neotales.Crypto.Sha512_256.HashData(System.ReadOnlySpan<byte> source) -> byte[]!
+static Neotales.Crypto.Sha512_256.TryHashData(System.ReadOnlySpan<byte> source, System.Span<byte> destination, out int bytesWritten) -> bool
+static Neotales.Crypto.ShamirSecretSharing.Combine(System.Collections.Generic.IEnumerable<Neotales.Crypto.ShamirShare!>! shares) -> byte[]!
+static Neotales.Crypto.ShamirSecretSharing.Split(System.ReadOnlySpan<byte> secret, int threshold, int shareCount) -> Neotales.Crypto.ShamirShare![]!
+static Neotales.Crypto.Sntrup761.Decapsulate(System.ReadOnlySpan<byte> ciphertext, System.ReadOnlySpan<byte> secretKey, System.Span<byte> sharedSecret) -> void
+static Neotales.Crypto.Sntrup761.Encapsulate(System.ReadOnlySpan<byte> publicKey, System.Span<byte> ciphertext, System.Span<byte> sharedSecret) -> void
+static Neotales.Crypto.Sntrup761.GenerateKeyPair(System.Span<byte> publicKey, System.Span<byte> secretKey) -> void
+virtual Neotales.Crypto.CompositeKey.AssembleKey() -> System.ReadOnlySpan<byte>
+virtual Neotales.Crypto.CompositeKey.Dispose(bool disposing) -> void
+virtual Neotales.Crypto.HmacStream.WriteEndOfStream() -> void
+virtual Neotales.Crypto.MemoryProtectedBytes.CheckDisposed() -> void
+virtual Neotales.Crypto.MemoryProtectedBytes.Decrypt() -> System.ReadOnlySpan<byte>
+virtual Neotales.Crypto.MemoryProtectedBytes.Decrypt(System.ReadOnlySpan<byte> bytes) -> System.ReadOnlySpan<byte>
+virtual Neotales.Crypto.MemoryProtectedBytes.Dispose(bool disposing) -> void
+virtual Neotales.Crypto.MemoryProtectedBytes.Encrypt(System.ReadOnlySpan<byte> bytes) -> System.ReadOnlySpan<byte>
+virtual Neotales.Crypto.MemoryProtectedBytes.ToArray() -> byte[]!
+virtual Neotales.Crypto.MemoryProtectedBytes.Update(System.ReadOnlySpan<byte> decryptedBytes) -> void
+virtual Neotales.Crypto.MemoryProtectionAction.Invoke(System.ReadOnlySpan<byte> bytes, object! state, Neotales.Crypto.MemoryProtectionActionType action) -> System.ReadOnlySpan<byte>
