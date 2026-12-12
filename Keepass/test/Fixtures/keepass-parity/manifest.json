@@ -1,0 +1,89 @@
+{
+  "crate": "neotales-keepass 0.0.0-alpha.6",
+  "fixtures": [
+    {
+      "aes_rounds": 100000,
+      "argon2_iterations": 3,
+      "argon2_lanes": 1,
+      "argon2_memory_kib": 8192,
+      "cipher": "Aes",
+      "compression": "GZip",
+      "credentials": "password",
+      "file": "aes-aes-gzip-password.kdbx",
+      "kdf": "Aes",
+      "version": "4.1"
+    },
+    {
+      "aes_rounds": 100000,
+      "argon2_iterations": 3,
+      "argon2_lanes": 1,
+      "argon2_memory_kib": 8192,
+      "cipher": "Aes",
+      "compression": "None",
+      "credentials": "keyfile",
+      "file": "aes-aes-none-keyfile.kdbx",
+      "kdf": "Aes",
+      "version": "4.1"
+    },
+    {
+      "aes_rounds": 100000,
+      "argon2_iterations": 3,
+      "argon2_lanes": 1,
+      "argon2_memory_kib": 8192,
+      "cipher": "Aes",
+      "compression": "GZip",
+      "credentials": "composite",
+      "file": "aes-argon2d-gzip-composite.kdbx",
+      "kdf": "Argon2d",
+      "version": "4.1"
+    },
+    {
+      "aes_rounds": 100000,
+      "argon2_iterations": 3,
+      "argon2_lanes": 1,
+      "argon2_memory_kib": 8192,
+      "cipher": "Aes",
+      "compression": "None",
+      "credentials": "password",
+      "file": "aes-argon2d-none-password.kdbx",
+      "kdf": "Argon2d",
+      "version": "4.1"
+    },
+    {
+      "aes_rounds": 100000,
+      "argon2_iterations": 3,
+      "argon2_lanes": 1,
+      "argon2_memory_kib": 8192,
+      "cipher": "ChaCha20",
+      "compression": "GZip",
+      "credentials": "password",
+      "file": "chacha-argon2id-gzip-password.kdbx",
+      "kdf": "Argon2id",
+      "version": "4.1"
+    },
+    {
+      "aes_rounds": 100000,
+      "argon2_iterations": 3,
+      "argon2_lanes": 1,
+      "argon2_memory_kib": 8192,
+      "cipher": "ChaCha20",
+      "compression": "None",
+      "credentials": "password",
+      "file": "chacha-argon2id-none-password.kdbx",
+      "kdf": "Argon2id",
+      "version": "4.1"
+    },
+    {
+      "aes_rounds": 100000,
+      "cipher": "Aes",
+      "compression": "None",
+      "credentials": "password",
+      "file": "kdbx3-aes-none-password.kdbx",
+      "kdf": "Aes",
+      "version": "3.1"
+    }
+  ],
+  "keyfile": "XML v2: key=SHA256(UTF-8 seed), Data=upper hex key, Hash=upper hex first four bytes of SHA256(key)",
+  "keyfile_seed": "dn-crypto parity keyfile seed",
+  "password": "dn-crypto parity test"
+}
