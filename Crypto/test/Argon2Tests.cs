@@ -3,6 +3,38 @@ namespace Neotales.Crypto.Tests
 
     public class Argon2Tests
     {
+        [Fact]
+        public void Argon2id_wrapper_uses_iv_and_secret()
+        {
+            // RustCrypto argon2 0.6.0, Argon2id v19, 32 KiB, 2 passes, 1 lane;
+            // combined secret = known secret || IV, associated data = "context".
+            using var wrapper = new Argon2Parameters
+            {
+                Iterations = 2,
+                MemorySizeKiB = 32,
+                DegreeOfParallelism = 1,
+                TagLength = 32,
+                KnownSecret = "secret-a"u8.ToArray(),
+                AssociatedData = "context"u8.ToArray(),
+            };
+            using var direct = new Argon2Parameters
+            {
+                Variant = Argon2Variant.Argon2id,
+                Iterations = 2,
+                MemorySizeKiB = 32,
+                DegreeOfParallelism = 1,
+                TagLength = 32,
+                KnownSecret = "secret-aiv-a"u8.ToArray(),
+                AssociatedData = "context"u8.ToArray(),
+            };
+            var first = Argon2Id.DeriveKey("example"u8, "12345678"u8, "iv-a"u8, wrapper);
+            Assert.Equal("3B3B8B2E3E58CFBE5BF0BB19D29DBC48DFCCD1A195F0DD8169F795D3F4F0848B", Convert.ToHexString(first));
+            Assert.Equal(Argon2.DeriveKey("example"u8, "12345678"u8, direct), first);
+            Assert.Equal("0F35AF03F9A5FB726732B182981CBAFA6E2B8C52CDB11FACDB70E461B0C53E95", Convert.ToHexString(Argon2Id.DeriveKey("example"u8, "12345678"u8, "iv-b"u8, wrapper)));
+            wrapper.KnownSecret = "secret-b"u8.ToArray();
+            Assert.Equal("CA90312B68699AB8716B05EFB5802231469E2F1A33A80367F004458EC2A9A819", Convert.ToHexString(Argon2Id.DeriveKey("example"u8, "12345678"u8, "iv-a"u8, wrapper)));
+        }
+
         // Independently computed with RustCrypto argon2 0.6.0, version 0x13:
         // password "test-input", salt "test-salt-16byte", 3 passes, 1 lane,
         // and a 32-byte output. The 508/516 KiB cases straddle the 128-block

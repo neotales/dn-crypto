@@ -54,6 +54,17 @@ namespace Neotales.Crypto
         /// </example>
         /// </remarks>
         public static byte[] DeriveKey(ReadOnlySpan<byte> password, ReadOnlySpan<byte> salt, Argon2Parameters parameters)
+            => DeriveKeyCore(password, salt, parameters, legacyAddressRefresh: false);
+
+        /// <summary>Reproduces the pre-fix address schedule for migration only.</summary>
+        /// <param name="password">The input password.</param>
+        /// <param name="salt">The salt.</param>
+        /// <param name="parameters">The derivation parameters.</param>
+        /// <returns>The legacy-derived key.</returns>
+        internal static byte[] DeriveLegacyKey(ReadOnlySpan<byte> password, ReadOnlySpan<byte> salt, Argon2Parameters parameters)
+            => DeriveKeyCore(password, salt, parameters, legacyAddressRefresh: true);
+
+        private static byte[] DeriveKeyCore(ReadOnlySpan<byte> password, ReadOnlySpan<byte> salt, Argon2Parameters parameters, bool legacyAddressRefresh)
         {
             ArgumentNullException.ThrowIfNull(parameters);
             Validate(parameters, password, salt);
@@ -73,7 +84,7 @@ namespace Neotales.Crypto
                 h0 = InitialHash(password, salt, parameters, memoryBlocks);
 
                 InitializeMemory(memory, h0, lanes, laneLength);
-                FillMemory(memory, lanes, laneLength, segmentLength, parameters);
+                FillMemory(memory, lanes, laneLength, segmentLength, parameters, legacyAddressRefresh);
                 return Finalize(memory, lanes, laneLength, parameters.TagLength);
             }
             finally
@@ -148,11 +159,12 @@ namespace Neotales.Crypto
             Argon2Parameters parameters,
             int memoryBlocks)
         {
-            var associatedData = parameters.AssociatedData;
-            var knownSecret = parameters.KnownSecret;
-
+            byte[]? associatedData = null;
+            byte[]? knownSecret = null;
             try
             {
+                associatedData = parameters.AssociatedData;
+                knownSecret = parameters.KnownSecret;
                 var length = CryptographicSize.Add(10 * sizeof(int), password.Length, nameof(password));
                 length = CryptographicSize.Add(length, salt.Length, nameof(salt));
                 length = CryptographicSize.Add(length, knownSecret.Length, nameof(parameters));
@@ -190,8 +202,10 @@ namespace Neotales.Crypto
             }
             finally
             {
-                CryptographicOperations.ZeroMemory(associatedData);
-                CryptographicOperations.ZeroMemory(knownSecret);
+                if (associatedData is not null)
+                    CryptographicOperations.ZeroMemory(associatedData);
+                if (knownSecret is not null)
+                    CryptographicOperations.ZeroMemory(knownSecret);
             }
         }
 
@@ -243,7 +257,7 @@ namespace Neotales.Crypto
             }
         }
 
-        private static void FillMemory(ulong[] memory, int lanes, int laneLength, int segmentLength, Argon2Parameters parameters)
+        private static void FillMemory(ulong[] memory, int lanes, int laneLength, int segmentLength, Argon2Parameters parameters, bool legacyAddressRefresh)
         {
             var zero = new ulong[BlockWords];
             var inputBlock = new ulong[BlockWords];
@@ -268,7 +282,8 @@ namespace Neotales.Crypto
                                 lanes,
                                 laneLength,
                                 segmentLength,
-                                parameters);
+                                parameters,
+                                legacyAddressRefresh);
                         }
                     }
                 }
@@ -292,7 +307,8 @@ namespace Neotales.Crypto
             int lanes,
             int laneLength,
             int segmentLength,
-            Argon2Parameters parameters)
+            Argon2Parameters parameters,
+            bool legacyAddressRefresh)
         {
             var startIndex = pass == 0 && slice == 0 ? 2 : 0;
             var useDataIndependentAddressing = parameters.Variant == Argon2Variant.Argon2i
@@ -317,7 +333,7 @@ namespace Neotales.Crypto
                 {
                     // The first segment starts at block two, but address blocks
                     // are indexed by the absolute position within the segment.
-                    if (index == startIndex || index % BlockWords == 0)
+                    if (legacyAddressRefresh ? (index - startIndex) % BlockWords == 0 : index == startIndex || index % BlockWords == 0)
                     {
                         inputBlock[6]++;
                         Compress(zero, inputBlock, addressBlock);
@@ -443,20 +459,21 @@ namespace Neotales.Crypto
         {
             var firstInputLength = CryptographicSize.Add(input.Length, sizeof(int), nameof(input));
             var firstInput = new byte[firstInputLength];
-            BinaryPrimitives.WriteInt32LittleEndian(firstInput, outputLength);
-            input.CopyTo(firstInput.AsSpan(sizeof(int)));
-
             byte[]? current = null;
+            byte[]? result = null;
+            byte[]? lastHash = null;
 
             try
             {
+                BinaryPrimitives.WriteInt32LittleEndian(firstInput, outputLength);
+                input.CopyTo(firstInput.AsSpan(sizeof(int)));
                 if (outputLength <= 64)
                 {
                     using var blake = new Blake2B(outputLength);
                     return blake.ComputeHash(firstInput);
                 }
 
-                var result = new byte[outputLength];
+                result = new byte[outputLength];
                 using var first = new Blake2B();
                 current = first.ComputeHash(firstInput);
                 current.AsSpan(0, 32).CopyTo(result);
@@ -475,8 +492,11 @@ namespace Neotales.Crypto
                 }
 
                 using var last = new Blake2B(remaining);
-                last.ComputeHash(current).CopyTo(result.AsSpan(bytesWritten));
-                return result;
+                lastHash = last.ComputeHash(current);
+                lastHash.CopyTo(result.AsSpan(bytesWritten));
+                var output = result;
+                result = null;
+                return output;
             }
             finally
             {
@@ -486,6 +506,11 @@ namespace Neotales.Crypto
                 {
                     CryptographicOperations.ZeroMemory(current);
                 }
+
+                if (result is not null)
+                    CryptographicOperations.ZeroMemory(result);
+                if (lastHash is not null)
+                    CryptographicOperations.ZeroMemory(lastHash);
             }
         }
 
@@ -493,38 +518,49 @@ namespace Neotales.Crypto
         {
             var input = new ulong[BlockWords];
             var output = new ulong[BlockWords];
-            var leftOffset = BlockOffset(leftBlock);
-            var rightOffset = BlockOffset(rightBlock);
-
-            for (var i = 0; i < BlockWords; i++)
+            try
             {
-                input[i] = memory[leftOffset + i] ^ memory[rightOffset + i];
+                var leftOffset = BlockOffset(leftBlock);
+                var rightOffset = BlockOffset(rightBlock);
+
+                for (var i = 0; i < BlockWords; i++)
+                    input[i] = memory[leftOffset + i] ^ memory[rightOffset + i];
+
+                Compress(input, output);
+                var destinationOffset = BlockOffset(destinationBlock);
+                for (var i = 0; i < BlockWords; i++)
+                {
+                    var value = output[i];
+                    memory[destinationOffset + i] = xorWithDestination
+                        ? memory[destinationOffset + i] ^ value
+                        : value;
+                }
             }
-
-            Compress(input, output);
-            var destinationOffset = BlockOffset(destinationBlock);
-            for (var i = 0; i < BlockWords; i++)
+            finally
             {
-                var value = output[i];
-                memory[destinationOffset + i] = xorWithDestination
-                    ? memory[destinationOffset + i] ^ value
-                    : value;
+                CryptographicOperations.ZeroMemory(MemoryMarshal.AsBytes(input.AsSpan()));
+                CryptographicOperations.ZeroMemory(MemoryMarshal.AsBytes(output.AsSpan()));
             }
         }
 
         private static void Compress(ulong[] left, ulong[] right, ulong[] destination)
         {
             Span<ulong> input = stackalloc ulong[BlockWords];
-            for (var i = 0; i < BlockWords; i++)
+            try
             {
-                input[i] = left[i] ^ right[i];
-                destination[i] = input[i];
-            }
+                for (var i = 0; i < BlockWords; i++)
+                {
+                    input[i] = left[i] ^ right[i];
+                    destination[i] = input[i];
+                }
 
-            Permute(destination);
-            for (var i = 0; i < BlockWords; i++)
+                Permute(destination);
+                for (var i = 0; i < BlockWords; i++)
+                    destination[i] ^= input[i];
+            }
+            finally
             {
-                destination[i] ^= input[i];
+                CryptographicOperations.ZeroMemory(MemoryMarshal.AsBytes(input));
             }
         }
 
@@ -546,23 +582,30 @@ namespace Neotales.Crypto
             }
 
             Span<ulong> column = stackalloc ulong[16];
-            for (var col = 0; col < 8; col++)
+            try
             {
-                for (var row = 0; row < 8; row++)
+                for (var col = 0; col < 8; col++)
                 {
-                    var registerOffset = ((row * 8) + col) * 2;
-                    column[row * 2] = block[registerOffset];
-                    column[(row * 2) + 1] = block[registerOffset + 1];
-                }
+                    for (var row = 0; row < 8; row++)
+                    {
+                        var registerOffset = ((row * 8) + col) * 2;
+                        column[row * 2] = block[registerOffset];
+                        column[(row * 2) + 1] = block[registerOffset + 1];
+                    }
 
-                Round(column);
+                    Round(column);
 
-                for (var row = 0; row < 8; row++)
-                {
-                    var registerOffset = ((row * 8) + col) * 2;
-                    block[registerOffset] = column[row * 2];
-                    block[registerOffset + 1] = column[(row * 2) + 1];
+                    for (var row = 0; row < 8; row++)
+                    {
+                        var registerOffset = ((row * 8) + col) * 2;
+                        block[registerOffset] = column[row * 2];
+                        block[registerOffset + 1] = column[(row * 2) + 1];
+                    }
                 }
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(MemoryMarshal.AsBytes(column));
             }
         }
 

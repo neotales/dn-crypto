@@ -122,6 +122,7 @@ namespace Neotales.Crypto
         /// Gets or sets Argon2 parameters when <see cref="PreferredAlgorithm"/> is <see cref="PasswordHashAlgorithm.Argon2Id"/>.
         /// </summary>
         /// <value>The <see cref="Argon2Parameters"/> values used for new hashes.</value>
+        /// <remarks>Nonempty known secret and associated data are not supported by this hasher and are rejected.</remarks>
         public Argon2Parameters Argon2Parameters { get; set; } = Argon2Parameters.SecondRecommended;
 
         /// <summary>
@@ -196,6 +197,11 @@ namespace Neotales.Crypto
     /// Hashes and verifies passwords using pluggable algorithms.
     /// </summary>
     /// <remarks>
+    /// Nonempty Argon2 known-secret and associated-data options are rejected at
+    /// construction; the hasher does not retain copies of these inputs. Callers
+    /// remain responsible for disposing their own <see cref="Argon2Parameters"/>.
+    /// Legacy Argon2 verification can try multiple derivations and returns
+    /// <see cref="PasswordHashResult.NeedsRehash"/> when a compatibility mode matches.
     /// <example>
     /// <code lang="csharp">
     /// var hasher = new PasswordHasher();
@@ -300,20 +306,25 @@ namespace Neotales.Crypto
         /// <inheritdoc />
         public PasswordHashResult Verify(string password, string hash)
         {
-            ArgumentNullException.ThrowIfNull(password);
+            if (string.IsNullOrEmpty(password))
+                return PasswordHashResult.Failed;
 
             ArgumentNullException.ThrowIfNull(hash);
 
-            var passwordBytes = Encoding.UTF8.GetBytes(password);
-            var hashBytes = Encoding.UTF8.GetBytes(hash);
+            byte[]? passwordBytes = null;
+            byte[]? hashBytes = null;
             try
             {
+                passwordBytes = Encoding.UTF8.GetBytes(password);
+                hashBytes = Encoding.UTF8.GetBytes(hash);
                 return this.Verify(passwordBytes, hashBytes);
             }
             finally
             {
-                Array.Clear(passwordBytes, 0, passwordBytes.Length);
-                Array.Clear(hashBytes, 0, hashBytes.Length);
+                if (passwordBytes is not null)
+                    CryptographicOperations.ZeroMemory(passwordBytes);
+                if (hashBytes is not null)
+                    CryptographicOperations.ZeroMemory(hashBytes);
             }
         }
 
@@ -355,7 +366,19 @@ namespace Neotales.Crypto
                 };
 
                 if (!CryptographicOperations.FixedTimeEquals(expectedHash, record.Hash))
+                {
+                    if (record.Algorithm != PasswordHashAlgorithm.Argon2Id)
+                        return PasswordHashResult.Failed;
+                    foreach (var (legacyAddress, legacyWrapper) in new[] { (true, false), (false, true), (true, true) })
+                    {
+                        CryptographicOperations.ZeroMemory(expectedHash);
+                        expectedHash = DeriveArgon2(passwordBytes, record.Salt, record.Iv, record, legacyAddress, legacyWrapper);
+                        if (CryptographicOperations.FixedTimeEquals(expectedHash, record.Hash))
+                            return PasswordHashResult.NeedsRehash;
+                    }
+
                     return PasswordHashResult.Failed;
+                }
 
                 return this.IsCurrentPolicy(record)
                     ? PasswordHashResult.Success
@@ -385,6 +408,10 @@ namespace Neotales.Crypto
             ArgumentNullException.ThrowIfNull(options);
 
             var source = options.Argon2Parameters ?? Argon2Parameters.SecondRecommended;
+            if (source.KnownSecretLength != 0)
+                throw new ArgumentException("KnownSecret is not supported by PasswordHasher.", nameof(options));
+            if (source.AssociatedDataLength != 0)
+                throw new ArgumentException("AssociatedData is not supported by PasswordHasher.", nameof(options));
             return new PasswordHasherOptions
             {
                 PreferredAlgorithm = options.PreferredAlgorithm,
@@ -403,8 +430,6 @@ namespace Neotales.Crypto
                     MemorySizeKiB = source.MemorySizeKiB,
                     DegreeOfParallelism = source.DegreeOfParallelism,
                     TagLength = source.TagLength,
-                    AssociatedData = (byte[])source.AssociatedData.Clone(),
-                    KnownSecret = (byte[])source.KnownSecret.Clone(),
                 },
             };
         }
@@ -547,7 +572,7 @@ namespace Neotales.Crypto
             return value > 0 && value <= CurrentMaxHeaderFieldBytes;
         }
 
-        private static byte[] DeriveArgon2(ReadOnlySpan<byte> password, byte[] salt, byte[] iv, PasswordHashRecord record)
+        private static byte[] DeriveArgon2(ReadOnlySpan<byte> password, byte[] salt, byte[] iv, PasswordHashRecord record, bool legacyAddress = false, bool legacyWrapper = false)
         {
             var parameters = new Argon2Parameters
             {
@@ -562,12 +587,13 @@ namespace Neotales.Crypto
 
             try
             {
-                return Argon2Id.DeriveKey(password, salt, iv, parameters);
+                return legacyAddress || legacyWrapper
+                    ? Argon2Id.DeriveLegacyKey(password, salt, iv, parameters, legacyAddress, legacyWrapper)
+                    : Argon2Id.DeriveKey(password, salt, iv, parameters);
             }
             finally
             {
-                Array.Clear(parameters.AssociatedData, 0, parameters.AssociatedData.Length);
-                Array.Clear(parameters.KnownSecret, 0, parameters.KnownSecret.Length);
+                parameters.Dispose();
             }
         }
 

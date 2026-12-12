@@ -19,6 +19,7 @@ It is not a general purpose cryptography framework, it does not take a third par
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Neotales.Crypto.Tests" />
+    <InternalsVisibleTo Include="Neotales.KeePass" />
   </ItemGroup>
   <Target Name="RejectThirdPartyCryptoDependencies" BeforeTargets="CollectPackageReferences">
     <ItemGroup>

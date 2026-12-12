@@ -25,6 +25,11 @@ namespace Neotales.Crypto
         /// </param>
         /// <param name="parameters">Optional derivation parameters.</param>
         /// <returns>A derived hash byte array.</returns>
+        /// <remarks>
+        /// The known secret followed by the IV is passed as Argon2's secret input.
+        /// Older implementations used zero bytes of the same total length instead,
+        /// so correcting the input changes derived keys from those implementations.
+        /// </remarks>
         /// <example>
         /// <code lang="csharp">
         /// var parameters = new Argon2Parameters
@@ -42,6 +47,32 @@ namespace Neotales.Crypto
             ReadOnlySpan<byte> salt,
             ReadOnlySpan<byte> iv,
             Argon2Parameters? parameters = null)
+            => DeriveKeyCore(password, salt, iv, parameters, false, false);
+
+        /// <summary>Derives a compatibility hash for verifying older records only.</summary>
+        /// <param name="password">The password.</param>
+        /// <param name="salt">The salt.</param>
+        /// <param name="iv">The stored IV.</param>
+        /// <param name="parameters">The parameters.</param>
+        /// <param name="legacyAddressRefresh">Uses the pre-fix address schedule.</param>
+        /// <param name="legacyWrapper">Reproduces the formerly ignored secret and IV contents.</param>
+        /// <returns>The compatibility hash.</returns>
+        internal static byte[] DeriveLegacyKey(
+            ReadOnlySpan<byte> password,
+            ReadOnlySpan<byte> salt,
+            ReadOnlySpan<byte> iv,
+            Argon2Parameters parameters,
+            bool legacyAddressRefresh,
+            bool legacyWrapper)
+            => DeriveKeyCore(password, salt, iv, parameters, legacyAddressRefresh, legacyWrapper);
+
+        private static byte[] DeriveKeyCore(
+            ReadOnlySpan<byte> password,
+            ReadOnlySpan<byte> salt,
+            ReadOnlySpan<byte> iv,
+            Argon2Parameters? parameters,
+            bool legacyAddressRefresh,
+            bool legacyWrapper)
         {
             var source = parameters ?? Argon2Parameters.SecondRecommended;
 
@@ -52,37 +83,47 @@ namespace Neotales.Crypto
                 throw new ArgumentOutOfRangeException(nameof(parameters), "The IV and known secret exceed the configured input limit.");
             }
 
-            var knownSecret = source.KnownSecret;
-            var associatedData = source.AssociatedData;
-            var withIv = new byte[knownSecret.Length + iv.Length];
-            var argonParameters = new Argon2Parameters
-            {
-                Variant = Argon2Variant.Argon2id,
-                Iterations = source.Iterations,
-                MemorySizeKiB = source.MemorySizeKiB,
-                DegreeOfParallelism = source.DegreeOfParallelism,
-                TagLength = source.TagLength,
-                MaximumIterations = source.MaximumIterations,
-                MaximumMemorySizeKiB = source.MaximumMemorySizeKiB,
-                MaximumTagLength = source.MaximumTagLength,
-                MaximumInputBytes = source.MaximumInputBytes,
-                AssociatedData = associatedData,
-                KnownSecret = withIv,
-            };
-
+            byte[]? knownSecret = null;
+            byte[]? associatedData = null;
+            byte[]? withIv = null;
+            Argon2Parameters? argonParameters = null;
             try
             {
-                knownSecret.CopyTo(withIv);
-                iv.CopyTo(withIv.AsSpan(knownSecret.Length));
+                knownSecret = source.KnownSecret;
+                associatedData = source.AssociatedData;
+                withIv = new byte[knownSecret.Length + iv.Length];
+                if (!legacyWrapper)
+                {
+                    knownSecret.CopyTo(withIv);
+                    iv.CopyTo(withIv.AsSpan(knownSecret.Length));
+                }
 
-                return Argon2.DeriveKey(password, salt, argonParameters);
+                argonParameters = new Argon2Parameters();
+                argonParameters.Variant = Argon2Variant.Argon2id;
+                argonParameters.Iterations = source.Iterations;
+                argonParameters.MemorySizeKiB = source.MemorySizeKiB;
+                argonParameters.DegreeOfParallelism = source.DegreeOfParallelism;
+                argonParameters.TagLength = source.TagLength;
+                argonParameters.MaximumIterations = source.MaximumIterations;
+                argonParameters.MaximumMemorySizeKiB = source.MaximumMemorySizeKiB;
+                argonParameters.MaximumTagLength = source.MaximumTagLength;
+                argonParameters.MaximumInputBytes = source.MaximumInputBytes;
+                argonParameters.AssociatedData = associatedData;
+                argonParameters.KnownSecret = withIv;
+
+                return legacyAddressRefresh
+                    ? Argon2.DeriveLegacyKey(password, salt, argonParameters)
+                    : Argon2.DeriveKey(password, salt, argonParameters);
             }
             finally
             {
-                argonParameters.Dispose();
-                CryptographicOperations.ZeroMemory(associatedData);
-                CryptographicOperations.ZeroMemory(knownSecret);
-                CryptographicOperations.ZeroMemory(withIv);
+                argonParameters?.Dispose();
+                if (associatedData is not null)
+                    CryptographicOperations.ZeroMemory(associatedData);
+                if (knownSecret is not null)
+                    CryptographicOperations.ZeroMemory(knownSecret);
+                if (withIv is not null)
+                    CryptographicOperations.ZeroMemory(withIv);
             }
         }
     }

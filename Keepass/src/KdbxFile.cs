@@ -387,31 +387,22 @@ namespace Neotales.KeePass
             byte[]? baseHmacKey = null;
             byte[]? headerHash = null;
             byte[]? headerHmac = null;
+            byte[]? compositeKey = null;
             try
             {
-                var compositeKey = await credentials.CreateCompositeKeyAsync(cancellationToken);
+                compositeKey = await credentials.CreateCompositeKeyAsync(cancellationToken);
                 Track(compositeKey);
-                try
+                if (header.IsHashedBlockFormat)
                 {
-                    if (header.IsHashedBlockFormat)
-                    {
-                        var transformSeed = header.TransformSeed
-                            ?? throw new KdbxFormatException(
-                                KdbxFailureKind.Malformed,
-                                "Missing KDBX 3 transform seed.");
-                        transformed = KdbxAes.TransformKey(
-                            compositeKey,
-                            transformSeed,
-                            header.TransformRounds);
-                    }
-                    else
-                    {
-                        transformed = TransformKey(compositeKey, header.KdfParameters, options);
-                    }
+                    var transformSeed = header.TransformSeed
+                        ?? throw new KdbxFormatException(
+                            KdbxFailureKind.Malformed,
+                            "Missing KDBX 3 transform seed.");
+                    transformed = KdbxAes.TransformKey(compositeKey, transformSeed, header.TransformRounds);
                 }
-                finally
+                else
                 {
-                    CryptographicOperations.ZeroMemory(compositeKey);
+                    transformed = TransformKey(compositeKey, header.KdfParameters, options);
                 }
 
                 Track(transformed);
@@ -419,6 +410,7 @@ namespace Neotales.KeePass
                 Track(cipherKey);
                 if (header.IsHashedBlockFormat)
                 {
+                    CryptographicOperations.ZeroMemory(compositeKey);
                     return await LoadHashedBlockDatabaseAsync(
                         input,
                         header,
@@ -438,27 +430,70 @@ namespace Neotales.KeePass
 
                 baseHmacKey = Sha512Concat(header.MasterSeed, transformed, [1]);
                 Track(baseHmacKey);
-                var headerHmacKey = Sha512Concat(
-                    UInt64Bytes(ulong.MaxValue),
-                    baseHmacKey);
-                Track(headerHmacKey);
+                byte[]? headerHmacKey = null;
                 try
                 {
-                    var expectedHeaderHmac = Hmac(headerHmacKey, headerBytes);
-                    Track(expectedHeaderHmac);
+                    headerHmacKey = Sha512Concat(UInt64Bytes(ulong.MaxValue), baseHmacKey);
+                    Track(headerHmacKey);
+                    byte[]? expectedHeaderHmac = null;
                     try
                     {
+                        expectedHeaderHmac = Hmac(headerHmacKey, headerBytes);
+                        Track(expectedHeaderHmac);
                         if (!CryptographicOperations.FixedTimeEquals(expectedHeaderHmac, headerHmac))
                         {
-                            throw new CryptographicException(
-                                "KDBX header HMAC validation failed.");
+                            var values = KdbxVariantDictionary.Read(header.KdfParameters, options);
+                            if (!values.TryGetValue("$UUID", out var uuid) || !uuid.Data.AsSpan().SequenceEqual(argon2idUuid))
+                                throw new CryptographicException("KDBX header HMAC validation failed.");
+
+                            byte[]? legacyTransformed = null;
+                            byte[]? legacyCipherKey = null;
+                            byte[]? legacyBaseKey = null;
+                            byte[]? legacyHeaderKey = null;
+                            byte[]? legacyHmac = null;
+                            try
+                            {
+                                legacyTransformed = KdbxArgon2.DeriveLegacy(values, compositeKey, options);
+                                Track(legacyTransformed);
+                                legacyCipherKey = Sha256Concat(header.MasterSeed, legacyTransformed);
+                                Track(legacyCipherKey);
+                                legacyBaseKey = Sha512Concat(header.MasterSeed, legacyTransformed, [1]);
+                                Track(legacyBaseKey);
+                                legacyHeaderKey = Sha512Concat(UInt64Bytes(ulong.MaxValue), legacyBaseKey);
+                                Track(legacyHeaderKey);
+                                legacyHmac = Hmac(legacyHeaderKey, headerBytes);
+                                Track(legacyHmac);
+                                if (!CryptographicOperations.FixedTimeEquals(legacyHmac, headerHmac))
+                                    throw new CryptographicException("KDBX header HMAC validation failed.");
+                                CryptographicOperations.ZeroMemory(cipherKey);
+                                cipherKey = legacyCipherKey;
+                                legacyCipherKey = null;
+                                CryptographicOperations.ZeroMemory(baseHmacKey);
+                                baseHmacKey = legacyBaseKey;
+                                legacyBaseKey = null;
+                            }
+                            finally
+                            {
+                                if (legacyHmac is not null)
+                                    CryptographicOperations.ZeroMemory(legacyHmac);
+                                if (legacyHeaderKey is not null)
+                                    CryptographicOperations.ZeroMemory(legacyHeaderKey);
+                                if (legacyBaseKey is not null)
+                                    CryptographicOperations.ZeroMemory(legacyBaseKey);
+                                if (legacyCipherKey is not null)
+                                    CryptographicOperations.ZeroMemory(legacyCipherKey);
+                                if (legacyTransformed is not null)
+                                    CryptographicOperations.ZeroMemory(legacyTransformed);
+                            }
                         }
                     }
                     finally
                     {
-                        CryptographicOperations.ZeroMemory(expectedHeaderHmac);
+                        if (expectedHeaderHmac is not null)
+                            CryptographicOperations.ZeroMemory(expectedHeaderHmac);
                     }
 
+                    CryptographicOperations.ZeroMemory(compositeKey);
                     using var blocks = KdbxHmacBlocks.CreateReadStream(input, baseHmacKey, options);
                     Aes? aes = null;
                     Stream decrypted;
@@ -525,11 +560,14 @@ namespace Neotales.KeePass
                 }
                 finally
                 {
-                    CryptographicOperations.ZeroMemory(headerHmacKey);
+                    if (headerHmacKey is not null)
+                        CryptographicOperations.ZeroMemory(headerHmacKey);
                 }
             }
             finally
             {
+                if (compositeKey is not null)
+                    CryptographicOperations.ZeroMemory(compositeKey);
                 if (headerHash is not null)
                     CryptographicOperations.ZeroMemory(headerHash);
                 if (headerHmac is not null)
@@ -1273,29 +1311,33 @@ namespace Neotales.KeePass
 
         private static byte[] Sha256Concat(params byte[][] values)
         {
-            var intermediate = Concat(values);
-            Track(intermediate);
+            byte[]? intermediate = null;
             try
             {
+                intermediate = Concat(values);
+                Track(intermediate);
                 return Sha256(intermediate);
             }
             finally
             {
-                CryptographicOperations.ZeroMemory(intermediate);
+                if (intermediate is not null)
+                    CryptographicOperations.ZeroMemory(intermediate);
             }
         }
 
         private static byte[] Sha512Concat(params byte[][] values)
         {
-            var intermediate = Concat(values);
-            Track(intermediate);
+            byte[]? intermediate = null;
             try
             {
+                intermediate = Concat(values);
+                Track(intermediate);
                 return Sha512(intermediate);
             }
             finally
             {
-                CryptographicOperations.ZeroMemory(intermediate);
+                if (intermediate is not null)
+                    CryptographicOperations.ZeroMemory(intermediate);
             }
         }
 
