@@ -98,6 +98,14 @@ Add attachment records to the destination database's `BinaryPool` before
 attaching them. Saving rejects records from another pool and invalid indices
 before writing the KDBX header.
 
+KDBX 3 legacy compressed binaries use a single-member gzip assumption. The reader
+checks the decoded output against the final trailer's CRC32 and size; it cannot
+attest that the deflate stream reached its terminator. A missing terminator may
+therefore be accepted when the complete output matches. Concatenated members are
+unsupported and generally fail the output check, but are not reliably detected.
+CRC32 and the KDBX 3 hashed-block SHA-256 checks are unkeyed, not authentication
+of the complete payload.
+
 ### Key files
 
 ```csharp

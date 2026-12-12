@@ -26,7 +26,7 @@ namespace Neotales.KeePass
         public static void ResolveAttachmentReferences(KeePassDatabase database)
         {
             ArgumentNullException.ThrowIfNull(database);
-            ResolveAttachmentReferences(database.Root, database.BinaryPool);
+            ResolveAttachmentReferences(database.Root, database.BinaryPool, null);
         }
 
         /// <summary>
@@ -290,6 +290,11 @@ namespace Neotales.KeePass
                 attachment.BinaryReference = index;
         }
 
+        /// <summary>Resolves KDBX 3 attachment IDs against the legacy pool map.</summary>
+        /// <param name="database">The database being loaded.</param>
+        internal static void ResolveLegacyAttachmentReferences(KeePassDatabase database)
+            => ResolveAttachmentReferences(database.Root, database.BinaryPool, database.Meta.LegacyBinaryIds);
+
         private static void ValidateGroupAttachments(KeePassGroup group, KeePassBinaryPool pool, List<(KeePassAttachment attachment, int index)> pending)
         {
             foreach (var entry in group.Entries)
@@ -407,32 +412,36 @@ namespace Neotales.KeePass
             }
         }
 
-        private static void ResolveAttachmentReferences(KeePassGroup group, KeePassBinaryPool binaryPool)
+        private static void ResolveAttachmentReferences(KeePassGroup group, KeePassBinaryPool binaryPool, IReadOnlyDictionary<int, int>? legacyIds)
         {
             foreach (var entry in group.Entries)
             {
-                ResolveEntryAttachments(entry, binaryPool);
+                ResolveEntryAttachments(entry, binaryPool, legacyIds);
             }
 
             foreach (var child in group.Groups)
             {
-                ResolveAttachmentReferences(child, binaryPool);
+                ResolveAttachmentReferences(child, binaryPool, legacyIds);
             }
         }
 
-        private static void ResolveEntryAttachments(KeePassEntry entry, KeePassBinaryPool binaryPool)
+        private static void ResolveEntryAttachments(KeePassEntry entry, KeePassBinaryPool binaryPool, IReadOnlyDictionary<int, int>? legacyIds)
         {
             foreach (var attachment in entry.Attachments)
             {
                 if (attachment.BinaryReference is not int reference)
                     continue;
+                if (legacyIds is not null && !legacyIds.TryGetValue(reference, out reference))
+                    throw new KdbxFormatException(KdbxFailureKind.Malformed, "The legacy binary reference is missing.");
                 if ((uint)reference >= (uint)binaryPool.Records.Count)
                     throw new KdbxFormatException(KdbxFailureKind.Malformed, "The binary reference is outside the binary pool.");
                 attachment.Binary = binaryPool.Records[reference];
+                if (legacyIds is not null)
+                    attachment.BinaryReference = reference;
             }
 
             foreach (var history in entry.History)
-                ResolveEntryAttachments(history, binaryPool);
+                ResolveEntryAttachments(history, binaryPool, legacyIds);
         }
 
         private static async ValueTask ReadEntryAsync(
@@ -604,9 +613,14 @@ namespace Neotales.KeePass
                 cancellationToken.ThrowIfCancellationRequested();
                 if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth)
                 {
-                    entry.AddAttachmentReference(
+                    var id = reference ?? throw new KdbxFormatException(KdbxFailureKind.Malformed, "A binary reference is required.");
+
+                    // Preserve all 32 ID bits until legacy IDs are mapped to pool indices.
+                    // Public attachment constructors accept only nonnegative indices.
+                    var attachment = entry.AddAttachmentReference(
                         key ?? throw new KdbxFormatException(KdbxFailureKind.Malformed, "A binary key is required."),
-                        reference ?? throw new KdbxFormatException(KdbxFailureKind.Malformed, "A binary reference is required."));
+                        id < 0 ? 0 : id);
+                    attachment.BinaryReference = id;
                     return;
                 }
 
@@ -624,12 +638,12 @@ namespace Neotales.KeePass
 
                 if (reader.Name == "Value")
                 {
-                    if (!int.TryParse(reader.GetAttribute("Ref"), CultureInfo.InvariantCulture, out var value))
+                    if (!uint.TryParse(reader.GetAttribute("Ref"), NumberStyles.None, CultureInfo.InvariantCulture, out var value))
                     {
                         throw new KdbxFormatException(KdbxFailureKind.Malformed, "Invalid binary reference.");
                     }
 
-                    reference = value;
+                    reference = unchecked((int)value);
                     await SkipElementAsync(reader);
                     advance = false;
                 }

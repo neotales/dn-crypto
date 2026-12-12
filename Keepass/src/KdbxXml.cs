@@ -103,7 +103,7 @@ namespace Neotales.KeePass
 
                 if (reader.Name == "Meta")
                 {
-                    database.Meta = await KdbxXmlMetaCodec.ReadForDatabaseAsync(reader, database, null, cancellationToken);
+                    database.Meta = await KdbxXmlMetaCodec.ReadForDatabaseAsync(reader, database, null, effectiveOptions, cancellationToken);
                 }
                 else if (reader.Name == "Root")
                 {

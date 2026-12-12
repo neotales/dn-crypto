@@ -32,7 +32,7 @@ namespace Neotales.KeePass.Tests
             using var decryptor = new KdbxChaCha20(key);
             await KdbxXml.MoveToRootAsync(reader, "KeePassFile", TestContext.Current.CancellationToken);
             Assert.True(await reader.ReadAsync());
-            database.Meta = await KdbxXmlMetaCodec.ReadForDatabaseAsync(reader, database, decryptor, TestContext.Current.CancellationToken);
+            database.Meta = await KdbxXmlMetaCodec.ReadForDatabaseAsync(reader, database, decryptor, KdbxReadOptions.Default, TestContext.Current.CancellationToken);
             Assert.True(await reader.ReadAsync());
             await KdbxXmlTreeCodec.ReadRootAsync(reader, database, decryptor, TestContext.Current.CancellationToken);
 

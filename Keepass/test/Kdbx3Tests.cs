@@ -1,6 +1,8 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Security.Cryptography;
+using System.Text;
+using System.Xml;
 
 namespace Neotales.KeePass.Tests
 {
@@ -37,22 +39,224 @@ namespace Neotales.KeePass.Tests
             await Assert.ThrowsAsync<CryptographicException>(() => KdbxFile.LoadAsync(kdbx, "wrong".AsMemory(), TestContext.Current.CancellationToken));
         }
 
+        [Fact]
+        public async Task Load_resolves_shuffled_compressed_and_uncompressed_binaries_in_entries_and_history()
+        {
+            var compressed = Compress([4, 5, 6, 7]);
+            var binaries = $"<Binary ID=\"1\" Compressed=\"True\">{Convert.ToBase64String(compressed)}</Binary>" +
+                "<Binary ID=\"0\">AQID</Binary>";
+            const string entry = "<Entry><UUID>EBESExQVFhcYGRobHB0eHw==</UUID>" +
+                "<Binary><Key>current</Key><Value Ref=\"0\"/></Binary>" +
+                "<History><Entry><UUID>EBESExQVFhcYGRobHB0eHw==</UUID>" +
+                "<Binary><Key>history</Key><Value Ref=\"1\"/></Binary>" +
+                "</Entry></History></Entry>";
+            using var database = await LoadXmlAsync(binaries, entry);
+            Assert.Equal(2, database.BinaryPool.Records.Count);
+            var loaded = Assert.Single(database.Root.Entries);
+            var current = Assert.Single(loaded.Attachments);
+            var history = Assert.Single(Assert.Single(loaded.History).Attachments);
+            var first = new byte[current.Binary!.Length];
+            var second = new byte[history.Binary!.Length];
+            current.Binary.CopyTo(first);
+            history.Binary.CopyTo(second);
+            Assert.Equal(new byte[] { 1, 2, 3 }, first);
+            Assert.Equal(new byte[] { 4, 5, 6, 7 }, second);
+        }
+
+        [Theory]
+        [InlineData("<Binary ID=\"0\">AQ==</Binary><Binary ID=\"0\">Ag==</Binary>")]
+        [InlineData("<Binary ID=\"x\">AQ==</Binary>")]
+        [InlineData("<Binary ID=\"0\">not base64</Binary>")]
+        [InlineData("<Binary ID=\"0\" Compressed=\"True\">AQID</Binary>")]
+        public async Task Load_rejects_malformed_legacy_binaries(string binaries)
+        {
+            var exception = await Assert.ThrowsAsync<KdbxFormatException>(() => LoadXmlAsync(binaries, string.Empty));
+            Assert.Equal(KdbxFailureKind.Malformed, exception.Kind);
+        }
+
+        [Fact]
+        public async Task Load_rejects_missing_legacy_binary_reference()
+        {
+            const string entry = "<Entry><Binary><Key>missing</Key><Value Ref=\"1\"/></Binary></Entry>";
+            var exception = await Assert.ThrowsAsync<KdbxFormatException>(() => LoadXmlAsync("<Binary ID=\"0\">AQ==</Binary>", entry));
+            Assert.Equal(KdbxFailureKind.Malformed, exception.Kind);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task Load_rejects_legacy_binary_over_limit(bool compressed)
+        {
+            byte[] data = [1, 2, 3, 4, 5];
+            var encoded = Convert.ToBase64String(compressed ? Compress(data) : data);
+            var binaries = $"<Binary ID=\"0\" Compressed=\"{compressed}\">{encoded}</Binary>";
+            var exception = await Assert.ThrowsAsync<KdbxFormatException>(() =>
+                LoadXmlAsync(binaries, string.Empty, new KdbxReadOptions { MaxAttachmentBytes = 4 }));
+            Assert.Equal(KdbxFailureKind.ResourceLimit, exception.Kind);
+        }
+
+        [Fact]
+        public async Task Load_rejects_total_legacy_binary_bytes_over_limit()
+        {
+            const string binaries = "<Binary ID=\"0\">AQI=</Binary><Binary ID=\"1\">AwQ=</Binary>";
+            var exception = await Assert.ThrowsAsync<KdbxFormatException>(() =>
+                LoadXmlAsync(binaries, string.Empty, new KdbxReadOptions { MaxTotalBinaryBytes = 3 }));
+            Assert.Equal(KdbxFailureKind.ResourceLimit, exception.Kind);
+        }
+
+        [Fact]
+        public async Task Load_resolves_gapped_binary_ids()
+        {
+            const string binaries = "<Binary ID=\"9\">CQ==</Binary><Binary ID=\"3\">Aw==</Binary>";
+            const string entry = "<Entry><Binary><Key>file</Key><Value Ref=\"9\"/></Binary></Entry>";
+            using var database = await LoadXmlAsync(binaries, entry);
+            var record = Assert.Single(Assert.Single(database.Root.Entries).Attachments).Binary!;
+            var bytes = new byte[record.Length];
+            record.CopyTo(bytes);
+            Assert.Equal(new byte[] { 9 }, bytes);
+        }
+
+        [Fact]
+        public async Task Load_rejects_total_limit_across_binary_elements()
+        {
+            const string binaries = "<Binary ID=\"0\">AQI=</Binary></Binaries><Binaries><Binary ID=\"1\">AwQ=</Binary>";
+            var exception = await Assert.ThrowsAsync<KdbxFormatException>(() =>
+                LoadXmlAsync(binaries, string.Empty, new KdbxReadOptions { MaxTotalBinaryBytes = 3 }));
+            Assert.Equal(KdbxFailureKind.ResourceLimit, exception.Kind);
+        }
+
+        [Fact]
+        public async Task Load_appends_binary_elements_and_resolves_ids()
+        {
+            const string binaries = "<Binary ID=\"8\">CA==</Binary><Binary ID=\"3\">Aw==</Binary></Binaries><Binaries><Binary ID=\"1\">AQ==</Binary>";
+            const string entry = "<Entry><Binary><Key>file</Key><Value Ref=\"1\"/></Binary></Entry>";
+            using var database = await LoadXmlAsync(binaries, entry);
+            Assert.Equal(3, database.BinaryPool.Records.Count);
+            var record = Assert.Single(Assert.Single(database.Root.Entries).Attachments);
+            Assert.Equal(2, record.BinaryReference);
+            var bytes = new byte[record.Binary!.Length];
+            record.Binary.CopyTo(bytes);
+            Assert.Equal(new byte[] { 1 }, bytes);
+        }
+
+        [Fact]
+        public async Task Load_rejects_duplicate_id_across_binary_elements()
+        {
+            const string binaries = "<Binary ID=\"4\">AQ==</Binary></Binaries><Binaries><Binary ID=\"4\">Ag==</Binary>";
+            var exception = await Assert.ThrowsAsync<KdbxFormatException>(() => LoadXmlAsync(binaries, string.Empty));
+            Assert.Equal(KdbxFailureKind.Malformed, exception.Kind);
+        }
+
+        [Fact]
+        public async Task Meta_rejects_count_limit_across_binary_elements()
+        {
+            const int limit = 1 << 20;
+            var xml = new StringBuilder("<Meta><Binaries>");
+            for (var id = 0; id < limit; id++)
+            {
+                if (id == limit / 2)
+                    xml.Append("</Binaries><Binaries>");
+                xml.Append("<Binary ID=\"").Append(id).Append("\"></Binary>");
+            }
+
+            xml.Append("</Binaries><Binaries><Binary ID=\"").Append(limit).Append("\"></Binary></Binaries></Meta>");
+            using var reader = XmlReader.Create(new StringReader(xml.ToString()), new XmlReaderSettings { Async = true });
+            Assert.True(await reader.ReadAsync());
+            var exception = await Assert.ThrowsAsync<KdbxFormatException>(async () =>
+                await KdbxXmlMetaCodec.ReadAsync(reader, TestContext.Current.CancellationToken));
+            Assert.Equal(KdbxFailureKind.ResourceLimit, exception.Kind);
+        }
+
+        [Fact]
+        public async Task Load_resolves_unsigned_legacy_id()
+        {
+            const string binaries = "<Binary ID=\"4294967295\">AQ==</Binary>";
+            const string entry = "<Entry><Binary><Key>file</Key><Value Ref=\"4294967295\"/></Binary></Entry>";
+            using var database = await LoadXmlAsync(binaries, entry);
+            Assert.Equal(0, Assert.Single(Assert.Single(database.Root.Entries).Attachments).BinaryReference);
+        }
+
+        [Fact]
+        public async Task Load_protected_legacy_binary_keeps_following_entry_stream_aligned()
+        {
+            byte[] key = [1, 2, 3, 4];
+            byte[] binary = [5, 6, 7];
+            var value = "following field"u8.ToArray();
+            using (var stream = new KdbxSalsa20(key))
+            {
+                stream.Transform(binary);
+                stream.Transform(value);
+            }
+
+            var binaries = $"<Binary ID=\"0\" Protected=\"True\">{Convert.ToBase64String(binary)}</Binary>";
+            var entry = "<Entry><Binary><Key>file</Key><Value Ref=\"0\"/></Binary>" +
+                $"<String><Key>Secret</Key><Value Protected=\"True\">{Convert.ToBase64String(value)}</Value></String></Entry>";
+            using var database = await LoadXmlAsync(binaries, entry, innerKey: key);
+            var loaded = Assert.Single(database.Root.Entries);
+            Assert.Equal("following field", loaded.Get("Secret"));
+            var attachment = Assert.Single(loaded.Attachments);
+            Assert.True(attachment.Binary!.IsProtected);
+            var bytes = new byte[attachment.Binary.Length];
+            attachment.Binary.CopyTo(bytes);
+            Assert.Equal(new byte[] { 5, 6, 7 }, bytes);
+        }
+
+        [Theory]
+        [InlineData(1)]
+        [InlineData(4)]
+        public async Task Load_rejects_truncated_compressed_legacy_binary(int removedBytes)
+        {
+            var compressed = Compress([1, 2, 3]);
+            var encoded = Convert.ToBase64String(compressed.AsSpan(0, compressed.Length - removedBytes));
+            var exception = await Assert.ThrowsAsync<KdbxFormatException>(() =>
+                LoadXmlAsync($"<Binary ID=\"0\" Compressed=\"True\">{encoded}</Binary>", string.Empty));
+            Assert.Equal(KdbxFailureKind.Malformed, exception.Kind);
+        }
+
+        private static async Task<KeePassDatabase> LoadXmlAsync(string binaries, string entry, KdbxReadOptions? options = null, byte[]? innerKey = null)
+        {
+            var document = $"<KeePassFile><Meta><Binaries>{binaries}</Binaries></Meta><Root><Group>{entry}</Group></Root></KeePassFile>";
+            await using var xml = new MemoryStream(Encoding.UTF8.GetBytes(document));
+            await using var kdbx = new MemoryStream();
+            await WriteKdbx3XmlAsync(xml, kdbx, "password", TestContext.Current.CancellationToken, innerKey);
+            kdbx.Position = 0;
+            return await KdbxFile.LoadAsync(kdbx, "password".AsMemory(), options ?? KdbxReadOptions.Default, TestContext.Current.CancellationToken);
+        }
+
+        private static byte[] Compress(byte[] data)
+        {
+            using var output = new MemoryStream();
+            using (var gzip = new GZipStream(output, CompressionLevel.SmallestSize, true))
+                gzip.Write(data);
+            return output.ToArray();
+        }
+
         private static async Task WriteKdbx3Async(
             KeePassDatabase database,
             Stream destination,
             string password,
             CancellationToken cancellationToken)
         {
-            var masterSeed = RandomNumberGenerator.GetBytes(32);
-            var transformSeed = RandomNumberGenerator.GetBytes(32);
-            var iv = RandomNumberGenerator.GetBytes(16);
-            var protectedKey = RandomNumberGenerator.GetBytes(32);
-            var startBytes = RandomNumberGenerator.GetBytes(32);
-            const ulong rounds = 10;
-
             await using var xml = new MemoryStream();
             await KdbxXml.ExportAsync(database, xml, cancellationToken);
             xml.Position = 0;
+            await WriteKdbx3XmlAsync(xml, destination, password, cancellationToken);
+        }
+
+        private static async Task WriteKdbx3XmlAsync(
+            Stream xml,
+            Stream destination,
+            string password,
+            CancellationToken cancellationToken,
+            byte[]? innerKey = null)
+        {
+            var masterSeed = RandomNumberGenerator.GetBytes(32);
+            var transformSeed = RandomNumberGenerator.GetBytes(32);
+            var iv = RandomNumberGenerator.GetBytes(16);
+            var protectedKey = innerKey ?? RandomNumberGenerator.GetBytes(32);
+            var startBytes = RandomNumberGenerator.GetBytes(32);
+            const ulong rounds = 10;
+
             await using var compressed = new MemoryStream();
             await using (var gzip = new GZipStream(compressed, CompressionLevel.SmallestSize, true))
             {

@@ -671,7 +671,7 @@ namespace Neotales.KeePass
 
                 if (reader.Name == "Meta")
                 {
-                    database.Meta = await KdbxXmlMetaCodec.ReadForDatabaseAsync(reader, database, innerStream, cancellationToken);
+                    database.Meta = await KdbxXmlMetaCodec.ReadForDatabaseAsync(reader, database, innerStream, options, cancellationToken);
                 }
                 else if (reader.Name == "Root")
                 {
@@ -683,7 +683,9 @@ namespace Neotales.KeePass
                 }
             }
 
-            KdbxXmlTreeCodec.ResolveAttachmentReferences(database);
+            for (var index = 0; index < database.Meta.LegacyBinaries.Count; index++)
+                database.BinaryPool.Add(database.Meta.LegacyBinaries[index].Span, database.Meta.LegacyBinaryIsProtected(index));
+            KdbxXmlTreeCodec.ResolveLegacyAttachmentReferences(database);
             return database;
         }
 
@@ -984,7 +986,7 @@ namespace Neotales.KeePass
 
                 if (reader.Name == "Meta")
                 {
-                    database.Meta = await KdbxXmlMetaCodec.ReadForDatabaseAsync(reader, database, innerStream, cancellationToken);
+                    database.Meta = await KdbxXmlMetaCodec.ReadForDatabaseAsync(reader, database, innerStream, options, cancellationToken);
                 }
                 else if (reader.Name == "Root")
                 {

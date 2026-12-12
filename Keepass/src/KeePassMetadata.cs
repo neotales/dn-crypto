@@ -15,6 +15,8 @@ namespace Neotales.KeePass
     {
         private readonly List<KeePassCustomIcon> customIcons = [];
         private readonly List<ReadOnlyMemory<byte>> legacyBinaries = [];
+        private readonly List<bool> legacyBinaryProtection = [];
+        private readonly Dictionary<int, int> legacyBinaryIds = [];
 
         /// <summary>
         /// Gets or sets the name of the tool that wrote the file. The default names
@@ -226,7 +228,27 @@ namespace Neotales.KeePass
         public void AddLegacyBinary(ReadOnlySpan<byte> data)
         {
             this.legacyBinaries.Add(data.ToArray());
+            this.legacyBinaryProtection.Add(false);
         }
+
+        /// <summary>Gets the legacy ID-to-pool-index mapping.</summary>
+        internal IReadOnlyDictionary<int, int> LegacyBinaryIds => this.legacyBinaryIds;
+
+        /// <summary>Records a legacy binary and its inner-stream protection flag.</summary>
+        /// <param name="data">The decoded binary.</param>
+        /// <param name="isProtected">Whether the binary was protected.</param>
+        /// <param name="id">The legacy binary ID.</param>
+        internal void AddLegacyBinary(ReadOnlySpan<byte> data, bool isProtected, int id)
+        {
+            this.legacyBinaryIds.Add(id, this.legacyBinaries.Count);
+            this.legacyBinaries.Add(data.ToArray());
+            this.legacyBinaryProtection.Add(isProtected);
+        }
+
+        /// <summary>Gets the protection flag for a legacy binary.</summary>
+        /// <param name="index">The binary index.</param>
+        /// <returns>Whether the binary was protected.</returns>
+        internal bool LegacyBinaryIsProtected(int index) => this.legacyBinaryProtection[index];
     }
 
     /// <summary>

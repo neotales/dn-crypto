@@ -84,31 +84,35 @@ namespace Neotales.KeePass
         /// or a child this library does not recognise is present.
         /// </exception>
         public static async ValueTask<KeePassMeta> ReadAsync(XmlReader reader, CancellationToken cancellationToken = default)
-            => await ReadCoreAsync(reader, null, null, cancellationToken);
+            => await ReadCoreAsync(reader, null, null, KdbxReadOptions.Default, cancellationToken);
 
         /// <summary>Reads metadata and records extensions that cannot be saved.</summary>
         /// <param name="reader">The metadata reader.</param>
         /// <param name="database">The owning database.</param>
         /// <param name="innerStream">The protected-value stream, if present.</param>
+        /// <param name="options">The resource limits.</param>
         /// <param name="cancellationToken">Cancels the read.</param>
         /// <returns>The parsed metadata.</returns>
         internal static ValueTask<KeePassMeta> ReadForDatabaseAsync(
             XmlReader reader,
             KeePassDatabase database,
             IKdbxInnerStream? innerStream,
+            KdbxReadOptions options,
             CancellationToken cancellationToken)
-            => ReadCoreAsync(reader, database, innerStream, cancellationToken);
+            => ReadCoreAsync(reader, database, innerStream, options, cancellationToken);
 
         /// <summary>Reads metadata with optional unknown-element handling.</summary>
         /// <param name="reader">The metadata reader.</param>
         /// <param name="database">The owning database, if available.</param>
         /// <param name="innerStream">The protected-value stream, if present.</param>
+        /// <param name="options">The resource limits.</param>
         /// <param name="cancellationToken">Cancels the read.</param>
         /// <returns>The parsed metadata.</returns>
         internal static async ValueTask<KeePassMeta> ReadCoreAsync(
             XmlReader reader,
             KeePassDatabase? database,
             IKdbxInnerStream? innerStream,
+            KdbxReadOptions options,
             CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(reader);
@@ -246,7 +250,7 @@ namespace Neotales.KeePass
                         await ReadCustomIconsAsync(reader, meta, cancellationToken);
                         break;
                     case "Binaries":
-                        await ReadBinariesAsync(reader, meta, cancellationToken);
+                        await ReadBinariesAsync(reader, meta, innerStream, options, cancellationToken);
                         break;
                     case "CustomData":
                         await ReadCustomDataAsync(reader, meta.CustomData, cancellationToken);
@@ -552,30 +556,117 @@ namespace Neotales.KeePass
             await writer.WriteEndElementAsync();
         }
 
-        private static async ValueTask ReadBinariesAsync(XmlReader reader, KeePassMeta meta, CancellationToken cancellationToken)
+        private static async ValueTask ReadBinariesAsync(
+            XmlReader reader,
+            KeePassMeta meta,
+            IKdbxInnerStream? innerStream,
+            KdbxReadOptions options,
+            CancellationToken cancellationToken)
         {
             if (reader.IsEmptyElement)
-            {
-                await reader.ReadAsync();
                 return;
-            }
 
+            // Matches neotales-keepass 0.0.0-alpha.6's default max_binary_records.
+            const int maxBinaryRecords = 1 << 20;
             var depth = reader.Depth;
             var advance = true;
-            while (advance ? await reader.ReadAsync() : true)
+            var binaries = new SortedDictionary<int, (byte[] data, bool isProtected)>(
+                Comparer<int>.Create(static (left, right) => unchecked((uint)left).CompareTo(unchecked((uint)right))));
+            long total = meta.LegacyBinaries.Sum(static binary => (long)binary.Length);
+            try
             {
-                advance = true;
-                cancellationToken.ThrowIfCancellationRequested();
-                if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth)
-                    return;
-                if (reader.NodeType != XmlNodeType.Element || reader.Depth != depth + 1)
-                    continue;
-                if (reader.Name != "Binary")
-                    throw new KdbxFormatException(KdbxFailureKind.Unsupported, "Unsupported Binaries element.");
-                meta.AddLegacyBinary(Convert.FromBase64String(await reader.ReadElementContentAsStringAsync()));
-                advance = false;
+                while (advance ? await reader.ReadAsync() : true)
+                {
+                    advance = true;
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth)
+                    {
+                        foreach (var (binaryId, binary) in binaries)
+                        {
+                            meta.AddLegacyBinary(binary.data, binary.isProtected, binaryId);
+                        }
+
+                        return;
+                    }
+
+                    if (reader.NodeType != XmlNodeType.Element || reader.Depth != depth + 1)
+                        continue;
+                    if (reader.Name != "Binary")
+                        throw new KdbxFormatException(KdbxFailureKind.Unsupported, "Unsupported Binaries element.");
+                    if (meta.LegacyBinaries.Count + binaries.Count >= maxBinaryRecords)
+                        throw new KdbxFormatException(KdbxFailureKind.ResourceLimit, "The legacy binary count exceeds the configured limit.");
+                    if (!uint.TryParse(reader.GetAttribute("ID"), NumberStyles.None, CultureInfo.InvariantCulture, out var unsignedId))
+                        throw new KdbxFormatException(KdbxFailureKind.Malformed, "Invalid legacy binary ID.");
+                    var id = unchecked((int)unsignedId);
+
+                    // Cross-element duplicates would overwrite an earlier ID mapping and
+                    // silently redirect its references, so reject them as well.
+                    if (binaries.ContainsKey(id) || meta.LegacyBinaryIds.ContainsKey(id))
+                        throw new KdbxFormatException(KdbxFailureKind.Malformed, "Invalid or duplicate legacy binary ID.");
+
+                    var compressed = ParseBinaryAttribute(reader.GetAttribute("Compressed"));
+                    var isProtected = ParseBinaryAttribute(reader.GetAttribute("Protected"));
+                    var text = await reader.ReadElementContentAsStringAsync();
+                    advance = false;
+                    var limit = (int)Math.Min(Math.Min(options.MaxAttachmentBytes, options.MaxDecompressedBytes), options.MaxTotalBinaryBytes - total);
+                    var inputLimit = compressed ? options.MaxXmlBytes : limit;
+                    var encodedCharacters = text.Count(static character => character is not (' ' or '\t' or '\r' or '\n'));
+                    if (encodedCharacters > 4L * ((inputLimit + 2L) / 3L))
+                        throw new KdbxFormatException(KdbxFailureKind.ResourceLimit, "Legacy binary input exceeds the configured limit.");
+                    byte[]? data = null;
+                    try
+                    {
+                        try
+                        {
+                            data = Convert.FromBase64String(text);
+                        }
+                        catch (FormatException)
+                        {
+                            throw new KdbxFormatException(KdbxFailureKind.Malformed, "Invalid legacy binary encoding.");
+                        }
+
+                        if (isProtected)
+                        {
+                            if (innerStream is null)
+                                throw new KdbxFormatException(KdbxFailureKind.Malformed, "A protected binary requires an inner stream.");
+                            innerStream.Transform(data);
+                        }
+
+                        if (compressed)
+                        {
+                            var expanded = await KdbxLegacyGzip.DecompressAsync(data, limit, cancellationToken);
+                            CryptographicOperations.ZeroMemory(data);
+                            data = expanded;
+                        }
+
+                        if (data.Length > limit)
+                            throw new KdbxFormatException(KdbxFailureKind.ResourceLimit, "Legacy binary bytes exceed the configured limit.");
+                        total += data.Length;
+                        binaries.Add(id, (data, isProtected));
+                        data = null;
+                    }
+                    finally
+                    {
+                        if (data is not null)
+                            CryptographicOperations.ZeroMemory(data);
+                    }
+                }
+
+                throw new KdbxFormatException(KdbxFailureKind.Malformed, "The legacy binaries element is not closed.");
+            }
+            finally
+            {
+                foreach (var binary in binaries.Values)
+                    CryptographicOperations.ZeroMemory(binary.data);
             }
         }
+
+        private static bool ParseBinaryAttribute(string? value) => value switch
+        {
+            null or "False" or "false" or "0" => false,
+            "True" or "true" or "1" => true,
+            _ => throw new KdbxFormatException(KdbxFailureKind.Malformed, "Invalid legacy binary attribute."),
+        };
 
         private static ValueTask WriteTextAsync(XmlWriter writer, string name, string value)
         {
