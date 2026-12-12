@@ -55,6 +55,12 @@ namespace Neotales.KeePass
         /// </summary>
         public KeePassFormatState FormatState { get; } = new();
 
+        /// <summary>Gets the normalized path last loaded or saved to, or null for a stream or new database.</summary>
+        public string? SourcePath
+        {
+            get; internal set;
+        }
+
         /// <summary>
         /// Gets the write options that would reproduce this database's protection, or
         /// <see langword="null"/> for a database that was not read from a file.
@@ -320,6 +326,7 @@ namespace Neotales.KeePass
 
             this.Root.Dispose();
             this.BinaryPool.Dispose();
+            this.SourcePath = null;
             if (this.SourceWriteOptions is not null)
             {
                 this.SourceWriteOptions.SecretKey = null;

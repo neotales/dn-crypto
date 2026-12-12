@@ -26,7 +26,7 @@ namespace Neotales.KeePass
     /// a defect, and there is a test for each one.
     /// </para>
     /// </remarks>
-    public static class KdbxFile
+    public static partial class KdbxFile
     {
         private const uint Signature1 = 0x9AA2D903;
         private const uint Signature2 = 0xB54BFB67;
