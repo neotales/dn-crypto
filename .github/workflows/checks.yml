@@ -32,8 +32,8 @@ jobs:
       fail-fast: false
       matrix:
         os:
-          - ubuntu-24.04
-          - ubuntu-24.04-arm
+          - ubuntu-26.04
+          - ubuntu-26.04-arm
           - windows-2025
           - windows-11-arm
           - macos-15-intel
@@ -61,7 +61,7 @@ jobs:
         run: dotnet test --solution crypto.slnx -c Release --no-build --minimum-expected-tests 1
 
       - name: Pack smoke test
-        if: matrix.os == 'ubuntu-24.04'
+        if: matrix.os == 'ubuntu-26.04'
         run: |
           dotnet pack crypto.slnx -c Release --no-build --no-restore --include-symbols -p:SymbolPackageFormat=snupkg -o "$RUNNER_TEMP/packages"
           shopt -s nullglob
