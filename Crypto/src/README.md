@@ -51,14 +51,14 @@ publishes a smoke application, runs it, and fails on a non-zero exit code.
   ciphertext, and shared-secret buffers; no secret-key allocation is hidden
   behind the operation.
 
-The [compatibility table](../docs/compatibility.md) names the specification
-section behind each row and the test that proves it.
+The [test project](../test/) contains algorithm and interoperability tests.
 
 ## Usage
 
 Authenticated encryption, the shape most callers want:
 
 ```csharp
+using System;
 using Neotales.Crypto;
 
 Span<byte> key = stackalloc byte[32];
@@ -171,6 +171,8 @@ current version. Do not disable or bypass the HMAC check. There is no supported
 way to read an old blob without the previous verifier.
 
 ## Verifying it locally
+
+Run these commands from the repository root:
 
 ```bash
 dotnet build Crypto/src/Neotales.Crypto.csproj -c Release

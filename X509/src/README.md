@@ -23,7 +23,9 @@ The package targets `net11.0` and is published for trimmed and native AOT hosts.
 A self signed certificate:
 
 ```csharp
+using System;
 using Neotales.Crypto.X509;
+using System.Security.Cryptography.X509Certificates;
 
 using var builder = new CertificateRequestBuilder()
     .WithSubject("CN=localhost")
@@ -38,11 +40,16 @@ using X509Certificate2 certificate = builder.BuildCertificate();
 A chain, where the second certificate is signed by the first:
 
 ```csharp
+using System;
 using Neotales.Crypto.X509;
+using System.Security.Cryptography.X509Certificates;
+
+var now = DateTimeOffset.UtcNow;
 
 using var root = new CertificateRequestBuilder()
     .WithSubject("CN=Local Root")
     .AsCertificateAuthority()
+    .WithKeyUsage(X509KeyUsageFlags.KeyCertSign, critical: true)
     .WithRsa(3072)
     .WithDateRange(now, now.AddYears(5));
 
@@ -59,13 +66,13 @@ using X509Certificate2 leafCertificate = leaf.BuildCertificate();
 ```
 
 Every `With` member returns the interface, so a certificate is described in one
-expression. The builder owns the key, so it is disposable, and the private key
-stays with the builder rather than travelling on the returned certificate.
+expression. Dispose both the builder and the returned certificate. Certificates
+returned by `BuildCertificate` include a private key and must be handled as
+sensitive material.
 
 ## Compatibility
 
-The table is [here](../docs/compatibility.md). It names the RFC 5280 extension
-behind each row and the test that proves it.
+The [test project](../test/) covers certificate building and interoperability.
 
 ## Security and compatibility policy
 
@@ -85,6 +92,8 @@ documented migration path and a major version when semantic-versioning policy
 requires it.
 
 ## Verifying it locally
+
+Run these commands from the repository root:
 
 ```bash
 dotnet build X509/src/Neotales.Crypto.X509.csproj -c Release

@@ -15,6 +15,7 @@ dotnet add package Neotales.Extensions.Configuration.KeePass
 
 ```csharp
 using Neotales.Extensions.Configuration.KeePass;
+using Microsoft.Extensions.Configuration;
 
 var configuration = new ConfigurationBuilder()
     .AddEnvironmentVariables()
@@ -87,8 +88,8 @@ options.ConfigureEntryValues = (entry, values) =>
 - **A write.** This is a configuration source. Nothing here writes to a
   database.
 
-The full statement, with the test behind each row, is in
-[`docs/compatibility.md`](../docs/compatibility.md).
+Binding behavior is covered in the
+[provider tests](../test/KeePassConfigurationProviderTests.cs).
 
 ## Where the password comes from
 
@@ -106,16 +107,30 @@ Tried in this order, and the first one set wins:
 hardware token or a secret manager is supplied:
 
 ```csharp
+using Neotales.KeePass;
+
 options.CredentialsFactory = async (_, token) =>
 {
-    using var password = new KdbxPasswordCredential(await ReadPasswordAsync(token));
-    var keyFile = KdbxKeyFileCredential.FromXml(await ReadKeyFileAsync(token));
-    return new KdbxCredentials(password, keyFile);
+    var password = new KdbxPasswordCredential(await ReadPasswordAsync(token));
+    KdbxKeyFileCredential? keyFile = null;
+    try
+    {
+        keyFile = KdbxKeyFileCredential.FromXml(await ReadKeyFileAsync(token));
+        return new KdbxCredentials(password, keyFile);
+    }
+    catch
+    {
+        keyFile?.Dispose();
+        password.Dispose();
+        throw;
+    }
 };
 ```
 
-The provider disposes what the factory returns, so the factory must not hand back
-an instance it keeps using.
+`ReadPasswordAsync` and `ReadKeyFileAsync` represent application-provided
+callbacks. On success the provider owns and disposes the returned credentials
+and their components; the factory must not dispose or reuse them. On failure
+before the transfer, the factory disposes the components it created.
 
 ## Reading a database that is not a file
 

@@ -16,9 +16,8 @@ or in [`Neotales.Crypto`](https://www.nuget.org/packages/Neotales.Crypto).
 | Credentials | master password, KeePass key file, either or both |
 | Content | groups, entries, custom fields, tags, history, attachments, auto-type, custom data, custom icons, deleted objects |
 
-Every row is a claim with a test behind it, and the table that says so, row by
-row, is [`docs/compatibility.md`](../docs/compatibility.md). Anything not listed
-there is not supported.
+The [test project](../test/) covers these features. Anything not listed above is
+not supported.
 
 ## What it does not do
 
@@ -49,9 +48,10 @@ using var database = await KdbxFile.LoadAsync(stream, password);
 what wipes them: it disposes the binary pool and every field, entry and history
 snapshot beneath the root.
 
-Saving needs a fresh inner random stream key, so `SaveAsync` always writes a
-KDBX 4.1 file. It does **not** preserve the source file's protection by itself.
-Pass the source options back:
+`SaveAsync` writes a KDBX 4.1 file with fresh key material. The overload without
+explicit write options uses AES-KDF with 600,000 rounds by default; it does
+**not** automatically preserve the source file's protection. To use the loaded
+file's cipher, compression and KDF parameters, pass its source options back:
 
 ```csharp
 using var credentials = new KdbxCredentials(new KdbxPasswordCredential(password));
@@ -63,25 +63,39 @@ await KdbxFile.SaveAsync(
     database.SourceWriteOptions!);
 ```
 
-Without that, an Argon2id vault is silently written back with AES-KDF, because
-`KdbxWriteOptions.Default` is AES-KDF at 600,000 rounds. `SourceWriteOptions` is
-the options that would reproduce the protection the file arrived with, and it is
-`null` for a database that was not read from a file.
+For example, saving an Argon2-protected vault without explicit write options
+writes it with AES-KDF instead. The overload also accepts a different AES-KDF
+round count. `SourceWriteOptions` is `null` for a database that was not read
+from a file; a loaded database can also be unsaveable if lossless preservation
+is not supported.
 
 ### Finding things
 
 ```csharp
-var entry = database.FindEntryByPath("app/db/password");
+var entry = database.FindEntryByPath("app/db/password")
+    ?? throw new InvalidOperationException("Entry not found.");
 var user = entry.UserName;
 
-using var secret = entry.GetProtected("Password");
-secret.ReadChars(buffer);
+var secret = entry.GetProtected("Password")
+    ?? throw new InvalidOperationException("Password field not found.");
+Span<char> buffer = stackalloc char[256];
+try
+{
+    var length = secret.ReadChars(buffer);
+    // Use buffer[..length] here.
+}
+finally
+{
+    buffer.Clear();
+}
 ```
 
 Paths are `/`-separated and matched without regard to case. The root group's own
 name may be included or omitted; both resolve. `GetProtected` returns the value
-without copying it into a string, which is the difference between a secret that
-can be cleared and one that cannot.
+without copying it into a string. The returned value belongs to the entry; do
+not dispose it separately. Disposing the database clears it.
+Size the destination for the expected value; `ReadChars` rejects a buffer that
+is too small.
 
 ### Storing a secret
 
@@ -158,7 +172,7 @@ wherever a string is not required.
 Databases written by other implementations are read by tests in this package, from
 fixtures committed to the tree and attributed in
 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) and in
-[`test/Fixtures/manifest.json`](../../test/Fixtures/manifest.json). Databases this
+[`test/Fixtures/manifest.json`](../test/Fixtures/manifest.json). Databases this
 package writes are read back by the reference tool in the group's
 interoperability lane, which installs `keepassxc-cli` at a pinned version. That
 lane is a separate pipeline, so the test that drives it skips with a named reason

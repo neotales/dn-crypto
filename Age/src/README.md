@@ -26,8 +26,8 @@ encryption and decryption.
 
 ## What it does not do
 
-- It does not manage keys. It parses and uses them; it does not generate,
-  store, rotate or revoke them.
+- It does not manage key storage, rotation or revocation. `AgeKey.Create`
+  generates an X25519 key pair; callers are responsible for keeping it safe.
 - It does not prompt. A caller that needs a passphrase or a PIN supplies a
   callback, and a plugin asks the age client through the protocol.
 - It does not write the plugin socket. A host that wants one wraps
@@ -45,38 +45,49 @@ dotnet add package Neotales.Age
 ## Quick start
 
 ```csharp
+using System.IO;
 using Neotales.Age;
 
 var key = AgeKey.Create();
-using var input = File.OpenRead("plain.txt");
-using var encrypted = File.Create("plain.txt.age");
-AgeFile.Encrypt(input, encrypted, [AgeRecipient.FromPublicKey(key.PublicKey)]);
+using var recipient = AgeRecipient.FromPublicKey(key.PublicKey);
+using (var input = File.OpenRead("plain.txt"))
+using (var encrypted = File.Create("plain.txt.age"))
+{
+    AgeFile.Encrypt(input, encrypted, [recipient]);
+}
 
+using var identity = AgeIdentity.FromPrivateKey(key.PrivateKey);
 using var cipher = File.OpenRead("plain.txt.age");
 using var output = File.Create("plain.txt.out");
-AgeFile.Decrypt(cipher, output, [AgeIdentity.FromPrivateKey(key.PrivateKey)]);
+AgeFile.Decrypt(cipher, output, [identity]);
 ```
+
+Dispose recipients and identities when finished. `AgeKey` holds its keys as
+strings, which cannot be wiped by disposal.
 
 A passphrase, and armor:
 
 ```csharp
-var recipient = AgeRecipient.FromPassphrase("correct horse battery staple");
-using var input = File.OpenRead("plain.txt");
-using var encrypted = File.Create("plain.txt.age");
-AgeFile.Encrypt(input, encrypted, [recipient], armored: true);
+using System.IO;
+using Neotales.Age;
 
+using var recipient = AgeRecipient.FromPassphrase("correct horse battery staple");
+using (var input = File.OpenRead("plain.txt"))
+using (var encrypted = File.Create("plain.txt.age"))
+{
+    AgeFile.Encrypt(input, encrypted, [recipient], armored: true);
+}
+
+using var identity = AgeIdentity.FromPassphrase("correct horse battery staple", maxWorkFactor: 20);
 using var cipher = File.OpenRead("plain.txt.age");
 using var output = File.Create("plain.txt.out");
-AgeFile.Decrypt(
-    cipher,
-    output,
-    [AgeIdentity.FromPassphrase("correct horse battery staple", maxWorkFactor: 20)]);
+AgeFile.Decrypt(cipher, output, [identity]);
 ```
 
 An SSH public key from an `authorized_keys` line:
 
 ```csharp
-var recipient = AgeRecipient.FromSshPublicKey(
+using var recipient = AgeRecipient.FromSshPublicKey(
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... user@host");
 ```
 
@@ -123,5 +134,4 @@ The age v1 format is specified by the age project and by the C2SP
 wire key format and the encrypted PEM RSA container are OpenSSL and OpenSSH
 formats, read here and not reimplemented.
 
-Vector provenance for every fixed value in the test project is in
-[`test/TEST-VECTORS.md`](../test/TEST-VECTORS.md).
+The [test project](../test/) contains the interoperability and vector tests.
