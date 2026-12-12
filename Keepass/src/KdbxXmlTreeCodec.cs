@@ -348,6 +348,7 @@ namespace Neotales.KeePass
                         break;
                     default:
                         await SkipElementAsync(reader);
+                        advance = false;
                         break;
                 }
             }
@@ -449,6 +450,7 @@ namespace Neotales.KeePass
                         break;
                     default:
                         await SkipElementAsync(reader);
+                        advance = false;
                         break;
                 }
             }
@@ -582,6 +584,8 @@ namespace Neotales.KeePass
         private static async ValueTask ReadDeletedObjectsAsync(XmlReader reader, KeePassDatabase database, CancellationToken cancellationToken)
         {
             var depth = reader.Depth;
+            if (reader.IsEmptyElement)
+                return;
             while (await reader.ReadAsync())
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -592,14 +596,17 @@ namespace Neotales.KeePass
                 var objectDepth = reader.Depth;
                 KdbxUuid? id = null;
                 DateTimeOffset? deletionTime = null;
-                while (await reader.ReadAsync())
+                var advance = true;
+                while (advance ? await reader.ReadAsync() : true)
                 {
+                    advance = true;
                     if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == objectDepth)
                         break;
                     if (reader.NodeType != XmlNodeType.Element || reader.Depth != objectDepth + 1)
                         continue;
                     var name = reader.Name;
                     var value = await reader.ReadElementContentAsStringAsync();
+                    advance = false;
                     if (name == "UUID")
                         id = KdbxUuid.ParseBase64(value);
                     else if (name == "DeletionTime")
@@ -613,8 +620,12 @@ namespace Neotales.KeePass
         private static async ValueTask ReadTimesAsync(XmlReader reader, KeePassTimes times, CancellationToken cancellationToken)
         {
             var depth = reader.Depth;
-            while (await reader.ReadAsync())
+            if (reader.IsEmptyElement)
+                return;
+            var advance = true;
+            while (advance ? await reader.ReadAsync() : true)
             {
+                advance = true;
                 cancellationToken.ThrowIfCancellationRequested();
                 if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth)
                     return;
@@ -622,6 +633,7 @@ namespace Neotales.KeePass
                     continue;
                 var name = reader.Name;
                 var value = await reader.ReadElementContentAsStringAsync();
+                advance = false;
                 switch (name)
                 {
                     case "LastModificationTime":

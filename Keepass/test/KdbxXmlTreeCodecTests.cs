@@ -6,6 +6,36 @@ namespace Neotales.KeePass.Tests
 
     public class KdbxXmlTreeCodecTests
     {
+        [Theory]
+        [InlineData("")]
+        [InlineData("\n  ")]
+        public async Task Reader_preserves_siblings_after_skipped_elements_and_time_values(string spacing)
+        {
+            var xml = "<Root><Group>" +
+                $"<UnknownGroup/>{spacing}<Name>Root name</Name>{spacing}" +
+                $"<Entry><UnknownEntry><Nested/></UnknownEntry>{spacing}" +
+                $"<Times><CreationTime>2023-11-14T22:13:20Z</CreationTime>{spacing}" +
+                $"<Expires>True</Expires>{spacing}<UsageCount>7</UsageCount></Times>{spacing}" +
+                $"<String><Key>Title</Key><Value>After times</Value></String>{spacing}" +
+                $"<Binary><Value Ref=\"0\"/>{spacing}<Key>required-name</Key></Binary>" +
+                "</Entry></Group><DeletedObjects><DeletedObject>" +
+                $"<UUID>AQIDBAUGBwgJCgsMDQ4PEA==</UUID>{spacing}<DeletionTime>2023-11-14T22:13:20Z</DeletionTime>" +
+                "</DeletedObject></DeletedObjects></Root>";
+            await using var source = new MemoryStream(Encoding.UTF8.GetBytes(xml));
+            using var reader = KdbxXml.CreateReader(source);
+            Assert.True(await reader.ReadAsync());
+            using var database = new KeePassDatabase();
+            await KdbxXmlTreeCodec.ReadRootAsync(reader, database, cancellationToken: TestContext.Current.CancellationToken);
+            Assert.Equal("Root name", database.Root.Name);
+            var entry = Assert.Single(database.Root.Entries);
+            Assert.True(entry.Times.Expires);
+            Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), entry.Times.CreationTime);
+            Assert.Equal(7UL, entry.Times.UsageCount);
+            Assert.Equal("After times", entry.Title);
+            Assert.Equal("required-name", Assert.Single(entry.Attachments).Name);
+            Assert.Single(database.DeletedObjects);
+        }
+
         [Fact]
         public async Task Tree_writer_preserves_entry_group_and_history_order()
         {
